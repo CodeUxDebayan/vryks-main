@@ -248,20 +248,56 @@ export function Home() {
     setCounterState({ isVisible: true, value: sectionPct, label: active.label });
   });
 
-  // Listen for scene jump events from buttons/footer links
+  // Listen for scene jump events from buttons/footer links — silky quintic RAF scroll
   useEffect(() => {
+    let rafId = 0;
+    const cancelAnim = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const handleScrollTo = (e: Event) => {
       const targetProgress = (e as CustomEvent<number>).detail;
       if (typeof targetProgress === 'number' && containerRef.current) {
+        cancelAnim();
         const containerHeight = containerRef.current.scrollHeight - window.innerHeight;
-        window.scrollTo({
-          top: targetProgress * containerHeight,
-          behavior: 'smooth',
-        });
+        const startY = window.scrollY || window.pageYOffset;
+        const targetY = Math.max(0, Math.min(containerHeight, targetProgress * containerHeight));
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 2) {
+          window.scrollTo(0, targetY);
+          return;
+        }
+        const duration = Math.min(1150, Math.max(520, 460 + Math.abs(delta) * 0.032));
+        const startTime = performance.now();
+        const easeInOutCubic = (t: number) =>
+          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+        const step = (now: number) => {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          window.scrollTo(0, startY + delta * easeInOutCubic(progress));
+          if (progress < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            rafId = 0;
+          }
+        };
+        rafId = requestAnimationFrame(step);
       }
     };
+
     window.addEventListener('vryks:scrollTo', handleScrollTo);
-    return () => window.removeEventListener('vryks:scrollTo', handleScrollTo);
+    window.addEventListener('wheel', cancelAnim, { passive: true });
+    window.addEventListener('touchstart', cancelAnim, { passive: true });
+    return () => {
+      cancelAnim();
+      window.removeEventListener('vryks:scrollTo', handleScrollTo);
+      window.removeEventListener('wheel', cancelAnim);
+      window.removeEventListener('touchstart', cancelAnim);
+    };
   }, []);
 
   // Keyboard navigation shortcuts: Ctrl+1..6 or Cmd+1..6
@@ -1262,21 +1298,8 @@ export function Home() {
           }}
         >
           {/* Left slot: Year next to docked [V]ryks logo */}
-          <div style={{ position: 'relative', height: '100%', width: '220px', display: 'flex', alignItems: 'center' }}>
-            <span
-              style={{
-                fontFamily: '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif',
-                fontSize: '11px',
-                fontWeight: 500,
-                letterSpacing: '0.14em',
-                color: 'rgba(255, 255, 255, 0.56)',
-                transform: 'translateY(1px)',
-                marginLeft: '134px',
-              }}
-            >
-              2026
-            </span>
-          </div>
+          {/* Left Spacer matching Fixed Brand Logo */}
+          <div style={{ position: 'relative', height: '100%', width: '140px', display: 'flex', alignItems: 'center' }} />
 
           {/* Centerpiece: Hardware-Flush Pure Black macOS Dynamic Notch (Nudge - Varela Round + Smooth Expand/Collapse) */}
           <div
@@ -1303,7 +1326,7 @@ export function Home() {
             <motion.div
               initial={false}
               animate={{
-                width: isIslandOpen ? 680 : 456,
+                width: isIslandOpen ? 860 : 880,
                 borderBottomLeftRadius: isIslandOpen ? 26 : 18,
                 borderBottomRightRadius: isIslandOpen ? 26 : 18,
               }}
@@ -1313,7 +1336,7 @@ export function Home() {
               }}
               style={{
                 background: '#000000',
-                maxWidth: 'calc(100vw - 360px)',
+                maxWidth: 'calc(100vw - 320px)',
                 borderBottom: isIslandOpen
                   ? '1px solid rgba(255, 255, 255, 0.14)'
                   : '1px solid rgba(255, 255, 255, 0.10)',
@@ -1333,13 +1356,22 @@ export function Home() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: '12px',
+                  gap: '8px',
                   whiteSpace: 'nowrap',
                   minHeight: '28px',
                 }}
               >
-                {/* Left Switcher: Hardware Camera Spacer Indicator + Mode Tabs / In-Page Links */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: isIslandOpen ? '6px' : '10px' }}>
+                {/* Left Switcher: Mode Tabs + All In-Page Scene Links */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: isIslandOpen ? '4px' : '2px',
+                    minWidth: 0,
+                    overflowX: 'auto',
+                    scrollbarWidth: 'none',
+                  }}
+                >
                   {isIslandOpen ? (
                     <>
                       <button
@@ -1352,15 +1384,16 @@ export function Home() {
                           background: islandTab === 'nudge' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
                           border: 'none',
                           color: islandTab === 'nudge' ? '#ffffff' : 'rgba(255, 255, 255, 0.54)',
-                          padding: '5px 11px',
+                          padding: '5px 10px',
                           borderRadius: '999px',
-                          fontSize: '12px',
+                          fontSize: '11.5px',
                           fontWeight: 600,
                           cursor: 'pointer',
+                          flexShrink: 0,
                           transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
                         }}
                       >
-                        <Layers size={13} color={islandTab === 'nudge' ? '#38bdf8' : 'currentColor'} />
+                        <Layers size={12} color={islandTab === 'nudge' ? '#38bdf8' : 'currentColor'} />
                         <span>Nudge</span>
                       </button>
 
@@ -1374,19 +1407,20 @@ export function Home() {
                           background: islandTab === 'services' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
                           border: 'none',
                           color: islandTab === 'services' ? '#ffffff' : 'rgba(255, 255, 255, 0.54)',
-                          padding: '5px 11px',
+                          padding: '5px 10px',
                           borderRadius: '999px',
-                          fontSize: '12px',
+                          fontSize: '11.5px',
                           fontWeight: 600,
                           cursor: 'pointer',
+                          flexShrink: 0,
                           transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
                         }}
                       >
-                        <LayoutGrid size={13} color={islandTab === 'services' ? '#38bdf8' : 'currentColor'} />
+                        <LayoutGrid size={12} color={islandTab === 'services' ? '#38bdf8' : 'currentColor'} />
                         <span>Services</span>
                       </button>
 
-                      <span style={{ width: '1px', height: '14px', background: 'rgba(255,255,255,0.12)', margin: '0 4px' }} />
+                      <span style={{ width: '1px', height: '14px', background: 'rgba(255,255,255,0.12)', margin: '0 3px', flexShrink: 0 }} />
                     </>
                   ) : (
                     <button
@@ -1402,54 +1436,78 @@ export function Home() {
                         background: 'rgba(255, 255, 255, 0.08)',
                         border: 'none',
                         color: '#ffffff',
-                        padding: '4px 10px',
+                        padding: '4px 9px',
                         borderRadius: '999px',
-                        fontSize: '11.5px',
+                        fontSize: '11px',
                         fontWeight: 500,
                         cursor: 'pointer',
+                        flexShrink: 0,
+                        marginRight: '4px',
                         transition: 'background 0.25s ease',
                       }}
                     >
                       <span>Services</span>
-                      <ChevronDown size={12} color="rgba(255,255,255,0.7)" />
+                      <ChevronDown size={11} color="rgba(255,255,255,0.7)" />
                     </button>
                   )}
 
-                  {/* Minimalist White Sans-Serif In-Page Scene Links */}
+                  {/* Minimalist White Sans-Serif In-Page Links covering All Sections */}
                   {[
-                    { title: 'Studio', progress: 0.355 },
-                    { title: 'Work', progress: 0.65 },
-                    { title: 'Testimonials', progress: 0.87 },
-                    { title: 'FAQs', progress: 0.92 },
-                  ].map((navItem) => (
-                    <button
-                      key={navItem.title}
-                      type="button"
-                      onClick={() => {
-                        setIsIslandOpen(false);
-                        jumpToScene(navItem.progress);
-                      }}
-                      onMouseEnter={() => setCursor('hover')}
-                      onMouseLeave={() => setCursor('explore')}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        padding: '4px 7px',
-                        fontSize: '12px',
-                        fontWeight: 500,
-                        letterSpacing: '-0.01em',
-                        color: 'rgba(255, 255, 255, 0.86)',
-                        cursor: 'pointer',
-                        transition: 'color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
-                      }}
-                    >
-                      {navItem.title}
-                    </button>
-                  ))}
+                    { title: 'Hero', key: 'HERO', progress: 0.0 },
+                    { title: 'Studio', key: 'STUDIO', progress: 0.135 },
+                    { title: 'Pillars', key: 'PILLARS', progress: 0.24 },
+                    { title: 'Why Us', key: 'WHY US', progress: 0.335 },
+                    { title: 'Problems', key: 'DIAGNOSIS', progress: 0.42 },
+                    { title: 'Pricing', key: 'WORK WITH US', progress: 0.505 },
+                    { title: 'Meet', key: 'SESSION', progress: 0.565 },
+                    { title: 'Work', key: 'OUR WORKS', progress: 0.66 },
+                    { title: 'Manifesto', key: 'MANIFESTO', progress: 0.76 },
+                    { title: 'Clients', key: 'CLIENTELE', progress: 0.825 },
+                    { title: 'Reviews', key: 'TESTIMONIALS', progress: 0.875 },
+                    { title: 'FAQs', key: 'FAQ', progress: 0.925 },
+                    { title: 'Contact', key: 'CONTACT', progress: 0.99 },
+                  ].map((navItem) => {
+                    const isSectionActive = counterState.label === navItem.key;
+                    return (
+                      <button
+                        key={navItem.title}
+                        type="button"
+                        onClick={() => {
+                          setIsIslandOpen(false);
+                          jumpToScene(navItem.progress);
+                        }}
+                        onMouseEnter={(e) => {
+                          setCursor('hover');
+                          e.currentTarget.style.color = '#ffffff';
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                        }}
+                        onMouseLeave={(e) => {
+                          setCursor('explore');
+                          e.currentTarget.style.color = isSectionActive ? '#ffffff' : 'rgba(255, 255, 255, 0.68)';
+                          e.currentTarget.style.background = isSectionActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent';
+                        }}
+                        style={{
+                          background: isSectionActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                          border: 'none',
+                          borderRadius: '999px',
+                          padding: '4px 6px',
+                          fontSize: '11px',
+                          fontWeight: isSectionActive ? 600 : 500,
+                          letterSpacing: '-0.01em',
+                          color: isSectionActive ? '#ffffff' : 'rgba(255, 255, 255, 0.68)',
+                          cursor: 'pointer',
+                          flexShrink: 0,
+                          transition: 'color 0.22s ease, background 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      >
+                        {navItem.title}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Right Notch Status: Integrated Live Date + Mini Album / Audio Indicator (or Settings in Open View) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {/* Right Notch Status: Integrated Live Date Only (no equalizer dots) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                   {!isIslandOpen ? (
                     <button
                       type="button"
@@ -1460,7 +1518,7 @@ export function Home() {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '7px',
+                        gap: '6px',
                         padding: '3px 9px 3px 4px',
                         borderRadius: '999px',
                         background: 'rgba(255, 255, 255, 0.08)',
@@ -1478,24 +1536,7 @@ export function Home() {
                         alt=""
                         style={{ width: '18px', height: '18px', borderRadius: '5px', objectFit: 'cover' }}
                       />
-                      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1.5px', height: '10px' }}>
-                        {[0.55, 1.0, 0.45, 0.85].map((h, idx) => (
-                          <motion.span
-                            key={idx}
-                            animate={isPlaying ? { scaleY: [0.25, h, 0.2, h * 0.9, 0.25] } : { scaleY: 0.32 }}
-                            transition={isPlaying ? { duration: 0.65 + idx * 0.14, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
-                            style={{
-                              display: 'inline-block',
-                              width: '2px',
-                              height: '100%',
-                              background: isPlaying ? '#38bdf8' : 'rgba(255, 255, 255, 0.72)',
-                              borderRadius: '2px',
-                              transformOrigin: 'bottom center',
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <span style={{ color: 'rgba(255,255,255,0.88)' }}>
+                      <span style={{ color: 'rgba(255,255,255,0.92)' }}>
                         {isPlaying ? formatAudioTime(audioCurrentTime) : <NotchDatePillText />}
                       </span>
                     </button>

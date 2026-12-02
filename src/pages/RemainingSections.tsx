@@ -112,7 +112,6 @@ export function WorkingSessionSection({ scrollProgress = 1 }: { scrollProgress?:
   const sceneIn = phase(p, 0.0, 0.14);
   const headerP = phase(p, 0.04, 0.26);
   const windowP = phase(p, 0.12, 0.42);
-  const bgScale = 1.08 - 0.08 * phase(p, 0.0, 0.5);
 
   const participants = [
     { name: 'Founder', role: 'Creative Director', accent: '#8ab4f8', avatarBg: '#1a73e8', speaking: activeSpeakerIdx === 0 },
@@ -126,7 +125,7 @@ export function WorkingSessionSection({ scrollProgress = 1 }: { scrollProgress?:
       style={{
         position: 'absolute',
         inset: 0,
-        backgroundColor: '#050508',
+        backgroundColor: '#000000',
         color: '#f5f5f0',
         padding: isMobile ? '3.5rem 0.85rem 0.85rem' : 'clamp(4.2rem, 6vh, 3.2rem) clamp(1rem, 4vw, 3rem) clamp(1.2rem, 3vh, 2rem)',
         display: 'flex',
@@ -136,33 +135,13 @@ export function WorkingSessionSection({ scrollProgress = 1 }: { scrollProgress?:
         opacity: sceneIn,
       }}
     >
-      {/* Full-bleed 100vh Studio Environment Background */}
-      <img
-        src="/ecosystem-full.webp"
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        draggable={false}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center',
-          transform: `scale(${bgScale.toFixed(4)})`,
-          filter: 'brightness(0.42) contrast(1.12) saturate(1.15)',
-          pointerEvents: 'none',
-          userSelect: 'none',
-        }}
-      />
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse at 50% 48%, rgba(8, 12, 24, 0.35) 0%, rgba(5, 5, 9, 0.86) 100%), linear-gradient(to bottom, rgba(4, 4, 8, 0.65) 0%, rgba(4, 4, 8, 0.25) 50%, rgba(4, 4, 8, 0.82) 100%)',
+            'radial-gradient(ellipse at 50% 48%, rgba(16, 24, 48, 0.22) 0%, rgba(0, 0, 0, 0.96) 76%)',
           pointerEvents: 'none',
         }}
       />
@@ -931,11 +910,30 @@ export function SelectedWorksSection({ scrollProgress = 0.5 }: { scrollProgress?
     const tunnelWireframe = new THREE.LineSegments(tunnelGeo, tunnelMat);
     scene.add(tunnelWireframe);
 
-    // ─── Mounted Lightbox Project Panels + Wall Ambient Glow Spill ─────────
+    // ─── Mounted Lightbox Project Panels Integrated Into Tunnel Bays ──────
     const panelMeshes: THREE.Mesh[] = [];
-    const panelTextures: THREE.CanvasTexture[] = [];
+    const panelTextures: THREE.Texture[] = [];
     const panelGeos: THREE.BufferGeometry[] = [];
     const panelMats: THREE.Material[] = [];
+
+    // Shared radial glow texture reused across all panels (GPU texture savings)
+    const sharedGlowCanvas = document.createElement('canvas');
+    sharedGlowCanvas.width = 96;
+    sharedGlowCanvas.height = 96;
+    const sgCtx = sharedGlowCanvas.getContext('2d');
+    if (sgCtx) {
+      const rg = sgCtx.createRadialGradient(48, 48, 4, 48, 48, 48);
+      rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      rg.addColorStop(0.48, 'rgba(255,255,255,0.28)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      sgCtx.fillStyle = rg;
+      sgCtx.fillRect(0, 0, 96, 96);
+    }
+    const sharedGlowTex = new THREE.CanvasTexture(sharedGlowCanvas);
+    panelTextures.push(sharedGlowTex);
+
+    const bayStrutPositions: number[] = [];
+    const bayStrutColors: number[] = [];
 
     SELECTED_WORKS.forEach((work, idx) => {
       const zPos = PANEL_Z_POSITIONS[idx];
@@ -946,9 +944,18 @@ export function SelectedWorksSection({ scrollProgress = 0.5 }: { scrollProgress?
       tex.needsUpdate = true;
       panelTextures.push(tex);
 
-      const panelW = work.mount === 'ceiling' ? 4.2 : 4.5;
-      const panelH = work.mount === 'ceiling' ? 2.6 : 2.9;
-      const pGeo = new THREE.PlaneGeometry(panelW, panelH, 6, 4);
+      const panelW = work.mount === 'ceiling' ? 4.1 : 4.35;
+      const panelH = work.mount === 'ceiling' ? 2.55 : 2.8;
+      const pGeo = new THREE.PlaneGeometry(panelW, panelH, 8, 4);
+
+      // Gently curve the panel surface into the tunnel's cylindrical bay curvature
+      const posAttr = pGeo.attributes.position;
+      for (let v = 0; v < posAttr.count; v++) {
+        const lx = posAttr.getX(v);
+        const normX = lx / (panelW * 0.5);
+        posAttr.setZ(v, -normX * normX * 0.24);
+      }
+      pGeo.computeVertexNormals();
       panelGeos.push(pGeo);
 
       const pMat = new THREE.MeshBasicMaterial({
@@ -962,27 +969,26 @@ export function SelectedWorksSection({ scrollProgress = 0.5 }: { scrollProgress?
       const mesh = new THREE.Mesh(pGeo, pMat);
       mesh.userData = { workIdx: idx };
 
+      // Architectural glowing bay frame attached directly to the panel
+      const frameGeo = new THREE.EdgesGeometry(pGeo, 25);
+      panelGeos.push(frameGeo);
+      const frameMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(work.accent),
+        transparent: true,
+        opacity: 0.62,
+      });
+      panelMats.push(frameMat);
+      const frameLines = new THREE.LineSegments(frameGeo, frameMat);
+      mesh.add(frameLines);
+
       // Glow spill quad directly behind the panel on the corridor surface
-      const glowCanvas = document.createElement('canvas');
-      glowCanvas.width = 128;
-      glowCanvas.height = 128;
-      const gCtx = glowCanvas.getContext('2d');
-      if (gCtx) {
-        const rg = gCtx.createRadialGradient(64, 64, 8, 64, 64, 64);
-        rg.addColorStop(0, work.accent);
-        rg.addColorStop(0.5, `${work.accentSecondary}44`);
-        rg.addColorStop(1, 'rgba(0,0,0,0)');
-        gCtx.fillStyle = rg;
-        gCtx.fillRect(0, 0, 128, 128);
-      }
-      const glowTex = new THREE.CanvasTexture(glowCanvas);
-      panelTextures.push(glowTex);
-      const gGeo = new THREE.PlaneGeometry(panelW * 1.55, panelH * 1.55);
+      const gGeo = new THREE.PlaneGeometry(panelW * 1.45, panelH * 1.45);
       panelGeos.push(gGeo);
       const gMat = new THREE.MeshBasicMaterial({
-        map: glowTex,
+        map: sharedGlowTex,
+        color: new THREE.Color(work.accent),
         transparent: true,
-        opacity: 0.38,
+        opacity: 0.34,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide,
@@ -990,31 +996,82 @@ export function SelectedWorksSection({ scrollProgress = 0.5 }: { scrollProgress?
       panelMats.push(gMat);
       const glowMesh = new THREE.Mesh(gGeo, gMat);
 
-      // Mount flush onto left wall, right wall, or ceiling aligned to spline tangent
+      // Anchor panel cleanly inside left wall, right wall, or ceiling bay angled toward camera
       const basis = new THREE.Matrix4().makeBasis(frame.right, frame.up, frame.forward.clone().negate());
       const basisQuat = new THREE.Quaternion().setFromRotationMatrix(basis);
 
+      let wallAnchorX = 0;
+      let wallAnchorY = 0;
+
       if (work.mount === 'right') {
-        mesh.position.copy(frame.pos).addScaledVector(frame.right, halfW - 0.18).addScaledVector(frame.up, 0.15);
-        mesh.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI * 0.47));
-        glowMesh.position.copy(mesh.position).addScaledVector(frame.right, 0.08);
+        wallAnchorX = halfW;
+        wallAnchorY = 0.1;
+        mesh.position.copy(frame.pos).addScaledVector(frame.right, halfW - 1.15).addScaledVector(frame.up, 0.1);
+        mesh.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI * 0.28));
+        glowMesh.position.copy(mesh.position).addScaledVector(frame.right, 0.12);
         glowMesh.quaternion.copy(mesh.quaternion);
       } else if (work.mount === 'left') {
-        mesh.position.copy(frame.pos).addScaledVector(frame.right, -halfW + 0.18).addScaledVector(frame.up, 0.15);
-        mesh.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * 0.47));
-        glowMesh.position.copy(mesh.position).addScaledVector(frame.right, -0.08);
+        wallAnchorX = -halfW;
+        wallAnchorY = 0.1;
+        mesh.position.copy(frame.pos).addScaledVector(frame.right, -halfW + 1.15).addScaledVector(frame.up, 0.1);
+        mesh.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * 0.28));
+        glowMesh.position.copy(mesh.position).addScaledVector(frame.right, -0.12);
         glowMesh.quaternion.copy(mesh.quaternion);
       } else {
-        mesh.position.copy(frame.pos).addScaledVector(frame.up, halfH - 0.20);
-        mesh.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI * 0.38));
-        glowMesh.position.copy(mesh.position).addScaledVector(frame.up, 0.08);
+        wallAnchorX = 0;
+        wallAnchorY = halfH;
+        mesh.position.copy(frame.pos).addScaledVector(frame.up, halfH - 0.82);
+        mesh.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI * 0.22));
+        glowMesh.position.copy(mesh.position).addScaledVector(frame.up, 0.1);
         glowMesh.quaternion.copy(mesh.quaternion);
       }
+
+      // Connect 4 panel corners with structural wireframe struts back to the tunnel ribs
+      mesh.updateMatrixWorld(true);
+      const accentColor = new THREE.Color(work.accent);
+      const corners = [
+        new THREE.Vector3(-panelW * 0.5, panelH * 0.5, -0.24),
+        new THREE.Vector3(panelW * 0.5, panelH * 0.5, -0.24),
+        new THREE.Vector3(panelW * 0.5, -panelH * 0.5, -0.24),
+        new THREE.Vector3(-panelW * 0.5, -panelH * 0.5, -0.24),
+      ];
+      corners.forEach((c) => {
+        const worldC = c.clone().applyMatrix4(mesh.matrixWorld);
+        const ribZ = work.mount === 'ceiling' ? zPos : zPos + (c.x >= 0 ? 1.2 : -1.2);
+        const ribFrame = sampleTunnelFrame(ribZ);
+        const anchor = ribFrame.pos
+          .clone()
+          .addScaledVector(ribFrame.right, work.mount === 'ceiling' ? c.x * 0.95 : wallAnchorX)
+          .addScaledVector(ribFrame.up, work.mount === 'ceiling' ? wallAnchorY : Math.max(-halfH, Math.min(halfH, wallAnchorY + c.y * 0.85)));
+        bayStrutPositions.push(worldC.x, worldC.y, worldC.z, anchor.x, anchor.y, anchor.z);
+        bayStrutColors.push(
+          accentColor.r * 0.7,
+          accentColor.g * 0.7,
+          accentColor.b * 0.7,
+          0.35,
+          0.42,
+          0.55
+        );
+      });
 
       scene.add(glowMesh);
       scene.add(mesh);
       panelMeshes.push(mesh);
     });
+
+    const strutGeo = new THREE.BufferGeometry();
+    strutGeo.setAttribute('position', new THREE.Float32BufferAttribute(bayStrutPositions, 3));
+    strutGeo.setAttribute('color', new THREE.Float32BufferAttribute(bayStrutColors, 3));
+    panelGeos.push(strutGeo);
+    const strutMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.75,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    panelMats.push(strutMat);
+    scene.add(new THREE.LineSegments(strutGeo, strutMat));
 
     // ─── Raycasting & Smooth Spline Camera Glide Loop ───────────────────────
     const raycaster = new THREE.Raycaster();
@@ -1142,40 +1199,19 @@ export function SelectedWorksSection({ scrollProgress = 0.5 }: { scrollProgress?
       style={{
         position: 'absolute',
         inset: 0,
-        backgroundColor: '#03050a',
+        backgroundColor: '#000000',
         color: '#f5f5f0',
         overflow: 'hidden',
         opacity: sceneIn,
       }}
     >
-      {/* Requested Backdrop: Cobalt Glowing-Eyes Sculpture (/problems-statue-bg.webp) */}
-      <img
-        src="/problems-statue-bg.webp"
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        draggable={false}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: '50% 22%',
-          opacity: 0.42,
-          transform: `scale(${1 + p * 0.10})`,
-          filter: 'brightness(0.74) contrast(1.14) saturate(1.06)',
-          pointerEvents: 'none',
-          userSelect: 'none',
-        }}
-      />
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse at 50% 45%, rgba(6, 12, 28, 0.25) 0%, rgba(3, 5, 10, 0.78) 68%, rgba(2, 3, 7, 0.94) 100%), linear-gradient(to bottom, rgba(3,4,8,0.68) 0%, transparent 28%, transparent 72%, rgba(3,4,8,0.86) 100%)',
+            'radial-gradient(ellipse at 50% 45%, rgba(12, 20, 42, 0.22) 0%, rgba(0, 0, 0, 0.96) 76%)',
           pointerEvents: 'none',
         }}
       />

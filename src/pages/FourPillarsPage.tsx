@@ -9,7 +9,7 @@ const PILLARS = [
     keyChar: 'P',
     title: 'Production',
     image: '/ace.webp',
-    cardImage: '/cards/Production.png',
+    cardImage: '/cards/Production.webp',
     description: 'Films, shoots, reels and scripts that look expensive and move people.',
     tags: 'Brand films · Photography · Reels & shorts · Scriptwriting · Post & VFX',
     scheme: 'production'
@@ -20,7 +20,7 @@ const PILLARS = [
     keyChar: 'T',
     title: 'Technology',
     image: '/lego.webp',
-    cardImage: '/cards/Technology.png',
+    cardImage: '/cards/Technology.webp',
     description: 'Websites, apps and funnels engineered to convert — fast, animated, measurable.',
     tags: 'Web & WebGL · E-commerce · Funnels & CRO · Automation · Analytics',
     scheme: 'tech'
@@ -31,7 +31,7 @@ const PILLARS = [
     keyChar: 'D',
     title: 'Design',
     image: '/puzzle.webp',
-    cardImage: '/cards/Design.png',
+    cardImage: '/cards/Design.webp',
     description: 'Interfaces, systems and art direction with a point of view you can feel.',
     tags: 'UI / UX · Art direction · Motion · 3D · Design systems',
     scheme: 'design'
@@ -42,7 +42,7 @@ const PILLARS = [
     keyChar: 'B',
     title: 'Branding',
     image: '/dice.webp',
-    cardImage: '/cards/Marketing.png',
+    cardImage: '/cards/Marketing.webp',
     description: 'Positioning, identity and voice for corporates, brands and personal identities.',
     tags: 'Strategy · Identity · Naming · Verbal identity · Personal branding',
     scheme: 'marketing'
@@ -322,8 +322,9 @@ function KeycapButton({ char, style, isPhysicallyPressed = false }: KeycapButton
       className="cursor-pointer"
     >
       <img 
-        src={isPressed ? `/four-pillar-keys/pressed/${char}.png` : `/four-pillar-keys/normal/${char}.png`} 
+        src={isPressed ? `/four-pillar-keys/pressed/${char}.webp` : `/four-pillar-keys/normal/${char}.webp`} 
         alt={char} 
+        decoding="async"
         className="w-full h-full object-contain pointer-events-none select-none" 
       />
     </div>

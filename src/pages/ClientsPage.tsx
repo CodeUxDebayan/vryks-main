@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { useControls } from 'leva';
 
 /* ─── Constants ─────────────────────────────────────────────────────── */
-const LOGO_SRC = '/client-logo.png';
-const BG_SRC = '/road-bg.png';
+const LOGO_SRC = '/client-logo.webp';
+const BG_SRC = '/road-bg.webp';
 
 /** Offscreen art board. Everything below is authored in this pixel space. */
 const CANVAS_W = 2048;

@@ -8,10 +8,19 @@ interface MobileNavProps {
 }
 
 const NAV_LINKS = [
-  { idx: '01', title: 'WORK', progress: 0.15 },
-  { idx: '02', title: 'SERVICES', progress: 0.40 },
-  { idx: '03', title: 'STUDIO', progress: 0.70 },
-  { idx: '04', title: 'INSIGHTS', progress: 0.95 },
+  { idx: '01', title: 'HERO', progress: 0.0 },
+  { idx: '02', title: 'STUDIO', progress: 0.135 },
+  { idx: '03', title: 'PILLARS', progress: 0.24 },
+  { idx: '04', title: 'WHY US', progress: 0.335 },
+  { idx: '05', title: 'PROBLEMS', progress: 0.42 },
+  { idx: '06', title: 'WORK WITH US', progress: 0.505 },
+  { idx: '07', title: 'MEET', progress: 0.565 },
+  { idx: '08', title: 'OUR WORKS', progress: 0.66 },
+  { idx: '09', title: 'MANIFESTO', progress: 0.76 },
+  { idx: '10', title: 'CLIENTS', progress: 0.825 },
+  { idx: '11', title: 'TESTIMONIALS', progress: 0.875 },
+  { idx: '12', title: 'FAQS', progress: 0.925 },
+  { idx: '13', title: 'CONTACT', progress: 0.99 },
 ];
 
 const SERVICE_LINKS = [
@@ -56,7 +65,7 @@ export function MobileNav({ containerRef, isPlaying, toggleAudio }: MobileNavPro
             color: 'rgba(245,245,240,0.9)',
           }}
         >
-          VRYKS
+          NAV
         </span>
 
         <motion.button

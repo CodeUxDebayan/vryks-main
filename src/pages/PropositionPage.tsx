@@ -109,7 +109,39 @@ export function PropositionPage({ scrollProgress = 0 }: PropositionPageProps) {
         opacity: sectionOpacity,
       }}
     >
-      {/* Subtle Pure-Black Cyan Ambient Depth Halo Behind Blue Typography */}
+      {/* Full-bleed Work With Us Background (/three-models.webp) darkened for crisp cyan contrast */}
+      <img
+        src="/three-models.webp"
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        loading="lazy"
+        draggable={false}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'center',
+          opacity: 0.44,
+          filter: 'brightness(0.68) contrast(1.1) saturate(1.08)',
+          pointerEvents: 'none',
+          userSelect: 'none',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse at 50% 42%, rgba(8, 22, 42, 0.28) 0%, rgba(0, 0, 0, 0.78) 72%, rgba(0, 0, 0, 0.94) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Subtle Cyan Ambient Depth Halo Behind Blue Typography */}
       <div
         aria-hidden="true"
         style={{

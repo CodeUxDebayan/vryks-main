@@ -90,8 +90,9 @@ export function EnterStudioPage() {
           }}
         >
           <img
-            src="/hero-bg.png"
+            src="/hero-bg.webp"
             alt="Hero Background"
+            decoding="async"
             style={{
               width: '100%',
               height: '100%',
