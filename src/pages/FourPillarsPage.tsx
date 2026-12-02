@@ -4,32 +4,48 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const PILLARS = [
   {
-    id: 'design',
-    title: 'Design',
-    image: '/puzzle.png',
-    description: 'From brand identities to 3D renders, every visual decision is governed by commercial logic and artistic conviction. Beautiful work that converts. Always.',
-    scheme: 'design'
+    id: 'production',
+    indexLabel: '01 / 04',
+    keyChar: 'P',
+    title: 'Production',
+    image: '/ace.webp',
+    cardImage: '/cards/Production.png',
+    description: 'Films, shoots, reels and scripts that look expensive and move people.',
+    tags: 'Brand films · Photography · Reels & shorts · Scriptwriting · Post & VFX',
+    scheme: 'production'
   },
   {
     id: 'technology',
+    indexLabel: '02 / 04',
+    keyChar: 'T',
     title: 'Technology',
-    image: '/lego.png',
-    description: 'Websites, applications, CRM systems, and hosting infrastructure — engineered for performance, built for scale, maintained without compromise.',
+    image: '/lego.webp',
+    cardImage: '/cards/Technology.png',
+    description: 'Websites, apps and funnels engineered to convert — fast, animated, measurable.',
+    tags: 'Web & WebGL · E-commerce · Funnels & CRO · Automation · Analytics',
     scheme: 'tech'
   },
   {
-    id: 'marketing',
-    title: 'Marketing',
-    image: '/dice.png',
-    description: 'Strategy. Paid media. PR. Social. SEO. Content. Personal branding. Every channel orchestrated as one instrument — calibrated to your commercial outcome.',
-    scheme: 'marketing'
+    id: 'design',
+    indexLabel: '03 / 04',
+    keyChar: 'D',
+    title: 'Design',
+    image: '/puzzle.webp',
+    cardImage: '/cards/Design.png',
+    description: 'Interfaces, systems and art direction with a point of view you can feel.',
+    tags: 'UI / UX · Art direction · Motion · 3D · Design systems',
+    scheme: 'design'
   },
   {
-    id: 'production',
-    title: 'Production',
-    image: '/ace.png',
-    description: 'Brand films. Ad shoots. Product photography. Motion graphics. VFX. Every frame directed with cinematic precision and strategic intent.',
-    scheme: 'production'
+    id: 'branding',
+    indexLabel: '04 / 04',
+    keyChar: 'B',
+    title: 'Branding',
+    image: '/dice.webp',
+    cardImage: '/cards/Marketing.png',
+    description: 'Positioning, identity and voice for corporates, brands and personal identities.',
+    tags: 'Strategy · Identity · Naming · Verbal identity · Personal branding',
+    scheme: 'marketing'
   }
 ];
 
@@ -37,12 +53,11 @@ const PILLARS = [
    All four pieces are flat images on one shared square, so the row lines
    up on a single baseline and the section costs no WebGL context.
 ──────────────────────────────────────────────────────────────────────*/
-const TOKEN_BOX = 'clamp(46px, 5.4vw, 78px)';   // the square each piece occupies
-const ROW_TOP_VH = 60;                          // where the fanned deck settles
+const TOKEN_BOX = 'clamp(42px, 5.4vw, 78px)';   // the square each piece occupies
+const ROW_TOP_VH = 66;                          // where the fanned deck settles
 
-/* Centre-to-centre gap. The floor keeps the four from colliding on phones,
-   where a pure vw fan would collapse the labels into each other. */
-const FAN_STEP = 'clamp(88px, 14vw, 250px)';
+/* Centre-to-centre gap. Responsive viewport calculation avoids overlapping on 390px screens while preserving spread on desktop. */
+const FAN_STEP = 'clamp(82px, 21.5vw, 168px)';
 const FAN_MULT = [-1.5, -0.5, 0.5, 1.5];
 
 /* ─── Button language ─────────────────────────────────────────────────
@@ -110,7 +125,8 @@ function PillarItemHTML({
   active,
   onClick,
   formationProgress,
-  cardsOpacity
+  cardsOpacity,
+  isMobile = false,
 }: { 
   index: number;
   pillar: typeof PILLARS[number];
@@ -118,10 +134,11 @@ function PillarItemHTML({
   onClick: () => void;
   formationProgress: number;
   cardsOpacity: number;
+  isMobile?: boolean;
 }) {
   const [isHovered, setIsHovered] = useState(false);
 
-  // Stacked at top centre, fanning out to -27vw / -9vw / 9vw / 27vw
+  // Stacked at top centre, fanning out to balanced 4-column spacing
   const formT = Math.min(1, Math.max(0, formationProgress));
   const smoothT = formT * formT * (3 - 2 * formT);
 
@@ -132,9 +149,6 @@ function PillarItemHTML({
   const labelReveal = labelT * labelT * (3 - 2 * labelT);
 
   return (
-    // Outer node owns placement only. The float and hover live on the child:
-    // framer-motion's `y` and `translateY` are the same transform, so an
-    // animated float on this node would silently erase the formation offset.
     <div
       style={{
         position: 'absolute',
@@ -151,26 +165,26 @@ function PillarItemHTML({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         animate={{
-          y: isHovered ? -12 : [0, -7, 0],
+          y: isHovered ? -12 : isMobile ? [0, -4, 0] : [0, -7, 0],
           scale: isHovered ? 1.16 : 1,
         }}
         transition={
           isHovered
             ? { type: 'spring', stiffness: 320, damping: 20 }
             : {
-                y: { duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: index * 0.4 },
+                y: { duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: isMobile ? 0 : index * 0.4 },
                 scale: { type: 'spring', stiffness: 320, damping: 22 },
               }
         }
         className="flex flex-col items-center cursor-pointer select-none"
       >
-        {/* Shared square keeps all four tokens on one baseline */}
+        {/* Shared square keeps all four tokens aligned on one clean horizontal baseline */}
         <div
           style={{
-            width: TOKEN_BOX,
-            height: TOKEN_BOX,
+            width: isMobile ? '46px' : TOKEN_BOX,
+            height: isMobile ? '46px' : TOKEN_BOX,
             display: 'grid',
-            placeItems: 'center',
+            placeItems: 'end center',
             position: 'relative',
           }}
         >
@@ -192,17 +206,18 @@ function PillarItemHTML({
             alt={pillar.title}
             draggable={false}
             style={{
-              width: TOKEN_BOX,
-              height: TOKEN_BOX,
+              width: isMobile ? '42px' : TOKEN_BOX,
+              height: isMobile ? '42px' : TOKEN_BOX,
               objectFit: 'contain',
+              objectPosition: 'center bottom',
             }}
             className="select-none pointer-events-none"
           />
         </div>
 
-        {/* Index + name, so the row reads as the four pillars */}
+        {/* Index + name, sized cleanly so all four fit on mobile with zero collision */}
         <div
-          className="flex flex-col items-center gap-0.75 mt-3 pointer-events-none"
+          className="flex flex-col items-center gap-0.5 mt-2.5 pointer-events-none"
           style={{
             opacity: labelReveal,
             transform: `translateY(${(1 - labelReveal) * 7}px)`,
@@ -211,8 +226,8 @@ function PillarItemHTML({
           <span
             style={{
               fontFamily: '"Space Mono", ui-monospace, monospace',
-              fontSize: 'clamp(8px, 0.78vw, 11px)',
-              letterSpacing: '0.2em',
+              fontSize: isMobile ? '8px' : 'clamp(8px, 0.78vw, 11px)',
+              letterSpacing: isMobile ? '0.14em' : '0.2em',
               color: isHovered ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.32)',
               transition: 'color 0.25s ease',
             }}
@@ -222,9 +237,9 @@ function PillarItemHTML({
           <span
             style={{
               fontFamily: '"Space Grotesk", "Lil Grotesk", "Inter", sans-serif',
-              fontSize: 'clamp(10px, 1.05vw, 15px)',
+              fontSize: isMobile ? '8.5px' : 'clamp(10px, 1.05vw, 15px)',
               fontWeight: 600,
-              letterSpacing: '0.14em',
+              letterSpacing: isMobile ? '0.05em' : '0.14em',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
               color: isHovered ? '#ffffff' : 'rgba(255,255,255,0.72)',
@@ -319,7 +334,14 @@ export function FourPillarsPage({ scrollProgress }: { scrollProgress?: number })
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const [internalScroll, setInternalScroll] = useState(0);
   const [pressedKeys, setPressedKeys] = useState<Record<string, boolean>>({});
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 680 : false));
   const isControlled = scrollProgress !== undefined;
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 680);
+    window.addEventListener('resize', check, { passive: true });
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   // Track window scroll if no external scrollProgress prop is passed
   useEffect(() => {
@@ -335,8 +357,15 @@ export function FourPillarsPage({ scrollProgress }: { scrollProgress?: number })
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isControlled]);
 
-  // Global keyboard listener for physical keys V, R, Y, K, S to trigger visual press state
+  // Global keyboard listener for physical keys V, R, Y, K, S and 1, 2, 3, 4
   useEffect(() => {
+    const numToKey: Record<string, { keyChar: string; cardIdx: number }> = {
+      '1': { keyChar: 'V', cardIdx: 0 },
+      '2': { keyChar: 'R', cardIdx: 1 },
+      '3': { keyChar: 'Y', cardIdx: 2 },
+      '4': { keyChar: 'K', cardIdx: 3 },
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
       if (activeEl && (
@@ -351,12 +380,28 @@ export function FourPillarsPage({ scrollProgress }: { scrollProgress?: number })
       if (['V', 'R', 'Y', 'K', 'S'].includes(key)) {
         setPressedKeys(prev => ({ ...prev, [key]: true }));
       }
+      if (numToKey[e.key]) {
+        const { keyChar, cardIdx } = numToKey[e.key];
+        setPressedKeys(prev => ({ ...prev, [keyChar]: true }));
+        setActiveCard(prev => (prev === cardIdx ? null : cardIdx));
+      }
+      const pillarIdx = PILLARS.findIndex(p => p.keyChar === key);
+      if (pillarIdx !== -1) {
+        setActiveCard(prev => (prev === pillarIdx ? null : pillarIdx));
+      }
+      if (e.key === 'Escape') {
+        setActiveCard(null);
+      }
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
       const key = e.key.toUpperCase();
       if (['V', 'R', 'Y', 'K', 'S'].includes(key)) {
         setPressedKeys(prev => ({ ...prev, [key]: false }));
+      }
+      if (numToKey[e.key]) {
+        const { keyChar } = numToKey[e.key];
+        setPressedKeys(prev => ({ ...prev, [keyChar]: false }));
       }
     };
 
@@ -438,19 +483,19 @@ export function FourPillarsPage({ scrollProgress }: { scrollProgress?: number })
 
   // Keycap dynamic styling helpers
   const getKeycapStyle = (t: number) => ({
-    height: 'clamp(32px, 5.2vw, 75px)',
-    width: 'clamp(32px, 5.2vw, 75px)',
+    height: 'clamp(28px, 5.2vw, 75px)',
+    width: 'clamp(28px, 5.2vw, 75px)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     opacity: t,
     transform: `scale(${0.6 + t * 0.4}) translateY(${(1 - t) * 35}px)`,
-    transition: 'opacity 0.05s ease-out, transform 0.05s ease-out',
+    transition: 'opacity 0.08s ease-out, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1)',
   });
 
   const textStyle = {
     fontFamily: '"Space Grotesk", "Lil Grotesk", "Inter", sans-serif',
-    fontSize: 'clamp(1.6rem, 4.4vw, 3.8rem)',
+    fontSize: 'clamp(1.22rem, 4.2vw, 3.8rem)',
     fontWeight: 700,
     color: '#ffffff',
     lineHeight: 1.25,
@@ -628,138 +673,218 @@ export function FourPillarsPage({ scrollProgress }: { scrollProgress?: number })
             onClick={() => setActiveCard(activeCard === index ? null : index)}
             formationProgress={formationProgress}
             cardsOpacity={deckFadeOpacity}
+            isMobile={isMobile}
           />
         ))}
       </div>
 
-      {/* Active Card Modal — portalled to <body>.
-          In place it was trapped twice over: this scene's wrapper sets a CSS
-          `filter`, which creates both a stacking context and a containing
-          block, and Home mounts the section at z-index 14 underneath its
-          right-hand nav at z-index 70. That nav sits exactly where the modal's
-          close button lands, so it swallowed every click. */}
+      {/* Active Card Modal — portalled to <body> without infinite repeating exit animation trapping pointer events */}
       {createPortal(
         <AnimatePresence>
           {activeCard !== null && (
             <motion.div
+              key="pillar-modal-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 flex items-center justify-end bg-black/75 backdrop-blur-md p-8 md:p-16"
-              style={{ zIndex: 2000 }}
+              exit={{ opacity: 0, transition: { duration: 0.16 } }}
+              className="fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-md p-6 md:p-12"
+              style={{ zIndex: 2000, pointerEvents: 'auto' }}
               onClick={() => setActiveCard(null)}
             >
-            {/* Modal Box with Scheme Specific Colors */}
-            <motion.div
-              initial={{ x: 120, opacity: 0, scale: 0.92 }}
-              animate={{ x: 0, opacity: 1, scale: 1 }}
-              exit={{ x: 120, opacity: 0, scale: 0.92 }}
-              transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-              onClick={(e) => e.stopPropagation()}
-              style={
-                PILLARS[activeCard].scheme === 'design'
-                  ? {
-                      // Design: White & Red
-                      background: '#ffffff',
-                      border: '1.5px solid #dc2626',
-                      borderRadius: '24px',
-                      padding: '2.5rem 2.8rem',
-                      maxWidth: '460px',
-                      width: '100%',
-                      boxShadow: '0 30px 80px rgba(220, 38, 38, 0.35)',
-                      color: '#111111',
-                    }
-                  : PILLARS[activeCard].scheme === 'tech'
-                  ? {
-                      // Technology: Blue & White
-                      background: 'linear-gradient(145deg, #090d16 0%, #1e3a8a 100%)',
-                      border: '1.5px solid #38bdf8',
-                      borderRadius: '24px',
-                      padding: '2.5rem 2.8rem',
-                      maxWidth: '460px',
-                      width: '100%',
-                      boxShadow: '0 30px 80px rgba(56, 189, 248, 0.35)',
-                      color: '#ffffff',
-                    }
-                  : PILLARS[activeCard].scheme === 'marketing'
-                  ? {
-                      // Marketing: Red & Blue
-                      background: 'linear-gradient(135deg, #450a0a 0%, #1e1b4b 60%, #030712 100%)',
-                      border: '1.5px solid rgba(239, 68, 68, 0.65)',
-                      borderRadius: '24px',
-                      padding: '2.5rem 2.8rem',
-                      maxWidth: '460px',
-                      width: '100%',
-                      boxShadow: '0 30px 80px rgba(220, 38, 38, 0.3), 0 0 40px rgba(37, 99, 235, 0.3)',
-                      color: '#ffffff',
-                    }
-                  : {
-                      // Production: Black & White
-                      background: 'linear-gradient(145deg, #0a0a0c 0%, #18181b 100%)',
-                      border: '1.5px solid rgba(255, 255, 255, 0.35)',
-                      borderRadius: '24px',
-                      padding: '2.5rem 2.8rem',
-                      maxWidth: '460px',
-                      width: '100%',
-                      boxShadow: '0 30px 80px rgba(0, 0, 0, 0.95)',
-                      color: '#ffffff',
-                    }
-              }
-              className="relative shadow-2xl"
-            >
-              {/* Close Button */}
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => setActiveCard(null)}
-                style={{ ...CLOSE_SHAPE, ...closeSkin(PILLARS[activeCard].scheme) }}
-                className="hover:scale-110"
+              <div
+                className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12 max-w-4xl w-full"
+                onClick={(e) => e.stopPropagation()}
               >
-                ✕
-              </button>
-              
-              {/* Pill Badge */}
-              <div 
-                style={
-                  PILLARS[activeCard].scheme === 'design'
-                    ? { color: '#dc2626', background: 'rgba(220, 38, 38, 0.08)', border: '1px solid rgba(220, 38, 38, 0.3)' }
-                    : PILLARS[activeCard].scheme === 'tech'
-                    ? { color: '#38bdf8', background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.4)' }
-                    : PILLARS[activeCard].scheme === 'marketing'
-                    ? { color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.4)' }
-                    : { color: '#ffffff', background: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.3)' }
-                }
-                className="inline-block px-3 py-1 rounded-full font-mono text-xs tracking-widest uppercase mb-6 font-bold"
-              >
-                0{activeCard + 1} — {PILLARS[activeCard].title}
-              </div>
-              
-              {/* Title */}
-              <h3 
-                style={{ color: PILLARS[activeCard].scheme === 'design' ? '#111111' : '#ffffff' }}
-                className="text-3xl font-bold mb-5 tracking-tight"
-              >
-                {PILLARS[activeCard].title}
-              </h3>
-              
-              {/* Description */}
-              <p 
-                style={{ color: PILLARS[activeCard].scheme === 'design' ? 'rgba(20,20,20,0.80)' : 'rgba(245,245,250,0.80)' }}
-                className="text-base leading-relaxed mb-8 font-normal"
-              >
-                {PILLARS[activeCard].description}
-              </p>
+                {/* Illuminated Floating Pillar Icon (idle float separated onto inner CSS/motion node so exit never stalls) */}
+                <motion.div
+                  key={PILLARS[activeCard].id}
+                  initial={{ scale: 0.78, y: 28, opacity: 0, rotate: -5 }}
+                  animate={{ scale: 1, y: 0, opacity: 1, rotate: 0 }}
+                  exit={{ scale: 0.85, y: 16, opacity: 0, transition: { duration: 0.14 } }}
+                  transition={{
+                    scale: { type: 'spring', damping: 20, stiffness: 220 },
+                    opacity: { duration: 0.2 },
+                    rotate: { type: 'spring', damping: 20, stiffness: 200 },
+                  }}
+                  style={{
+                    position: 'relative',
+                    width: 'clamp(190px, 22vw, 270px)',
+                    height: 'clamp(190px, 22vw, 270px)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <motion.div
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                    style={{
+                      position: 'relative',
+                      width: '100%',
+                      height: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        inset: '8%',
+                        borderRadius: '50%',
+                        background:
+                          PILLARS[activeCard].scheme === 'design'
+                            ? 'radial-gradient(circle, rgba(220, 38, 38, 0.36) 0%, transparent 70%)'
+                            : PILLARS[activeCard].scheme === 'tech'
+                              ? 'radial-gradient(circle, rgba(56, 189, 248, 0.40) 0%, transparent 70%)'
+                              : PILLARS[activeCard].scheme === 'marketing'
+                                ? 'radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, transparent 70%)'
+                                : 'radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, transparent 70%)',
+                        filter: 'blur(26px)',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                    <img
+                      src={PILLARS[activeCard].image}
+                      alt={PILLARS[activeCard].title}
+                      draggable={false}
+                      style={{
+                        position: 'relative',
+                        zIndex: 2,
+                        width: '86%',
+                        height: '86%',
+                        objectFit: 'contain',
+                        filter: 'drop-shadow(0 28px 46px rgba(0, 0, 0, 0.85))',
+                      }}
+                    />
+                  </motion.div>
+                </motion.div>
 
-              {/* Action CTA Button */}
-              <button
-                type="button"
-                style={{ ...CTA_SHAPE, ...ctaSkin(PILLARS[activeCard].scheme) }}
-                className="hover:scale-105"
-              >
-                Explore Services →
-              </button>
+                {/* Modal Box with Scheme Specific Colors (without 01 - DESIGN badge) */}
+                <motion.div
+                  initial={{ x: 60, opacity: 0, scale: 0.94 }}
+                  animate={{ x: 0, opacity: 1, scale: 1 }}
+                  exit={{ x: 60, opacity: 0, scale: 0.94 }}
+                  transition={{ type: 'spring', damping: 22, stiffness: 260, delay: 0.08 }}
+                  style={
+                    PILLARS[activeCard].scheme === 'design'
+                      ? {
+                          // Design: White & Red
+                          background: '#ffffff',
+                          border: '1.5px solid #dc2626',
+                          borderRadius: '24px',
+                          padding: '2.5rem 2.8rem',
+                          maxWidth: '460px',
+                          width: '100%',
+                          boxShadow: '0 30px 80px rgba(220, 38, 38, 0.35)',
+                          color: '#111111',
+                        }
+                      : PILLARS[activeCard].scheme === 'tech'
+                      ? {
+                          // Technology: Blue & White
+                          background: 'linear-gradient(145deg, #090d16 0%, #1e3a8a 100%)',
+                          border: '1.5px solid #38bdf8',
+                          borderRadius: '24px',
+                          padding: '2.5rem 2.8rem',
+                          maxWidth: '460px',
+                          width: '100%',
+                          boxShadow: '0 30px 80px rgba(56, 189, 248, 0.35)',
+                          color: '#ffffff',
+                        }
+                      : PILLARS[activeCard].scheme === 'marketing'
+                      ? {
+                          // Marketing: Red & Blue
+                          background: 'linear-gradient(135deg, #450a0a 0%, #1e1b4b 60%, #030712 100%)',
+                          border: '1.5px solid rgba(239, 68, 68, 0.65)',
+                          borderRadius: '24px',
+                          padding: '2.5rem 2.8rem',
+                          maxWidth: '460px',
+                          width: '100%',
+                          boxShadow: '0 30px 80px rgba(220, 38, 38, 0.3), 0 0 40px rgba(37, 99, 235, 0.3)',
+                          color: '#ffffff',
+                        }
+                      : {
+                          // Production: Black & White
+                          background: 'linear-gradient(145deg, #0a0a0c 0%, #18181b 100%)',
+                          border: '1.5px solid rgba(255, 255, 255, 0.35)',
+                          borderRadius: '24px',
+                          padding: '2.5rem 2.8rem',
+                          maxWidth: '460px',
+                          width: '100%',
+                          boxShadow: '0 30px 80px rgba(0, 0, 0, 0.95)',
+                          color: '#ffffff',
+                        }
+                  }
+                  className="relative shadow-2xl"
+                >
+                  {/* Close Button */}
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    onClick={() => setActiveCard(null)}
+                    style={{ ...CLOSE_SHAPE, ...closeSkin(PILLARS[activeCard].scheme) }}
+                    className="hover:scale-110"
+                  >
+                    ✕
+                  </button>
+
+                  {/* Title */}
+                  <div
+                    style={{
+                      fontFamily: 'Space Mono, monospace',
+                      fontSize: '10px',
+                      letterSpacing: '0.18em',
+                      color: PILLARS[activeCard].scheme === 'design' ? 'rgba(20,20,20,0.5)' : 'rgba(255,255,255,0.5)',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    {PILLARS[activeCard].indexLabel} · KEY [{PILLARS[activeCard].keyChar}]
+                  </div>
+                  <h3
+                    style={{ color: PILLARS[activeCard].scheme === 'design' ? '#111111' : '#ffffff' }}
+                    className="text-3xl font-bold mb-4 tracking-tight"
+                  >
+                    {PILLARS[activeCard].title}
+                  </h3>
+
+                  {/* Description */}
+                  <p
+                    style={{ color: PILLARS[activeCard].scheme === 'design' ? 'rgba(20,20,20,0.82)' : 'rgba(245,245,250,0.84)' }}
+                    className="text-base leading-relaxed mb-5 font-normal"
+                  >
+                    {PILLARS[activeCard].description}
+                  </p>
+
+                  {/* Sub-items */}
+                  <p
+                    style={{
+                      fontFamily: 'Space Mono, monospace',
+                      fontSize: '10.5px',
+                      letterSpacing: '0.06em',
+                      color: PILLARS[activeCard].scheme === 'design' ? 'rgba(20,20,20,0.55)' : 'rgba(255,255,255,0.52)',
+                      marginBottom: '1.8rem',
+                    }}
+                  >
+                    {PILLARS[activeCard].tags}
+                  </p>
+
+                  {/* Action CTA Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveCard(null);
+                      window.dispatchEvent(new CustomEvent('vryks:scrollTo', { detail: 0.49 }));
+                    }}
+                    style={{ ...CTA_SHAPE, ...ctaSkin(PILLARS[activeCard].scheme) }}
+                    className="hover:scale-105"
+                  >
+                    Explore Services →
+                  </button>
+                </motion.div>
+              </div>
             </motion.div>
-          </motion.div>
           )}
         </AnimatePresence>,
         document.body

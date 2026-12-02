@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
 /* ─── Assets ──────────────────────────────────────────────────────────
@@ -6,8 +6,8 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
    they only stay registered if they crop as one unit — hence the shared
    full-bleed cover box below, rather than two independent images.
 ──────────────────────────────────────────────────────────────────────*/
-const PLATE_SRC = '/why-choose-us.png';
-const CAR_SRC = '/why-choose-us-car.png';
+const PLATE_SRC = '/why-choose-us.webp';
+const CAR_SRC = '/why-choose-us-car.webp';
 const BG_ASPECT = 16 / 9;
 
 /* The car sits at roughly 66% across and 36% down the plate, spanning
@@ -37,22 +37,35 @@ const HEADLINE_LEAD = HEADLINE_LINE_1.slice(0, -HEADLINE_TAIL.length);
 const REASONS = [
   {
     id: '01',
-    title: 'Founder-Level Attention',
-    image: '/founder-attention.png',
-    body: 'You aren’t handed off to junior account managers. Dedicated support and strategic insight from a team of specialists — not generalists.',
+    title: 'Aggressive by design',
+    artifact: 'sticky' as const,
+    body: 'We build positioning that takes lanes, not seats.',
+    pos: { top: '14vh', left: '3.5vw' } as React.CSSProperties,
+    rot: -3.2,
   },
   {
     id: '02',
-    title: 'Obsession with Outcomes',
-    // `obession-results` is spelled that way in /public.
-    image: '/obession-results.png',
-    body: 'Art-centric, data-driven, obsessed with making you look good in the boardroom. We measure our success solely by your growth.',
+    title: 'Film-grade craft',
+    artifact: 'polaroid' as const,
+    body: 'Every frame art-directed. Every pixel accountable.',
+    pos: { bottom: '5vh', left: '24vw' } as React.CSSProperties,
+    rot: 2.4,
   },
   {
     id: '03',
-    title: 'The Full-Stack Ecosystem',
-    image: '/ecosystem-full.png',
-    body: 'The craft of a boutique design studio, the deep tech of a development firm, and the ruthless discipline of a performance agency. All in one place.',
+    title: 'Funnel-first',
+    artifact: 'receipt' as const,
+    body: 'Beautiful is the baseline. Revenue is the brief.',
+    pos: { bottom: '8vh', left: '51vw' } as React.CSSProperties,
+    rot: -1.8,
+  },
+  {
+    id: '04',
+    title: 'Multinational crew',
+    artifact: 'ticket' as const,
+    body: 'Strategy, story and code across four time zones.',
+    pos: { top: '38vh', right: '3.5vw' } as React.CSSProperties,
+    rot: -2.6,
   },
 ];
 
@@ -78,9 +91,116 @@ const HEADLINE_LINE: React.CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-/* ─── Card ──────────────────────────────────────────────────────────── */
-function ReasonCard({ reason, reveal }: { reason: typeof REASONS[number]; reveal: number }) {
-  const [hovered, setHovered] = useState(false);
+/* ─── Individual Floating Tactile Components ────────────────────────── */
+function StickyNoteCard({
+  reason,
+  reveal,
+  hovered,
+  setHovered,
+}: {
+  reason: typeof REASONS[number];
+  reveal: number;
+  hovered: boolean;
+  setHovered: (v: boolean) => void;
+}) {
+  return (
+    <article
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: 'relative',
+        flex: '0 1 auto',
+        width: 'clamp(250px, 23vw, 315px)',
+        padding: 'clamp(22px, 2.2vw, 28px) clamp(20px, 2vw, 26px)',
+        background: '#f5f0e3',
+        color: '#141416',
+        borderRadius: '4px',
+        boxShadow: hovered
+          ? '0 28px 60px rgba(0,0,0,0.75), 0 4px 12px rgba(0,0,0,0.4)'
+          : '0 18px 40px rgba(0,0,0,0.6)',
+        opacity: reveal,
+        zIndex: hovered ? 20 : 1,
+        transform: `translateY(${(1 - reveal) * 34 + (hovered ? -8 : 0)}px) rotate(${hovered ? 0 : -2.5}deg) scale(${hovered ? 1.04 : 1})`,
+        transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease',
+        pointerEvents: reveal > 0.05 ? 'auto' : 'none',
+        cursor: 'pointer',
+        userSelect: 'none',
+      }}
+    >
+      {/* Translucent Amber Sticky Tape on Top */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '-13px',
+          left: '50%',
+          transform: `translateX(-50%) rotate(${hovered ? '-1deg' : '2deg'})`,
+          width: '82px',
+          height: '24px',
+          background: 'rgba(236, 165, 42, 0.85)',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.22)',
+          backdropFilter: 'blur(2px)',
+          transition: 'transform 0.4s ease',
+        }}
+      />
+
+      <span
+        style={{
+          display: 'block',
+          fontFamily: MONO,
+          fontSize: '10px',
+          letterSpacing: '0.2em',
+          color: 'rgba(20, 20, 22, 0.48)',
+          marginBottom: '6px',
+        }}
+      >
+        {reason.id}
+      </span>
+
+      <h3
+        style={{
+          fontFamily: SANS,
+          fontWeight: 900,
+          fontSize: 'clamp(17px, 1.35vw, 22px)',
+          lineHeight: 1.1,
+          letterSpacing: '-0.025em',
+          textTransform: 'uppercase',
+          color: '#141416',
+          margin: '0 0 8px 0',
+        }}
+      >
+        {reason.title}
+      </h3>
+
+      <p
+        style={{
+          fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+          fontSize: 'clamp(11.5px, 0.85vw, 13.5px)',
+          lineHeight: 1.45,
+          color: '#3f3f46',
+          margin: 0,
+        }}
+      >
+        {hovered ? reason.body : 'Senior specialists only. Zero junior handoffs.'}
+      </p>
+    </article>
+  );
+}
+
+function TornReceiptCard({
+  reason,
+  reveal,
+  hovered,
+  setHovered,
+}: {
+  reason: typeof REASONS[number];
+  reveal: number;
+  hovered: boolean;
+  setHovered: (v: boolean) => void;
+}) {
+  const items = [
+    ['Pipeline', 'Revenue'],
+    ['Recall', 'Weekly'],
+  ];
 
   return (
     <article
@@ -88,104 +208,374 @@ function ReasonCard({ reason, reveal }: { reason: typeof REASONS[number]; reveal
       onMouseLeave={() => setHovered(false)}
       style={{
         position: 'relative',
-        flex: '1 1 0',
-        // Floor turns the row into a horizontal swipe strip on phones instead
-        // of three unreadable slivers; on desktop they expand past it evenly.
-        minWidth: 'min(68vw, 300px)',
-        height: 'clamp(220px, 27vh, 330px)',
-        borderRadius: '18px',
-        overflow: 'hidden',
-        border: `1px solid rgba(255,255,255,${hovered ? 0.28 : 0.12})`,
+        flex: '0 1 auto',
+        width: 'clamp(250px, 23vw, 315px)',
+        padding: 'clamp(20px, 2vw, 26px) clamp(20px, 2vw, 26px) clamp(28px, 2.8vw, 36px)',
+        background: '#f2eee4',
+        color: '#18181b',
+        clipPath:
+          'polygon(0% 0%, 100% 0%, 100% 91%, 95% 100%, 90% 91%, 85% 100%, 80% 91%, 75% 100%, 70% 91%, 65% 100%, 60% 91%, 55% 100%, 50% 91%, 45% 100%, 40% 91%, 35% 100%, 30% 91%, 25% 100%, 20% 91%, 15% 100%, 10% 91%, 5% 100%, 0% 91%)',
+        filter: hovered
+          ? 'drop-shadow(0 26px 50px rgba(0,0,0,0.75))'
+          : 'drop-shadow(0 16px 35px rgba(0,0,0,0.6))',
         opacity: reveal,
-        transform: `translateY(${(1 - reveal) * 34}px)`,
-        transition: 'border-color 0.35s ease',
+        zIndex: hovered ? 20 : 1,
+        transform: `translateY(${(1 - reveal) * 34 + (hovered ? -8 : 0)}px) rotate(${hovered ? 0 : 1.5}deg) scale(${hovered ? 1.04 : 1})`,
+        transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease',
         pointerEvents: reveal > 0.05 ? 'auto' : 'none',
+        cursor: 'pointer',
+        userSelect: 'none',
       }}
     >
-      {/* Artwork — blurs and dims so the body copy can sit on top of it */}
-      <img
-        src={reason.image}
-        alt=""
-        draggable={false}
+      <span
         style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          filter: hovered ? 'blur(7px) brightness(0.34) saturate(0.9)' : 'blur(0px) brightness(0.78)',
-          transform: `scale(${hovered ? 1.06 : 1})`,
-          transition: 'filter 0.45s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Grounding wash so the heading always holds against busy artwork */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'linear-gradient(to top, rgba(4,4,6,0.88) 0%, rgba(4,4,6,0.35) 45%, rgba(4,4,6,0.12) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-end',
-          padding: 'clamp(18px, 1.8vw, 28px)',
-          gap: '10px',
+          display: 'block',
+          fontFamily: MONO,
+          fontSize: '10px',
+          letterSpacing: '0.2em',
+          color: 'rgba(24, 24, 27, 0.48)',
+          marginBottom: '6px',
         }}
       >
-        <span
-          style={{
-            fontFamily: MONO,
-            fontSize: '11px',
-            letterSpacing: '0.22em',
-            color: hovered ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.42)',
-            transition: 'color 0.35s ease',
-          }}
-        >
-          {reason.id}
-        </span>
+        {reason.id}
+      </span>
 
-        <h3
-          style={{
-            fontFamily: SANS,
-            fontSize: 'clamp(17px, 1.35vw, 23px)',
-            fontWeight: 600,
-            letterSpacing: '-0.01em',
-            lineHeight: 1.15,
-            color: '#ffffff',
-            margin: 0,
-          }}
-        >
-          {reason.title}
-        </h3>
+      <h3
+        style={{
+          fontFamily: SANS,
+          fontWeight: 800,
+          fontSize: 'clamp(16px, 1.3vw, 21px)',
+          lineHeight: 1.15,
+          letterSpacing: '-0.02em',
+          color: '#18181b',
+          margin: '0 0 12px 0',
+        }}
+      >
+        {reason.title}
+      </h3>
 
-        {/* Body is the reward for hovering — it takes no space until then */}
+      {hovered ? (
         <p
           style={{
-            fontFamily: SANS,
-            fontSize: 'clamp(12.5px, 0.92vw, 15px)',
-            lineHeight: 1.55,
-            color: 'rgba(240,240,245,0.86)',
+            fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+            fontSize: 'clamp(11.5px, 0.85vw, 13.5px)',
+            lineHeight: 1.45,
+            color: '#3f3f46',
             margin: 0,
-            maxHeight: hovered ? '11em' : '0em',
-            opacity: hovered ? 1 : 0,
-            transform: `translateY(${hovered ? 0 : 8}px)`,
-            transition: 'opacity 0.4s ease, transform 0.45s ease, max-height 0.45s ease',
-            overflow: 'hidden',
           }}
         >
           {reason.body}
         </p>
-      </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+          {items.map(([left, right], rowIdx) => (
+            <div
+              key={left}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontFamily: MONO,
+                fontSize: 'clamp(11px, 0.9vw, 13.5px)',
+                fontWeight: 500,
+              }}
+            >
+              <span>
+                {left}{' '}
+                <span
+                  style={{
+                    color: '#16a34a',
+                    transition: `color 0.3s ease ${rowIdx * 80}ms`,
+                  }}
+                >
+                  ✓
+                </span>
+              </span>
+              <span>
+                {right}{' '}
+                <span
+                  style={{
+                    color: '#16a34a',
+                    transition: `color 0.3s ease ${(rowIdx + 1) * 80}ms`,
+                  }}
+                >
+                  ✓
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </article>
+  );
+}
+
+function AdmitTicketCard({
+  reason,
+  reveal,
+  hovered,
+  setHovered,
+}: {
+  reason: typeof REASONS[number];
+  reveal: number;
+  hovered: boolean;
+  setHovered: (v: boolean) => void;
+}) {
+  return (
+    <article
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: 'relative',
+        flex: '0 1 auto',
+        width: 'clamp(250px, 23vw, 315px)',
+        padding: 'clamp(18px, 2vw, 25px) clamp(22px, 2.2vw, 30px)',
+        background: hovered
+          ? 'linear-gradient(145deg, #3b82f6 0%, #1d4ed8 55%, #172554 100%)'
+          : 'linear-gradient(145deg, #2563eb 0%, #1e40af 58%, #0f172a 100%)',
+        color: '#f8fafc',
+        borderRadius: '6px',
+        border: '1px solid rgba(191, 219, 254, 0.38)',
+        boxShadow: hovered
+          ? '0 26px 58px rgba(37, 99, 235, 0.50), inset 0 2px 2px rgba(219, 234, 254, 0.55), inset 0 -3px 6px rgba(2, 6, 23, 0.72)'
+          : '0 16px 38px rgba(0, 0, 0, 0.65), inset 0 1.5px 1px rgba(191, 219, 254, 0.42), inset 0 -2px 5px rgba(2, 6, 23, 0.65)',
+        opacity: reveal,
+        zIndex: hovered ? 20 : 1,
+        transform: `translateY(${(1 - reveal) * 34 + (hovered ? -8 : 0)}px) rotate(${hovered ? 0 : -3}deg) scale(${hovered ? 1.04 : 1})`,
+        transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease, background 0.35s ease',
+        pointerEvents: reveal > 0.05 ? 'auto' : 'none',
+        cursor: 'pointer',
+        userSelect: 'none',
+        WebkitMaskImage:
+          'radial-gradient(circle at 0% 50%, transparent 10px, black 10.5px), radial-gradient(circle at 100% 50%, transparent 10px, black 10.5px)',
+        WebkitMaskComposite: 'destination-in',
+        maskImage:
+          'radial-gradient(circle at 0% 50%, transparent 10px, black 10.5px), radial-gradient(circle at 100% 50%, transparent 10px, black 10.5px)',
+        maskComposite: 'intersect',
+      }}
+    >
+      {/* Inner embossed hairline bevel border */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: '6px',
+          border: '1px solid rgba(191, 219, 254, 0.16)',
+          borderRadius: '3px',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 rgba(0,0,0,0.45)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <div
+        style={{
+          position: 'relative',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontFamily: MONO,
+          fontSize: '10px',
+          letterSpacing: '0.2em',
+          fontWeight: 700,
+          color: '#bfdbfe',
+          textShadow: '0 -1px 0 rgba(15, 23, 42, 0.65), 0 1px 0 rgba(191, 219, 254, 0.25)',
+          marginBottom: '8px',
+        }}
+      >
+        <span>ALL ACCESS</span>
+        <span>{reason.id}</span>
+      </div>
+
+      <div
+        style={{
+          borderTop: '1.5px dashed rgba(191, 219, 254, 0.35)',
+          boxShadow: '0 1px 0 rgba(2, 6, 23, 0.5)',
+          marginBottom: '10px',
+        }}
+      />
+
+      <h3
+        style={{
+          fontFamily: SANS,
+          fontWeight: 800,
+          fontSize: 'clamp(16px, 1.3vw, 21px)',
+          lineHeight: 1.15,
+          letterSpacing: '-0.02em',
+          color: '#ffffff',
+          textShadow: '0 2px 4px rgba(2, 6, 23, 0.65), 0 -1px 0 rgba(191, 219, 254, 0.25)',
+          margin: '0 0 6px 0',
+        }}
+      >
+        {reason.title}
+      </h3>
+
+      <p
+        style={{
+          fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+          fontSize: 'clamp(11.5px, 0.85vw, 13.5px)',
+          lineHeight: 1.45,
+          color: 'rgba(224, 242, 254, 0.9)',
+          margin: 0,
+          fontWeight: 500,
+          textShadow: '0 1px 2px rgba(2, 6, 23, 0.5)',
+        }}
+      >
+        {hovered ? reason.body : 'Design · Tech · Film · Growth'}
+      </p>
+    </article>
+  );
+}
+
+/* ─── Polaroid Photograph Print (Compact Rectangular Landscape Hierarchy) ─ */
+function PolaroidPrintCard({
+  reason,
+  reveal,
+  hovered,
+  setHovered,
+}: {
+  reason: typeof REASONS[number];
+  reveal: number;
+  hovered: boolean;
+  setHovered: (v: boolean) => void;
+}) {
+  return (
+    <article
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: 'relative',
+        flex: '0 1 auto',
+        width: 'clamp(192px, 16.5vw, 238px)',
+        padding: '9px 9px 12px',
+        background: '#f5f4f0',
+        color: '#141416',
+        borderRadius: '2px',
+        boxShadow: hovered
+          ? '0 28px 60px rgba(0,0,0,0.78), 0 4px 12px rgba(0,0,0,0.4)'
+          : '0 18px 40px rgba(0,0,0,0.6)',
+        opacity: reveal,
+        zIndex: hovered ? 20 : 1,
+        transform: `translateY(${(1 - reveal) * 34 + (hovered ? -8 : 0)}px) rotate(${hovered ? 0 : 2.8}deg) scale(${hovered ? 1.05 : 1})`,
+        transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease',
+        pointerEvents: reveal > 0.05 ? 'auto' : 'none',
+        cursor: 'pointer',
+        userSelect: 'none',
+      }}
+    >
+      {/* Landscape Rectangular Blue-to-Cyan Conic Ray Print with Red Sun */}
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          aspectRatio: '1.78 / 1',
+          background:
+            'conic-gradient(from 32deg at 64% 38%, #70f3ff 0deg, #0a58ff 55deg, #0033d9 155deg, #2b86ff 270deg, #70f3ff 360deg)',
+          overflow: 'hidden',
+          marginBottom: '9px',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            left: '16%',
+            bottom: '16%',
+            width: '24%',
+            aspectRatio: '1 / 1',
+            borderRadius: '50%',
+            background: '#ff2b45',
+            boxShadow: '0 0 18px rgba(255, 43, 69, 0.4)',
+            transform: hovered ? 'scale(1.08) translate(4%, -4%)' : 'scale(1)',
+            transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        />
+      </div>
+
+      <div
+        style={{
+          fontFamily: SERIF,
+          fontStyle: 'italic',
+          fontSize: 'clamp(12.5px, 0.95vw, 15px)',
+          color: '#18181b',
+          lineHeight: 1.15,
+          marginBottom: '3px',
+        }}
+      >
+        {reason.title}
+      </div>
+
+      <p
+        style={{
+          fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+          fontSize: '10.5px',
+          lineHeight: 1.35,
+          color: '#3f3f46',
+          margin: 0,
+        }}
+      >
+        {reason.body}
+      </p>
+    </article>
+  );
+}
+
+/* ─── Card Wrapper (Positioned individually around the scene) ──────── */
+function ReasonCard({
+  reason,
+  reveal,
+  compact = false,
+}: {
+  reason: typeof REASONS[number];
+  reveal: number;
+  compact?: boolean;
+}) {
+  const [hovered, setHovered] = useState(false);
+
+  if (compact) {
+    return (
+      <div
+        onClick={() => setHovered((h) => !h)}
+        style={{
+          opacity: reveal,
+          transform: `translateY(${(1 - reveal) * 16}px)`,
+          transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease',
+          background: reason.artifact === 'ticket' ? 'linear-gradient(145deg, #2563eb 0%, #1e40af 100%)' : '#f5f0e3',
+          color: reason.artifact === 'ticket' ? '#ffffff' : '#141416',
+          borderRadius: '10px',
+          padding: '10px 12px',
+          border: reason.artifact === 'ticket' ? '1px solid rgba(191,219,254,0.4)' : '1px solid rgba(0,0,0,0.08)',
+          boxShadow: '0 12px 28px rgba(0,0,0,0.55)',
+          cursor: 'pointer',
+          pointerEvents: reveal > 0.05 ? 'auto' : 'none',
+        }}
+      >
+        <div style={{ fontFamily: MONO, fontSize: '9px', letterSpacing: '0.16em', opacity: 0.65, marginBottom: '2px' }}>
+          {reason.id}
+        </div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: '12.5px', lineHeight: 1.15, marginBottom: '4px' }}>
+          {reason.title}
+        </div>
+        <div style={{ fontFamily: '"Helvetica Neue", sans-serif', fontSize: '10.5px', lineHeight: 1.35, opacity: 0.85 }}>
+          {reason.body}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        ...reason.pos,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: hovered ? 30 : 6,
+      }}
+    >
+      {reason.artifact === 'sticky' && <StickyNoteCard reason={reason} reveal={reveal} hovered={hovered} setHovered={setHovered} />}
+      {reason.artifact === 'polaroid' && <PolaroidPrintCard reason={reason} reveal={reveal} hovered={hovered} setHovered={setHovered} />}
+      {reason.artifact === 'receipt' && <TornReceiptCard reason={reason} reveal={reveal} hovered={hovered} setHovered={setHovered} />}
+      {reason.artifact === 'ticket' && <AdmitTicketCard reason={reason} reveal={reveal} hovered={hovered} setHovered={setHovered} />}
+    </div>
   );
 }
 
@@ -197,6 +587,14 @@ export interface WhyChooseUsPageProps {
 }
 
 export function WhyChooseUsPage({ scrollProgress }: WhyChooseUsPageProps = {}) {
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', check, { passive: true });
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
   const controlled = scrollProgress !== undefined;
   const p = controlled ? clamp01(scrollProgress!) : 1;
 
@@ -265,9 +663,9 @@ export function WhyChooseUsPage({ scrollProgress }: WhyChooseUsPageProps = {}) {
       <div
         style={{
           position: 'absolute',
-          width: `max(100%, ${(100 * BG_ASPECT).toFixed(2)}vh)`,
+          width: isMobile ? `max(125%, ${(58 * BG_ASPECT).toFixed(2)}vh)` : `max(100%, ${(100 * BG_ASPECT).toFixed(2)}vh)`,
           left: '50%',
-          top: '50%',
+          top: isMobile ? '28%' : '50%',
           transform: 'translate(-50%, -50%)',
         }}
       >
@@ -387,35 +785,59 @@ export function WhyChooseUsPage({ scrollProgress }: WhyChooseUsPageProps = {}) {
         </motion.div>
       </div>
 
-      {/* Cards — one centred row below the headline, viewport-anchored so
-          they stay well placed at any aspect. */}
+      {/* Cards — floating individually on desktop, crisp 2x2 grid on mobile */}
       <motion.div
         style={{
           position: 'absolute',
-          left: 0,
-          right: 0,
-          top: '62vh',
+          inset: 0,
           zIndex: 5,
-          display: 'flex',
-          justifyContent: 'center',
-          gap: 'clamp(12px, 1.5vw, 26px)',
-          padding: '0 clamp(18px, 6vw, 110px)',
-          overflowX: 'auto',
-          overflowY: 'hidden',
-          scrollbarWidth: 'none',
-          x: cardX,
+          pointerEvents: 'none',
+          x: isMobile ? 0 : cardX,
           scale: cardsScale,
-          transformOrigin: '50% 0%',
+          transformOrigin: '50% 50%',
+          ...(isMobile
+            ? {
+                top: 'auto',
+                bottom: '3.6rem',
+                left: '0.9rem',
+                right: '0.9rem',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '10px',
+                alignItems: 'stretch',
+              }
+            : {}),
         }}
       >
         {REASONS.map((reason, i) => (
           <ReasonCard
             key={reason.id}
             reason={reason}
-            reveal={phase(p, 0.3 + i * 0.12, 0.48 + i * 0.12)}
+            reveal={phase(p, 0.24 + i * 0.1, 0.4 + i * 0.1)}
+            compact={isMobile}
           />
         ))}
       </motion.div>
+
+      {/* Speedometer in crisp white font on the bottom-left */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: isMobile ? '1rem' : 'clamp(20px, 3.2vh, 34px)',
+          left: isMobile ? '1rem' : '2.5rem',
+          zIndex: 6,
+          fontFamily: MONO,
+          fontSize: isMobile ? '9.5px' : '11px',
+          letterSpacing: '0.16em',
+          color: '#ffffff',
+          opacity: phase(p, 0.12, 0.3),
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap',
+          textShadow: '0 2px 10px rgba(0,0,0,0.8)',
+        }}
+      >
+        VELOCITY · {Math.round(p * 284)} KM/H · SCROLL FASTER.
+      </div>
     </div>
   );
 }

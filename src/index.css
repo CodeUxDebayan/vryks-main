@@ -1,5 +1,4 @@
-/* ─── Typography Imports ─────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Rock+Salt&family=Allura&display=swap');
+/* ─── Typography Imports (Google Fonts loaded via index.html for zero CSS waterfall) ─── */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -237,9 +236,139 @@
   --font-allura: "Allura", cursive;
   --font-bebas: "Bebas Neue Local", "Bebas Neue", sans-serif;
   --font-lilgrotesk: "Lil Grotesk", sans-serif;
+  --font-varela: "Varela Round", "Inter", sans-serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@property --manifesto-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.vryks-manifesto-spot {
+  --manifesto-r: 0px;
+  clip-path: circle(var(--manifesto-r) at var(--mx, 50%) var(--my, 50%));
+  transition: --manifesto-r 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  will-change: clip-path, opacity;
+}
+.vryks-manifesto-spot.is-active {
+  --manifesto-r: 72px;
+}
+
+.vryks-nudge-font,
+.vryks-nudge-font * {
+  font-family: "Varela Round", "Helvetica Neue", sans-serif !important;
+}
+
+/* Smooth Obsidian Double-Bezel Capsule Button — Razor-thin highlight rim */
+.vryks-obsidian-lime-btn {
+  --btn-rgb: 234, 255, 0;
+  --btn-core-top: #0b0e06;
+  --btn-core-mid: #050604;
+  --btn-core-bot: #080a05;
+  --btn-core-hover-top: #101507;
+  --btn-core-hover-mid: #060804;
+  --btn-core-hover-bot: #0c1005;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 0% 50%, rgba(var(--btn-rgb), 0.78) 0%, rgba(var(--btn-rgb), 0.16) 22%, rgba(var(--btn-rgb), 0.05) 50%, rgba(var(--btn-rgb), 0.16) 78%, rgba(var(--btn-rgb), 0.78) 100%),
+              linear-gradient(180deg, rgba(var(--btn-rgb), 0.26) 0%, rgba(255, 255, 255, 0.07) 50%, rgba(var(--btn-rgb), 0.26) 100%);
+  border: 0.75px solid rgba(var(--btn-rgb), 0.38);
+  box-shadow:
+    -6px 0 14px -6px rgba(var(--btn-rgb), 0.22),
+    6px 0 14px -6px rgba(var(--btn-rgb), 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.68);
+  cursor: pointer;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+.vryks-obsidian-lime-btn--white {
+  --btn-rgb: 255, 255, 255;
+  --btn-core-top: #0c0d10;
+  --btn-core-mid: #050507;
+  --btn-core-bot: #090a0d;
+  --btn-core-hover-top: #14161c;
+  --btn-core-hover-mid: #07080b;
+  --btn-core-hover-bot: #0e1015;
+}
+.vryks-obsidian-lime-btn:hover {
+  transform: translateY(-1.5px) scale(1.03);
+  border-color: rgba(var(--btn-rgb), 0.82);
+  box-shadow:
+    -10px 0 22px -5px rgba(var(--btn-rgb), 0.38),
+    10px 0 22px -5px rgba(var(--btn-rgb), 0.38),
+    0 12px 28px rgba(0, 0, 0, 0.8),
+    0 0 18px rgba(var(--btn-rgb), 0.14);
+}
+.vryks-obsidian-lime-btn:active {
+  transform: scale(0.97);
+}
+.vryks-obsidian-lime-btn__core {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(ellipse 36% 90% at 2% 50%, rgba(var(--btn-rgb), 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 36% 90% at 98% 50%, rgba(var(--btn-rgb), 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, var(--btn-core-top) 0%, var(--btn-core-mid) 52%, var(--btn-core-bot) 100%);
+  border: 0.75px solid rgba(var(--btn-rgb), 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 6px rgba(var(--btn-rgb), 0.08);
+  color: #f8fafc;
+  transition: background 0.3s ease, border-color 0.28s ease;
+}
+.vryks-obsidian-lime-btn:hover .vryks-obsidian-lime-btn__core {
+  border-color: rgba(var(--btn-rgb), 0.45);
+  background:
+    radial-gradient(ellipse 42% 95% at 2% 50%, rgba(var(--btn-rgb), 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 42% 95% at 98% 50%, rgba(var(--btn-rgb), 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, var(--btn-core-hover-top) 0%, var(--btn-core-hover-mid) 55%, var(--btn-core-hover-bot) 100%);
+}
+.vryks-obsidian-lime-btn__text {
+  background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vryks-prop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+  width: 100%;
+  align-items: stretch;
+}
+@media (max-width: 860px) {
+  .vryks-prop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(252px, 1fr));
+    gap: 0.75rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 4px 12px;
+    scrollbar-width: none;
+  }
+  .vryks-prop-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .vryks-prop-grid > * {
+    scroll-snap-align: center;
+  }
 }
 
 /* ─── Base Reset ──────────────────────────────────────────────────────── */
@@ -247,6 +376,10 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+a, button, [role="button"], input[type="submit"] {
+  cursor: pointer;
 }
 
 html {
@@ -514,5 +647,49 @@ body {
   }
   html {
     @apply font-sans;
+  }
+}
+
+.vryks-stage-cover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.vryks-stage-img {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+}
+
+@media (min-aspect-ratio: 4 / 3) {
+  .vryks-stage-cover {
+    width: max(100vw, 177.78vh);
+  }
+  .vryks-stage-img {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+@keyframes vryks-prism-rotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes vryks-blob-halo {
+  0%,
+  100% {
+    border-radius: 44% 56% 52% 48% / 58% 42% 54% 46%;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  50% {
+    border-radius: 58% 42% 44% 56% / 42% 58% 46% 54%;
+    transform: translate(-50%, -50%) scale(1.07) rotate(12deg);
   }
 }

@@ -1,100 +1,280 @@
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, AnimatePresence } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
-import TextPressure from '../components/TextPressure';
+import {
+  ChevronDown,
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  CalendarDays,
+  Clock,
+  Layers,
+  LayoutGrid,
+  Music2,
+  ArrowUpRight,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { PrismHeroScene } from '../components/PrismHeroScene';
 import { setCursor } from '../components/CustomCursor';
 import { EnterStudioOverlay } from '../components/EnterStudioOverlay';
 import { SplittingText } from '../components/ui/splitting-text';
 import Text3DFlip, { HeaderHoverContext } from '../components/ui/text-3d-flip';
 import { FourPillarsPage } from './FourPillarsPage';
 import { WhyChooseUsPage } from './WhyChooseUsPage';
+import { DiagnosisPage } from './DiagnosisPage';
 import { PropositionPage } from './PropositionPage';
-import { RemainingSections } from './RemainingSections';
+import {
+  WorkingSessionSection,
+  SelectedWorksSection,
+  ManifestoSection,
+  ClienteleSection,
+  WordOnTheStreetSection,
+  FaqTerminalSection,
+  ContactFooterSection,
+  jumpToScene,
+} from './RemainingSections';
 import { ScrollCounter } from '../components/ScrollCounter';
 import { MobileNav } from '../components/MobileNav';
+
+function useLiveMinuteClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+function NotchDatePillText() {
+  const now = useLiveMinuteClock();
+  return <>{now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</>;
+}
+
+function NotchCalendarPanel({
+  selectedDayOffset,
+  setSelectedDayOffset,
+}: {
+  selectedDayOffset: number;
+  setSelectedDayOffset: (offset: number) => void;
+}) {
+  const now = useLiveMinuteClock();
+  return (
+    <div
+      style={{
+        padding: '8px 10px',
+        borderRadius: '14px',
+        background: '#161619',
+        border: '1px solid rgba(255, 255, 255, 0.06)',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10.5px', fontWeight: 600, color: '#ffffff' }}>
+          <CalendarDays size={11} color="#38bdf8" />
+          <span>{now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+        </span>
+        <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.52)', fontVariantNumeric: 'tabular-nums' }}>
+          {now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+        </span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' }}>
+        {[0, 1, 2, 3, 4].map((offset) => {
+          const d = new Date(now.getTime() + offset * 86400000);
+          const isSelected = selectedDayOffset === offset;
+          return (
+            <button
+              key={offset}
+              type="button"
+              onClick={() => setSelectedDayOffset(offset)}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                padding: '3px 2px',
+                borderRadius: '8px',
+                border: 'none',
+                background: isSelected ? '#ffffff' : 'transparent',
+                color: isSelected ? '#000000' : 'rgba(255,255,255,0.72)',
+                cursor: 'pointer',
+                fontVariantNumeric: 'tabular-nums',
+                transition: 'background 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease',
+              }}
+            >
+              <span style={{ fontSize: '8.5px', opacity: isSelected ? 0.72 : 0.55 }}>
+                {d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2)}
+              </span>
+              <span style={{ fontSize: '11px', fontWeight: 700 }}>{d.getDate()}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   
-  // Track scroll progress across the container
+  // Track scroll progress across the unified 100vh scene-by-scene container
   const { scrollYProgress: rawScroll } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end']
   });
 
-  // Apply a spring to smooth out the discrete "ticks" of standard mouse wheels
+  // Crisp, fluid spring for scene-by-scene wheel scrolling
   const globalScrollYProgress = useSpring(rawScroll, {
-    stiffness: 50,
-    damping: 28,
-    restDelta: 0.001
+    stiffness: 80,
+    damping: 26,
+    restDelta: 0.0004
   });
 
-  const scrollYProgress = useTransform(globalScrollYProgress, [0, 0.26], [0, 1]);
-  const studioProgress = useTransform(globalScrollYProgress, [0.22, 0.56], [0, 1]);
-  // Pillars: starts at 0.50, fully visible 0.55-0.72, starts fading at 0.72, gone by 0.80
-  const pillarsProgress = useTransform(globalScrollYProgress, [0.50, 0.82], [0, 1.25]);
+  // 01 · Hero (0.00 -> 0.09) & 02 · Enter Studio (0.08 -> 0.20)
+  const scrollYProgress = useTransform(globalScrollYProgress, [0, 0.09], [0, 1]);
+  const studioProgress = useTransform(globalScrollYProgress, [0.08, 0.20], [0, 1]);
   const heroContentOpacity = useTransform(scrollYProgress, [0.70, 0.95], [1, 0]);
 
-  // Pillars fade-OUT opacity: fully visible 0.50-0.72, fades to 0 at 0.80
-  const pillarsFadeOpacity = useTransform(globalScrollYProgress, [0.72, 0.80], [1, 0]);
+  // 03 · Four Pillars (0.18 -> 0.295)
+  const pillarsProgress = useTransform(globalScrollYProgress, [0.18, 0.295], [0, 1.25]);
+  const [pillarsValue, setPillarsValue] = useState(0);
+  useMotionValueEvent(pillarsProgress, 'change', (latest) => setPillarsValue(latest));
+  const pillarsFadeOpacity = useTransform(globalScrollYProgress, [0.265, 0.295], [1, 0]);
   const [pillarsFadeValue, setPillarsFadeValue] = useState(1);
   useMotionValueEvent(pillarsFadeOpacity, 'change', (latest) => setPillarsFadeValue(latest));
 
-  // Why Choose Us: fades IN as pillars fade out (0.76-0.84), holds, fades OUT at 0.88-0.92
-  const whyProgress = useTransform(globalScrollYProgress, [0.76, 0.92], [0, 1]);
+  // 04 · Why the Discerning Choose Us (0.275 -> 0.38)
+  const whyProgress = useTransform(globalScrollYProgress, [0.275, 0.35], [0, 1]);
   const [whyValue, setWhyValue] = useState(0);
   useMotionValueEvent(whyProgress, 'change', (latest) => setWhyValue(latest));
-  const whyFadeOpacity = useTransform(globalScrollYProgress, [0.88, 0.93], [1, 0]);
+  const whyFadeOpacity = useTransform(globalScrollYProgress, [0.365, 0.385], [1, 0]);
   const [whyFadeValue, setWhyFadeValue] = useState(1);
   useMotionValueEvent(whyFadeOpacity, 'change', (latest) => setWhyFadeValue(latest));
 
-  // Proposition: fades IN as Why fades out (0.90-0.96)
-  const propositionProgress = useTransform(globalScrollYProgress, [0.90, 1.00], [0, 1]);
+  // 05 · Diagnosis (0.365 -> 0.465): sequential Win11 error dialogs -> connect -> solutions
+  const diagnosisProgress = useTransform(globalScrollYProgress, [0.365, 0.44], [0, 1]);
+  const [diagnosisValue, setDiagnosisValue] = useState(0);
+  useMotionValueEvent(diagnosisProgress, 'change', (latest) => setDiagnosisValue(latest));
+  const diagnosisFadeOpacity = useTransform(globalScrollYProgress, [0.448, 0.468], [1, 0]);
+  const [diagnosisFadeValue, setDiagnosisFadeValue] = useState(1);
+  useMotionValueEvent(diagnosisFadeOpacity, 'change', (latest) => setDiagnosisFadeValue(latest));
+
+  // 06 · Three Ways to Work With Us / Proposition (0.445 -> 0.54)
+  const propositionProgress = useTransform(globalScrollYProgress, [0.445, 0.51], [0, 1]);
   const [propositionValue, setPropositionValue] = useState(0);
   useMotionValueEvent(propositionProgress, 'change', (latest) => setPropositionValue(latest));
+  const propFadeOpacity = useTransform(globalScrollYProgress, [0.525, 0.545], [1, 0]);
+  const [propFadeValue, setPropFadeValue] = useState(1);
+  useMotionValueEvent(propFadeOpacity, 'change', (latest) => setPropFadeValue(latest));
 
-  const [pillarsValue, setPillarsValue] = useState(0);
-  useMotionValueEvent(pillarsProgress, "change", (latest) => {
-    setPillarsValue(latest);
-  });
+  // 07 · Working Session (0.525 -> 0.61)
+  const workingProgress = useTransform(globalScrollYProgress, [0.525, 0.59], [0, 1]);
+  const [workingValue, setWorkingValue] = useState(0);
+  useMotionValueEvent(workingProgress, 'change', (latest) => setWorkingValue(latest));
+  const workingFadeOpacity = useTransform(globalScrollYProgress, [0.595, 0.615], [1, 0]);
+  const [workingFadeValue, setWorkingFadeValue] = useState(1);
+  useMotionValueEvent(workingFadeOpacity, 'change', (latest) => setWorkingFadeValue(latest));
 
-  // Scroll Counter state for mouse-following loader
+  // 08 · Selected Works - Walking Path Corridor (0.595 -> 0.73)
+  const worksProgress = useTransform(globalScrollYProgress, [0.595, 0.72], [0, 1]);
+  const [worksValue, setWorksValue] = useState(0);
+  useMotionValueEvent(worksProgress, 'change', (latest) => setWorksValue(latest));
+  const worksFadeOpacity = useTransform(globalScrollYProgress, [0.715, 0.735], [1, 0]);
+  const [worksFadeValue, setWorksFadeValue] = useState(1);
+  useMotionValueEvent(worksFadeOpacity, 'change', (latest) => setWorksFadeValue(latest));
+
+  // 09 · Our Manifesto - Word-by-Word Reveal (0.715 -> 0.80)
+  const manifestoProgress = useTransform(globalScrollYProgress, [0.715, 0.785], [0, 1]);
+  const [manifestoValue, setManifestoValue] = useState(0);
+  useMotionValueEvent(manifestoProgress, 'change', (latest) => setManifestoValue(latest));
+  const manifestoFadeOpacity = useTransform(globalScrollYProgress, [0.785, 0.805], [1, 0]);
+  const [manifestoFadeValue, setManifestoFadeValue] = useState(1);
+  useMotionValueEvent(manifestoFadeOpacity, 'change', (latest) => setManifestoFadeValue(latest));
+
+  // 10 · Clientele - Stage LED Board (0.785 -> 0.855)
+  const clienteleProgress = useTransform(globalScrollYProgress, [0.785, 0.84], [0, 1]);
+  const [clienteleValue, setClienteleValue] = useState(0);
+  useMotionValueEvent(clienteleProgress, 'change', (latest) => setClienteleValue(latest));
+  const clienteleFadeOpacity = useTransform(globalScrollYProgress, [0.84, 0.86], [1, 0]);
+  const [clienteleFadeValue, setClienteleFadeValue] = useState(1);
+  useMotionValueEvent(clienteleFadeOpacity, 'change', (latest) => setClienteleFadeValue(latest));
+
+  // 11 · Word on the Street - CRT Poker Hand (0.84 -> 0.91)
+  const wordStreetProgress = useTransform(globalScrollYProgress, [0.84, 0.895], [0, 1]);
+  const [wordStreetValue, setWordStreetValue] = useState(0);
+  useMotionValueEvent(wordStreetProgress, 'change', (latest) => setWordStreetValue(latest));
+  const wordStreetFadeOpacity = useTransform(globalScrollYProgress, [0.895, 0.915], [1, 0]);
+  const [wordStreetFadeValue, setWordStreetFadeValue] = useState(1);
+  useMotionValueEvent(wordStreetFadeOpacity, 'change', (latest) => setWordStreetFadeValue(latest));
+
+  // 12 · Ask the Machine - macOS TUI Terminal (0.895 -> 0.962)
+  const faqProgress = useTransform(globalScrollYProgress, [0.895, 0.942], [0, 1]);
+  const [faqValue, setFaqValue] = useState(0);
+  useMotionValueEvent(faqProgress, 'change', (latest) => setFaqValue(latest));
+  const faqFadeOpacity = useTransform(globalScrollYProgress, [0.948, 0.962], [1, 0]);
+  const [faqFadeValue, setFaqFadeValue] = useState(1);
+  useMotionValueEvent(faqFadeOpacity, 'change', (latest) => setFaqFadeValue(latest));
+
+  // 13 · Contact Footer (0.954 -> 1.00)
+  const contactProgress = useTransform(globalScrollYProgress, [0.954, 0.986], [0, 1]);
+  const [contactValue, setContactValue] = useState(0);
+  useMotionValueEvent(contactProgress, 'change', (latest) => setContactValue(latest));
+
+  // Scroll Counter state for mouse-following loader (resets 0 -> 100 within each active section)
   const [counterState, setCounterState] = useState<{ isVisible: boolean; value: number; label: string }>({
-    isVisible: false,
+    isVisible: true,
     value: 0,
-    label: 'HERO // STUDIO',
+    label: 'HERO',
   });
 
   useMotionValueEvent(globalScrollYProgress, 'change', (latest) => {
-    const pVal = pillarsProgress.get(); // 0 to 1.25
-
-    if (pVal < 0.05) {
-      // Joint Scroll Counter for Hero Section + Enter Studio (0% -> 100%)
-      if (latest >= 0.005) {
-        const val = Math.min(100, Math.max(0, (latest / 0.60) * 100));
-        setCounterState({ isVisible: true, value: val, label: 'HERO // STUDIO' });
-      } else {
-        setCounterState(prev => (prev.isVisible ? { ...prev, isVisible: false } : prev));
-      }
-    } else if (pVal >= 0.05 && pVal <= 0.98) {
-      // Stage 2: Four Pillars (0% -> 100%)
-      const val = Math.min(100, Math.max(0, ((pVal - 0.05) / 0.90) * 100));
-      setCounterState({ isVisible: true, value: val, label: 'FOUR PILLARS' });
-    } else {
-      setCounterState(prev => (prev.isVisible ? { ...prev, isVisible: false } : prev));
-    }
+    const sections: { label: string; start: number; end: number }[] = [
+      { label: 'HERO', start: 0.0, end: 0.085 },
+      { label: 'STUDIO', start: 0.085, end: 0.185 },
+      { label: 'PILLARS', start: 0.185, end: 0.28 },
+      { label: 'WHY US', start: 0.28, end: 0.365 },
+      { label: 'DIAGNOSIS', start: 0.365, end: 0.448 },
+      { label: 'WORK WITH US', start: 0.448, end: 0.528 },
+      { label: 'SESSION', start: 0.528, end: 0.598 },
+      { label: 'WORKS', start: 0.598, end: 0.72 },
+      { label: 'MANIFESTO', start: 0.72, end: 0.79 },
+      { label: 'CLIENTS', start: 0.79, end: 0.845 },
+      { label: 'TESTIMONIALS', start: 0.845, end: 0.898 },
+      { label: 'FAQS', start: 0.898, end: 0.95 },
+      { label: 'CONTACT', start: 0.95, end: 1.0 },
+    ];
+    const active =
+      sections.find((s) => latest >= s.start && latest < s.end) ??
+      sections[sections.length - 1];
+    const span = Math.max(0.001, active.end - active.start);
+    const sectionPct = Math.min(100, Math.max(0, ((latest - active.start) / span) * 100));
+    setCounterState({ isVisible: true, value: sectionPct, label: active.label });
   });
+
+  // Listen for scene jump events from buttons/footer links
+  useEffect(() => {
+    const handleScrollTo = (e: Event) => {
+      const targetProgress = (e as CustomEvent<number>).detail;
+      if (typeof targetProgress === 'number' && containerRef.current) {
+        const containerHeight = containerRef.current.scrollHeight - window.innerHeight;
+        window.scrollTo({
+          top: targetProgress * containerHeight,
+          behavior: 'smooth',
+        });
+      }
+    };
+    window.addEventListener('vryks:scrollTo', handleScrollTo);
+    return () => window.removeEventListener('vryks:scrollTo', handleScrollTo);
+  }, []);
 
   // Keyboard navigation shortcuts: Ctrl+1..6 or Cmd+1..6
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey) {
         const keyMap: Record<string, number> = {
-          '1': 0.15, // STAGE 1 / FUTURE
-          '2': 0.35, // STAGE 2 / INNOVATION
-          '3': 0.55, // STAGE 3 / COLLABORATION
-          '4': 0.72, // STAGE 4 / EXCELLENCE
-          '5': 0.88, // STAGE 5 / PURPOSE
-          '6': 1.0,  // STAGE 6 / LEGACY
+          '1': 0.14,  // Enter Studio
+          '2': 0.24,  // Four Pillars
+          '3': 0.355, // Why Choose Us
+          '4': 0.585, // Working Session
+          '5': 0.775, // Our Manifesto
+          '6': 0.99,  // Contact Footer
         };
         if (keyMap[e.key] !== undefined) {
           e.preventDefault();
@@ -114,9 +294,55 @@ export function Home() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Ambient Background Audio Controller
+  // Ambient Background Audio Controller + Dynamic Notch Track State
+  const TRACKS = [
+    { title: 'Refraction Ambient', subtitle: 'VRYKS Studio · Original Mix', duration: 204, cover: '/hero-bg.webp' },
+    { title: 'Obsidian Pulse', subtitle: 'VRYKS Sound · Late Session', duration: 186, cover: '/enter_door.webp' },
+    { title: 'Nocturne 04', subtitle: 'VRYKS Atelier · 432Hz Tape', duration: 228, cover: '/founder-attention.webp' },
+  ];
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(TRACKS[0].duration);
+  const [islandTab, setIslandTab] = useState<'nudge' | 'services'>('nudge');
+  const [selectedDayOffset, setSelectedDayOffset] = useState(0);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+  const closeIslandTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', check, { passive: true });
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  const openIslandSmooth = () => {
+    if (closeIslandTimerRef.current) {
+      window.clearTimeout(closeIslandTimerRef.current);
+      closeIslandTimerRef.current = null;
+    }
+    setIsIslandOpen(true);
+  };
+
+  const scheduleCloseIsland = () => {
+    if (closeIslandTimerRef.current) window.clearTimeout(closeIslandTimerRef.current);
+    closeIslandTimerRef.current = window.setTimeout(() => {
+      setIsIslandOpen(false);
+    }, 140);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeIslandTimerRef.current) window.clearTimeout(closeIslandTimerRef.current);
+    };
+  }, []);
+
+  const formatAudioTime = (sec: number) => {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r.toString().padStart(2, '0')}`;
+  };
 
   const toggleAudio = () => {
     if (!audioRef.current) return;
@@ -133,41 +359,55 @@ export function Home() {
     }
   };
 
-  // ─── STAGE 1 (0 -> 0.18): Vryks docking scale and position (enlarged logo: 0.16)
-  const scale = useTransform(scrollYProgress, [0, 0.18], [1, 0.16]);
+  const switchTrack = (dir: -1 | 1) => {
+    const nextIdx = (trackIndex + dir + TRACKS.length) % TRACKS.length;
+    setTrackIndex(nextIdx);
+    setAudioCurrentTime(0);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      if (isPlaying) {
+        audioRef.current.play().catch(() => {});
+      }
+    }
+  };
+
+  const seekAudio = (ratio: number) => {
+    const clamped = Math.min(1, Math.max(0, ratio));
+    const total = audioRef.current?.duration && isFinite(audioRef.current.duration)
+      ? audioRef.current.duration
+      : TRACKS[trackIndex].duration;
+    const nextTime = clamped * total;
+    setAudioCurrentTime(nextTime);
+    if (audioRef.current && audioRef.current.readyState >= 1) {
+      audioRef.current.currentTime = nextTime;
+    }
+  };
+
+  // ─── STAGE 1 (0 -> 0.18): Vryks docking scale and position
+  const scale = useTransform(scrollYProgress, [0, 0.18], [1, isMobile ? 0.24 : 0.16]);
   const x = useTransform(scrollYProgress, [0, 0.18], [
-    'calc(50vw + -50% + 0px)', 
-    'calc(0vw + 0% + 40px)'
+    'calc(50vw + -50% + 0px)',
+    isMobile ? 'calc(0vw + 0% + 16px)' : 'calc(0vw + 0% + 40px)'
   ]);
   const y = useTransform(scrollYProgress, [0, 0.18], [
-    'calc(50vh + -50% + 0px)', 
-    'calc(0vh + -50% + 32px)'
+    'calc(50vh + -50% + 0px)',
+    isMobile ? 'calc(0vh + -50% + 26px)' : 'calc(0vh + -50% + 32px)'
   ]);
 
   // Navbar shows up as docking completes
   const navOpacity = useTransform(scrollYProgress, [0.12, 0.18], [0, 1]);
   const navY = useTransform(scrollYProgress, [0.12, 0.18], [-20, 0]);
 
-  // Turn off TextPressure animation after scrolling slightly down to save memory
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDocked, setIsDocked] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isHeaderHovered, setIsHeaderHovered] = useState(false);
-  const [isInPageNavCollapsed, setIsInPageNavCollapsed] = useState(false);
+  const [isIslandOpen, setIsIslandOpen] = useState(false);
 
-  // Auto-collapse in-page nav after 3 seconds on load
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsInPageNavCollapsed(true);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Dynamic brightness pulse (-20% to 0% i.e. 0.80 -> 1.00) for Hero background
-  // Very slow & subtle idle breath. Only heavy/rapid mouse movements accelerate the pulse!
-  const [heroBrightness, setHeroBrightness] = useState(0.90);
+  // Zero-rerender dynamic brightness pulse for Hero background
+  const heroImgRef = useRef<HTMLImageElement>(null);
   const pulsePhaseRef = useRef(0);
-  const pulseSpeedRef = useRef(0.25); // Very slow, subtle initial ambient speed
+  const pulseSpeedRef = useRef(0.25);
   const lastMousePosRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -178,11 +418,8 @@ export function Home() {
       if (lastMousePosRef.current) {
         const dx = e.clientX - lastMousePosRef.current.x;
         const dy = e.clientY - lastMousePosRef.current.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        // Thresholding: Ignore subtle/little mouse movements (< 18px delta)
+        const dist = Math.hypot(dx, dy);
         if (dist > 18) {
-          // Non-linear response: only heavy/fast movement generates speed boost
           const heavyMoveFactor = Math.pow(dist - 18, 1.4) * 0.008;
           pulseSpeedRef.current = Math.min(3.5, pulseSpeedRef.current + heavyMoveFactor);
         }
@@ -190,22 +427,17 @@ export function Home() {
       lastMousePosRef.current = { x: e.clientX, y: e.clientY };
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const updatePulse = (now: number) => {
+      animId = requestAnimationFrame(updatePulse);
+      if (document.hidden || !heroImgRef.current || studioProgress.get() > 0.34) return;
       const dt = (now - lastTime) / 1000;
       lastTime = now;
-
-      // Base idle speed is 0.25 (very slow, luxurious subtle breath)
       pulseSpeedRef.current += (0.25 - pulseSpeedRef.current) * Math.min(1, dt * 1.8);
-
       pulsePhaseRef.current += pulseSpeedRef.current * dt * 1.2;
-
-      // Oscillate brightness subtly between 0.80 (-20%) and 1.00 (0%)
       const b = 0.90 + Math.sin(pulsePhaseRef.current) * 0.10;
-      setHeroBrightness(b);
-
-      animId = requestAnimationFrame(updatePulse);
+      heroImgRef.current.style.filter = `contrast(1.04) brightness(${b.toFixed(3)})`;
     };
 
     animId = requestAnimationFrame(updatePulse);
@@ -214,7 +446,7 @@ export function Home() {
       window.removeEventListener('mousemove', handleMouseMove);
       cancelAnimationFrame(animId);
     };
-  }, []);
+  }, [studioProgress]);
 
   // Ensure page reload always starts at the initial scene (scroll position 0,0)
   useEffect(() => {
@@ -257,23 +489,6 @@ export function Home() {
     ([opIn, opOut]) => (opIn as number) * (opOut as number)
   );
 
-  // Dynamic in-page nav ambient bloom color: Lime Green in Hero (#eaff00) -> Red in Enter Studio (#dc2323)
-  const navBloomBg1 = useTransform(studioProgress, (latest) => {
-    const t = Math.min(1, Math.max(0, latest / 0.50));
-    const r = Math.round(234 + (220 - 234) * t);
-    const g = Math.round(255 + (35 - 255) * t);
-    const b = Math.round(0 + (35 - 0) * t);
-    return `radial-gradient(ellipse at 55% 55%, rgba(${r}, ${g}, ${b}, 0.45) 0%, rgba(${r}, ${g}, ${b}, 0.18) 40%, transparent 80%)`;
-  });
-
-  const navBloomBg2 = useTransform(studioProgress, (latest) => {
-    const t = Math.min(1, Math.max(0, latest / 0.50));
-    const r = Math.round(234 + (240 - 234) * t);
-    const g = Math.round(255 + (50 - 255) * t);
-    const b = Math.round(0 + (40 - 0) * t);
-    return `radial-gradient(ellipse at 50% 40%, rgba(${r}, ${g}, ${b}, 0.50) 0%, rgba(${r}, ${g}, ${b}, 0.20) 40%, transparent 75%)`;
-  });
-
 
   // Apple-style fade out for WEB CREATIVES STRATEGY IDENTITY on scroll
   const initialWordsOpacity = useTransform(scrollYProgress, [0, 0.06], [1, 0]);
@@ -281,12 +496,12 @@ export function Home() {
 
   // Headline reveal: appears centered (left 0%, top 38vh) at stage 1 -> moves left to left 0%, top 14vh
   const headerLeft = useTransform(scrollYProgress, [0.06, 0.21, 0.47, 0.73], ['50%', '0%', '0%', '0%']);
-  const headerTop = useTransform(scrollYProgress, [0.06, 0.21, 0.47, 0.73], ['38vh', 'calc(14vh - 20px)', 'calc(14vh - 20px)', 'calc(14vh - 20px)']);
+  const headerTop = useTransform(scrollYProgress, [0.06, 0.21, 0.47, 0.73], ['36vh', 'calc(14vh - 20px)', 'calc(14vh - 20px)', 'calc(14vh - 20px)']);
   const headerWidth = useTransform(scrollYProgress, [0.06, 0.21, 0.47, 0.73], [
-    'calc(750px + 0%)', 
-    'calc(750px + 0%)', 
-    'calc(750px + 0%)', 
-    'calc(750px + 0%)'
+    'min(750px, calc(100vw - 2.2rem))',
+    'min(750px, calc(100vw - 2.2rem))',
+    'min(750px, calc(100vw - 2.2rem))',
+    'min(750px, calc(100vw - 2.2rem))'
   ]);
   const headerScale = useTransform(scrollYProgress, [0.06, 0.21, 0.47, 0.73], [1.0, 1.0, 1.0, 1.0]);
   const contentOpacity = useTransform(scrollYProgress, [0.06, 0.16], [0, 1]);
@@ -294,8 +509,8 @@ export function Home() {
   // Sub-header & Side Nav reveal together in 1 scroll phase (0.21 -> 0.47)
   const subOpacity = useTransform(scrollYProgress, [0.21, 0.47], [0, 1]);
   const subWidth = useTransform(scrollYProgress, [0.21, 0.47], [
-    'calc(560px + 0%)', 
-    'calc(560px + 0%)'
+    'min(560px, calc(100vw - 2.2rem))',
+    'min(560px, calc(100vw - 2.2rem))'
   ]);
   const subScale = useTransform(scrollYProgress, [0.21, 0.47], [1.0, 1.0]);
   const subColor = useTransform(scrollYProgress, [0.47, 0.73], ['rgba(245, 245, 240, 0.95)', 'rgba(245, 245, 240, 0.55)']);
@@ -356,17 +571,13 @@ export function Home() {
   // Camera lens focus simulation for word "FILM"
   const filmBlur = useTransform(scrollYProgress, [0.06, 0.12, 0.18], ['blur(12px)', 'blur(8px)', 'blur(0px)']);
 
-  // Side Navigation panel reveals simultaneously with sub-heading in 1 scroll down phase (0.21 -> 0.47)
-  const navMenuOpacity = useTransform(scrollYProgress, [0.21, 0.47], [0, 1]);
-  const navPointerEvents = useTransform(scrollYProgress, (latest) => latest > 0.35 ? 'auto' : 'none');
-
-  // CTAs reveal right after sub-heading and side nav (0.47 -> 0.73)
+  // CTAs reveal right after sub-heading (0.47 -> 0.73)
   const extraUiOpacity = useTransform(scrollYProgress, [0.47, 0.73], [0, 1]);
   const ctaPointerEvents = useTransform(scrollYProgress, (latest) => latest > 0.60 ? 'auto' : 'none');
 
   return (
     <>
-      <div ref={containerRef} style={{ background: '#050505', minHeight: '1200vh', position: 'relative' }}>
+      <div ref={containerRef} style={{ background: '#050505', minHeight: '3400vh', position: 'relative' }}>
         <div id="grain-overlay" aria-hidden="true" />
         {/* Sticky Viewport Container */}
       <div 
@@ -377,7 +588,7 @@ export function Home() {
           overflow: 'hidden'
         }}
       >
-        {/* 1A. Initial Landing Background (initial_bg.png) - Fades out on first scroll */}
+        {/* 1A. Interactive 3D Glass Prism & Spectral Light Refraction Scene (Inspired by vgpu.sh) */}
         <motion.div
           style={{
             position: 'absolute',
@@ -388,27 +599,21 @@ export function Home() {
             opacity: initialBgOpacity,
           }}
         >
-          <img
-            src="/initial_bg.png"
-            alt="Initial Background"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center',
-              filter: 'contrast(1.05) brightness(0.92)',
-            }}
-          />
+          {/* Real-time 3D Glass Prism + Interactive Light Beam + Spectral Rainbow */}
+          <PrismHeroScene active={!isScrolled} />
+
+          {/* Subtle edge vignette that leaves center glass prism & rainbow crisp */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'radial-gradient(ellipse at center, rgba(5,5,5,0.4) 0%, rgba(5,5,5,0.75) 100%)',
+              background: 'radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(5,5,8,0.52) 100%), linear-gradient(to bottom, rgba(4,4,7,0.18) 0%, transparent 25%, transparent 78%, #050505 100%)',
+              pointerEvents: 'none',
             }}
           />
         </motion.div>
 
-        {/* 1B. Hero Background Image (hero-bg.png) - Darkened for optimal contrast */}
+        {/* 1B. Hero Background Image (ref statue w/ cyan eye laser + HUD callout annotations) */}
         <motion.div
           style={{
             position: 'absolute',
@@ -422,15 +627,105 @@ export function Home() {
             x: heroBgX,
           }}
         >
-          <motion.img
-            src="/hero-bg.png"
-            alt="Hero Background"
+          {/* Coordinate-locked 16:9 wrapper on desktop for crisp sculpture framing */}
+          <div
+            className="vryks-stage-cover"
             style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center',
-              filter: `contrast(1.03) brightness(${heroBrightness.toFixed(3)})`,
+              height: isMobile ? '100%' : undefined,
+              width: isMobile ? '100%' : undefined,
+              aspectRatio: isMobile ? 'auto' : '16 / 9',
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
+            <img
+              ref={heroImgRef}
+              src="/hero-bg.webp"
+              alt="Hero Background"
+              decoding="async"
+              fetchPriority="high"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: isMobile ? '62% center' : 'center',
+                filter: 'contrast(1.04) brightness(0.92)',
+                display: 'block',
+              }}
+            />
+          </div>
+
+          {/* Viewport-safe HUD Callout Overlay (always fits 100% inside 1440px+ without edge clipping) */}
+          {!isMobile && (
+            <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2 }}>
+              <svg
+                viewBox="0 0 1440 900"
+                preserveAspectRatio="none"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+              >
+                {/* Callout 03 leader line -> cyan light ray */}
+                <polyline
+                  points="702,196 810,118 892,118"
+                  fill="none"
+                  stroke="rgba(226, 232, 240, 0.72)"
+                  strokeWidth="1.2"
+                />
+                <circle cx="702" cy="196" r="7" fill="none" stroke="rgba(186, 230, 253, 0.85)" strokeWidth="1" />
+                <circle cx="702" cy="196" r="2.8" fill="#eaff00" />
+
+                {/* Callout 01 leader line -> right edge of visor eye beam */}
+                <polyline
+                  points="1084,322 1172,258 1252,258"
+                  fill="none"
+                  stroke="rgba(226, 232, 240, 0.72)"
+                  strokeWidth="1.2"
+                />
+                <circle cx="1084" cy="322" r="6" fill="none" stroke="rgba(125, 211, 252, 0.85)" strokeWidth="1" />
+                <circle cx="1084" cy="322" r="2.5" fill="#eaff00" />
+              </svg>
+
+              {/* 03 · SELLS LIKE A SYSTEM */}
+              <div style={{ position: 'absolute', left: '62.5%', top: '10.6%', textAlign: 'left', color: '#f8fafc' }}>
+                <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '9px', letterSpacing: '0.14em', color: 'rgba(226,232,240,0.82)' }}>03</div>
+                <div style={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, fontSize: 'clamp(11px, 0.92vw, 13px)', letterSpacing: '0.07em', lineHeight: 1.2 }}>
+                  SELLS LIKE A SYSTEM
+                </div>
+                <div style={{ fontFamily: '"Inter", sans-serif', fontSize: '10.5px', color: 'rgba(226,232,240,0.74)', lineHeight: 1.38, marginTop: '2px' }}>
+                  Funnels · Web · Ads<br />Automation
+                </div>
+              </div>
+
+              {/* 01 · LOOKS LIKE CINEMA */}
+              <div style={{ position: 'absolute', right: '2.4%', top: '26.4%', textAlign: 'left', color: '#f8fafc', maxWidth: '175px' }}>
+                <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '9px', letterSpacing: '0.14em', color: 'rgba(226,232,240,0.82)' }}>01</div>
+                <div style={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, fontSize: 'clamp(11px, 0.92vw, 13px)', letterSpacing: '0.07em', lineHeight: 1.2 }}>
+                  LOOKS LIKE CINEMA
+                </div>
+                <div style={{ fontFamily: '"Inter", sans-serif', fontSize: '10.5px', color: 'rgba(226,232,240,0.74)', lineHeight: 1.38, marginTop: '2px' }}>
+                  Identity · Film · Motion<br />Art direction
+                </div>
+              </div>
+
+              {/* 02 · SPEAKS LIKE STRATEGY (Dark Ink Over Lime Glow) */}
+              <div style={{ position: 'absolute', right: '2.4%', bottom: '12.5vh', textAlign: 'right', color: '#081003' }}>
+                <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '9px', letterSpacing: '0.14em', opacity: 0.78 }}>02</div>
+                <div style={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 800, fontSize: 'clamp(11px, 0.92vw, 13px)', letterSpacing: '0.06em', lineHeight: 1.2 }}>
+                  SPEAKS LIKE STRATEGY
+                </div>
+                <div style={{ fontFamily: '"Inter", sans-serif', fontSize: '10.5px', fontWeight: 500, opacity: 0.84, lineHeight: 1.38, marginTop: '2px' }}>
+                  Positioning · Messaging<br />Content
+                </div>
+              </div>
+            </div>
+          )}
+          {/* Subtle CRT Scanlines on Positioning Brands Hero Background */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundImage:
+                'repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 3px)',
+              opacity: 0.65,
+              pointerEvents: 'none',
             }}
           />
           <div
@@ -438,8 +733,8 @@ export function Home() {
               position: 'absolute',
               inset: 0,
               background: `
-                radial-gradient(ellipse at 25% 45%, rgba(5,5,5,0.25) 0%, rgba(5,5,5,0.10) 65%, rgba(5,5,5,0.45) 100%),
-                linear-gradient(to bottom, rgba(5,5,5,0.15) 0%, transparent 40%, rgba(5,5,5,0.45) 88%, #050505 100%)
+                radial-gradient(ellipse at 25% 45%, rgba(5,5,5,0.22) 0%, rgba(5,5,5,0.08) 65%, rgba(5,5,5,0.42) 100%),
+                linear-gradient(to bottom, rgba(5,5,5,0.14) 0%, transparent 40%, rgba(5,5,5,0.44) 88%, #050505 100%)
               `,
               pointerEvents: 'none',
             }}
@@ -475,22 +770,39 @@ export function Home() {
             transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
             style={{ perspective: '1000px', position: 'relative' }}
           >
-            <div style={{ position: 'relative', width: 'clamp(300px, 45vw, 600px)', height: 'clamp(100px, 15vw, 240px)' }}>
-              <TextPressure
-                text="vryks"
-                flex={true}
-                alpha={false}
-                stroke={false}
-                width={false}
-                weight={true}
-                italic={false}
-                textColor="#ffffff"
-                strokeColor="#000000"
-                minFontSize={36}
-                isAnimating={!isScrolled}
-                fontFamily="Newsreader, serif"
-                fontUrl="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&display=swap"
-              />
+            <div style={{ position: 'relative', width: 'clamp(320px, 48vw, 650px)', display: 'flex', justifyContent: 'center', textAlign: 'center' }}>
+              <h1
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: 'Gazpacho, serif',
+                  fontWeight: 900,
+                  fontSize: 'clamp(5rem, 13vw, 11rem)',
+                  lineHeight: 0.88,
+                  letterSpacing: '-0.05em',
+                  color: '#ffffff',
+                  margin: 0,
+                  padding: '0 0.1em 0.1em 0.1em',
+                  textShadow: '0 12px 40px rgba(0, 0, 0, 0.75), 0 0 60px rgba(255, 255, 255, 0.15)',
+                  userSelect: 'none',
+                }}
+              >
+                <img
+                  src="/v-icon.png"
+                  alt="V"
+                  draggable={false}
+                  style={{
+                    width: '0.88em',
+                    height: '0.88em',
+                    objectFit: 'contain',
+                    marginRight: '-0.105em',
+                    transform: 'translateY(0.06em)',
+                    filter: 'drop-shadow(0 8px 24px rgba(0, 0, 0, 0.65))',
+                  }}
+                />
+                <span>ryks</span>
+              </h1>
             </div>
 
             {/* Apple-style fade animated discipline words with custom typography */}
@@ -499,10 +811,12 @@ export function Home() {
                 opacity: initialWordsOpacity,
                 y: initialWordsY,
                 display: 'flex',
+                flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '1.2rem',
+                gap: 'clamp(0.45rem, 2.2vw, 1.2rem)',
                 marginTop: '1.2rem',
+                padding: '0 0.75rem',
                 color: 'rgba(245, 245, 240, 0.85)',
               }}
             >
@@ -614,7 +928,7 @@ export function Home() {
           style={{
             position: 'absolute',
             inset: 0,
-            padding: '0 2.5rem',
+            padding: '0 clamp(1.1rem, 3.5vw, 2.5rem)',
             pointerEvents: 'none',
             zIndex: 50,
           }}
@@ -666,14 +980,14 @@ export function Home() {
                   { word: 'look', font: 'bebas', style: {} },
                   { word: 'like', font: 'bebas', style: { color: 'rgba(245,245,240,0.65)' } },
                   { word: 'a', font: 'garamond', style: { color: '#eaff00', fontStyle: 'italic' } },
-                  { word: 'FLIM', font: 'garamond', style: { color: '#eaff00', fontStyle: 'italic' } },
+                  { word: 'FILM', font: 'garamond', style: { color: '#eaff00', fontStyle: 'italic' } },
                   { word: 'and', font: 'bebas', style: { color: 'rgba(245,245,240,0.65)' } },
                   { word: 'sell', font: 'bebas', style: {} },
                   { word: 'like', font: 'bebas', style: {} },
                   { word: 'a', font: 'bebas', style: { color: 'rgba(245,245,240,0.65)' } },
                   { word: 'FUNNEL', font: 'bebas', style: {} },
                 ].map((item, i) => {
-                  const isFilm = item.word.toLowerCase() === 'flim';
+                  const isFilm = item.word.toLowerCase() === 'film';
                   const isFunnel = item.word.toLowerCase().startsWith('funnel');
                   
                   // Determine font styling based on the segment
@@ -795,8 +1109,12 @@ export function Home() {
                     perspective: '1000px',
                   }}
                 >
-              {/* Primary 3D Isometric Magnetic CTA Button */}
+              {/* Primary 3D Isometric Magnetic CTA Button (Restored Previous Hero Style) */}
               <motion.button
+                type="button"
+                onClick={() => jumpToScene(0.56)}
+                onMouseEnter={() => setCursor('enter')}
+                onMouseLeave={() => setCursor('explore')}
                 whileHover={{
                   scale: 1.05,
                   y: -4,
@@ -855,6 +1173,10 @@ export function Home() {
 
               {/* Secondary Refined Frosted Glass Button */}
               <motion.button
+                type="button"
+                onClick={() => jumpToScene(0.56)}
+                onMouseEnter={() => setCursor('hover')}
+                onMouseLeave={() => setCursor('explore')}
                 whileHover={{
                   scale: 1.03,
                   y: -2,
@@ -864,7 +1186,7 @@ export function Home() {
                   boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,255,0.3)',
                 }}
                 whileTap={{ scale: 0.98, y: 0 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   fontFamily: 'Space Mono, monospace',
                   fontSize: '10.5px',
@@ -873,7 +1195,7 @@ export function Home() {
                   color: 'rgba(245, 245, 240, 0.85)',
                   background: 'rgba(255, 255, 255, 0.03)',
                   border: '1px solid rgba(245, 245, 240, 0.22)',
-                  padding: '13px 26px',
+                  padding: '14px 26px',
                   borderRadius: '50px',
                   cursor: 'pointer',
                   backdropFilter: 'blur(12px)',
@@ -912,829 +1234,673 @@ export function Home() {
         </motion.div>
         {/* --- END HERO CONTENT WRAPPER --- */}
 
-        {/* Mobile Hamburger Nav — visible only on mobile, merges both nav sources */}
+        {/* Mobile Hamburger Nav — visible only on mobile */}
         <MobileNav containerRef={containerRef} isPlaying={isPlaying} toggleAudio={toggleAudio} />
 
-        {/* 6. Right-side In-page Navigation — Ultra Glassmorphic Control Panel with Blurred Blob & BorderGlow (Stage 5, hidden on mobile) */}
+        {/* macOS Dynamic Notch Island Top Navbar (Desktop >= 1024px only so mobile never overlaps) */}
+        <style>{`
+          .vryks-desktop-notch { display: none !important; }
+          @media (min-width: 1024px) {
+            .vryks-desktop-notch { display: flex !important; }
+          }
+        `}</style>
         <motion.div
-          className="hidden md:block"
-          animate={{
-            x: isInPageNavCollapsed ? 380 : 0
-          }}
-          transition={{ type: 'spring', stiffness: 220, damping: 28 }}
-          style={{
-            position: 'absolute',
-            right: '3.5rem',
-            top: '50%',
-            y: '-50%',
-            zIndex: 70,
-            opacity: navMenuOpacity,
-            pointerEvents: navPointerEvents,
-          }}
-        >
-          {/* ═══ LAYER 1 — AMBIENT BLOOM (Lime Green in Hero, Red in Enter Studio) ═══ */}
-          <motion.div
-            style={{
-              position: 'absolute',
-              top: '0%',
-              right: '-40px',
-              width: '380px',
-              height: '500px',
-              borderRadius: '50%',
-              background: navBloomBg1,
-              filter: 'blur(60px)',
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          />
-          {/* Lower-right intense glow source */}
-          <motion.div
-            style={{
-              position: 'absolute',
-              bottom: '5%',
-              right: '-20px',
-              width: '220px',
-              height: '250px',
-              borderRadius: '50%',
-              background: navBloomBg2,
-              filter: 'blur(45px)',
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          />
-
-          {/* Floating Hamburger / Close Toggle Button (Always on screen) */}
-          <div
-            style={{
-              position: 'absolute',
-              left: '-165px',
-              top: '24px',
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              zIndex: 80,
-              pointerEvents: 'auto',
-            }}
-            onClick={() => setIsInPageNavCollapsed(!isInPageNavCollapsed)}
-          >
-            <motion.span
-              animate={{ opacity: 1, x: 0 }}
-              style={{
-                fontFamily: 'Space Mono, monospace',
-                fontSize: '9px',
-                fontWeight: 700,
-                letterSpacing: '0.14em',
-                color: 'rgba(255, 255, 255, 0.75)',
-                marginRight: '12px',
-                whiteSpace: 'nowrap',
-                textShadow: '0 2px 4px rgba(0,0,0,0.5)',
-              }}
-            >
-              {isInPageNavCollapsed ? 'SHOW NAV' : 'HIDE NAV'}
-            </motion.span>
-            <motion.div
-              whileHover={{ scale: 1.08, borderColor: '#eaff00' }}
-              whileTap={{ scale: 0.94 }}
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '50%',
-                background: 'rgba(15, 15, 20, 0.72)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '4px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-              }}
-            >
-              {/* Top Line */}
-              <motion.div
-                animate={{ rotate: isInPageNavCollapsed ? 0 : 45, y: isInPageNavCollapsed ? 0 : 6 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                style={{ width: '18px', height: '2px', background: '#ffffff', borderRadius: '2px' }}
-              />
-              {/* Middle Line */}
-              <motion.div
-                animate={{ opacity: isInPageNavCollapsed ? 1 : 0 }}
-                transition={{ duration: 0.15 }}
-                style={{ width: '18px', height: '2px', background: '#ffffff', borderRadius: '2px' }}
-              />
-              {/* Bottom Line */}
-              <motion.div
-                animate={{ rotate: isInPageNavCollapsed ? 0 : -45, y: isInPageNavCollapsed ? 0 : -6 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                style={{ width: '18px', height: '2px', background: '#ffffff', borderRadius: '2px' }}
-              />
-            </motion.div>
-          </div>
-
-          {/* ═══ FLUTED GLASS LAYERED PANEL ═══ */}
-          <div
-            style={{
-              width: 'clamp(280px, 21vw, 320px)',
-              borderRadius: '20px',
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.65)',
-            }}
-          >
-            {/* Layer 1 — Base blur and tint */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'linear-gradient(170deg, rgba(10, 5, 8, 0.50) 0%, rgba(8, 3, 5, 0.45) 40%, rgba(12, 4, 7, 0.40) 70%, rgba(8, 3, 5, 0.35) 100%)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                zIndex: 0,
-              }}
-            />
-            {/* Layer 2 — Grooves/Ridges */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'rgba(255, 255, 255, 0.02)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                maskImage: 'repeating-linear-gradient(90deg, black 0px, black 1px, transparent 3px, transparent 6px)',
-                WebkitMaskImage: 'repeating-linear-gradient(90deg, black 0px, black 1px, transparent 3px, transparent 6px)',
-                zIndex: 1,
-              }}
-            />
-            {/* Layer 3 — Diffusion / Highlights */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'rgba(255, 255, 255, 0.05)',
-                maskImage: 'repeating-linear-gradient(90deg, transparent 0px, transparent 3px, black 4px, black 5px, transparent 6px)',
-                WebkitMaskImage: 'repeating-linear-gradient(90deg, transparent 0px, transparent 3px, black 4px, black 5px, transparent 6px)',
-                zIndex: 2,
-              }}
-            />
-
-            {/* Layer 4 — Interactive Content Container */}
-            <div
-              style={{
-                position: 'relative',
-                zIndex: 3,
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                borderRadius: '20px',
-                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.20)',
-                padding: '1.25rem',
-              }}
-            >
-            {/* Top specular highlight line */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent 10%, rgba(255, 255, 255, 0.50) 50%, transparent 90%)',
-                zIndex: 5,
-                pointerEvents: 'none',
-              }}
-            />
-
-            {/* Left specular highlight line */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '1px',
-                height: '100%',
-                background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.50), transparent 35%, transparent 75%, rgba(255, 255, 255, 0.15))',
-                zIndex: 5,
-                pointerEvents: 'none',
-              }}
-            />
-
-            {/* ═══ LAYER 2 — VISIBLE VERTICAL LIGHT STREAKS (like reference) ═══ */}
-            <motion.div
-              animate={{
-                y: [-4, 5, -3, 4, -4],
-                x: [-2, 2, -1, 2, -2],
-              }}
-              transition={{
-                duration: 18,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                zIndex: 1,
-                /* Fade to dark at top, let it glow at bottom */
-                maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 10%, rgba(0,0,0,0.7) 30%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 85%, rgba(0,0,0,0.8) 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 10%, rgba(0,0,0,0.7) 30%, rgba(0,0,0,1) 55%, rgba(0,0,0,1) 85%, rgba(0,0,0,0.8) 100%)',
-              }}
-            >
-              {/* Streak 1 — tallest, right-center, prominent */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '60%',
-                  bottom: '0%',
-                  width: '22px',
-                  height: '85%',
-                  background: 'linear-gradient(to top, rgba(220, 50, 40, 0.70) 0%, rgba(180, 30, 28, 0.45) 30%, rgba(140, 20, 20, 0.18) 65%, transparent 90%)',
-                  filter: 'blur(8px)',
-                }}
-              />
-
-              {/* Streak 2 — bright, slightly right */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '68%',
-                  bottom: '0%',
-                  width: '16px',
-                  height: '75%',
-                  background: 'linear-gradient(to top, rgba(240, 60, 50, 0.75) 0%, rgba(200, 40, 35, 0.40) 35%, rgba(150, 25, 22, 0.15) 70%, transparent 92%)',
-                  filter: 'blur(6px)',
-                }}
-              />
-
-              {/* Streak 3 — widest, overlapping center-right */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '55%',
-                  bottom: '0%',
-                  width: '35px',
-                  height: '70%',
-                  background: 'linear-gradient(to top, rgba(180, 35, 30, 0.55) 0%, rgba(140, 25, 22, 0.30) 40%, rgba(100, 15, 12, 0.10) 75%, transparent 95%)',
-                  filter: 'blur(14px)',
-                }}
-              />
-
-              {/* Streak 4 — far right, shorter */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '78%',
-                  bottom: '0%',
-                  width: '18px',
-                  height: '60%',
-                  background: 'linear-gradient(to top, rgba(200, 45, 38, 0.65) 0%, rgba(160, 30, 25, 0.30) 40%, rgba(120, 18, 15, 0.10) 70%, transparent 90%)',
-                  filter: 'blur(7px)',
-                }}
-              />
-
-              {/* Streak 5 — thin accent, between 1 and 2 */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '64%',
-                  bottom: '0%',
-                  width: '10px',
-                  height: '78%',
-                  background: 'linear-gradient(to top, rgba(255, 70, 50, 0.60) 0%, rgba(220, 45, 38, 0.30) 35%, rgba(160, 25, 20, 0.08) 70%, transparent 95%)',
-                  filter: 'blur(4px)',
-                }}
-              />
-
-              {/* Streak 6 — medium, right edge */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '85%',
-                  bottom: '0%',
-                  width: '14px',
-                  height: '50%',
-                  background: 'linear-gradient(to top, rgba(190, 40, 32, 0.55) 0%, rgba(140, 25, 20, 0.25) 45%, transparent 80%)',
-                  filter: 'blur(6px)',
-                }}
-              />
-
-              {/* Streak 7 — faint, center */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '45%',
-                  bottom: '0%',
-                  width: '20px',
-                  height: '55%',
-                  background: 'linear-gradient(to top, rgba(160, 28, 25, 0.40) 0%, rgba(120, 18, 15, 0.18) 40%, rgba(80, 10, 10, 0.05) 70%, transparent 90%)',
-                  filter: 'blur(10px)',
-                }}
-              />
-
-              {/* Streak 8 — very faint left-center */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '35%',
-                  bottom: '0%',
-                  width: '15px',
-                  height: '40%',
-                  background: 'linear-gradient(to top, rgba(130, 22, 18, 0.30) 0%, rgba(90, 12, 10, 0.12) 45%, transparent 80%)',
-                  filter: 'blur(10px)',
-                }}
-              />
-
-              {/* Streak 9 — barely visible far-left */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '22%',
-                  bottom: '0%',
-                  width: '12px',
-                  height: '30%',
-                  background: 'linear-gradient(to top, rgba(100, 15, 12, 0.22) 0%, rgba(70, 10, 8, 0.08) 50%, transparent 85%)',
-                  filter: 'blur(12px)',
-                }}
-              />
-
-              {/* Streak 10 — thin bright accent */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '73%',
-                  bottom: '0%',
-                  width: '8px',
-                  height: '68%',
-                  background: 'linear-gradient(to top, rgba(250, 80, 60, 0.65) 0%, rgba(210, 50, 40, 0.28) 40%, rgba(160, 25, 20, 0.06) 75%, transparent 95%)',
-                  filter: 'blur(4px)',
-                }}
-              />
-            </motion.div>
-
-            {/* ═══ LAYER 3 — ATMOSPHERIC HAZE (wide diffuse glow behind streaks) ═══ */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                zIndex: 0,
-              }}
-            >
-              {/* Bottom-right glow source */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '-20%',
-                  right: '-10%',
-                  width: '80%',
-                  height: '60%',
-                  borderRadius: '50%',
-                  background: 'radial-gradient(ellipse at 50% 30%, rgba(200, 40, 35, 0.45) 0%, rgba(150, 25, 22, 0.20) 35%, rgba(100, 15, 12, 0.08) 60%, transparent 80%)',
-                  filter: 'blur(30px)',
-                }}
-              />
-
-              {/* Center-right atmospheric wash */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '20%',
-                  right: '0%',
-                  width: '65%',
-                  height: '70%',
-                  borderRadius: '50%',
-                  background: 'radial-gradient(ellipse at 60% 55%, rgba(140, 22, 20, 0.25) 0%, rgba(90, 12, 10, 0.10) 40%, transparent 65%)',
-                  filter: 'blur(35px)',
-                }}
-              />
-
-              {/* Left dark zone — keeps contrast */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '0%',
-                  left: '0%',
-                  width: '50%',
-                  height: '100%',
-                  background: 'linear-gradient(to right, rgba(0, 0, 0, 0.25) 0%, transparent 80%)',
-                }}
-              />
-            </div>
-
-            {/* Panel Internal Content */}
-            <div style={{ position: 'relative', zIndex: 3, padding: '1.4rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-              {/* Header Status Bar: Pill Badge + System */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div
-                  style={{
-                    fontFamily: 'Space Mono, monospace',
-                    fontSize: '9px',
-                    letterSpacing: '0.15em',
-                    color: '#ffffff',
-                    fontWeight: 700,
-                    padding: '3.5px 11px',
-                    borderRadius: '9999px',
-                    border: '1px solid rgba(255, 255, 255, 0.35)',
-                    background: 'rgba(255, 255, 255, 0.14)',
-                    backdropFilter: 'blur(8px)',
-                    boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.4)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#eaff00', boxShadow: '0 0 8px #eaff00' }} />
-                  INDEX // NAV
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'Space Mono, monospace',
-                    fontSize: '8.5px',
-                    letterSpacing: '0.12em',
-                    color: 'rgba(255, 255, 255, 0.75)',
-                    fontWeight: 600,
-                  }}
-                >
-                  VRYKS // CTRL
-                </div>
-              </div>
-
-              {/* Navigation Links List */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                {[
-                  { idx: '01', title: 'WORK', font: 'Space Mono, monospace', progress: 0.15 },
-                  { idx: '02', title: 'SERVICES', font: 'Space Mono, monospace', progress: 0.40 },
-                  { idx: '03', title: 'STUDIO', font: 'Space Mono, monospace', progress: 0.70 },
-                  { idx: '04', title: 'INSIGHTS', font: 'Space Mono, monospace', progress: 0.95 },
-                ].map((item, i) => (
-                  <a
-                    key={i}
-                    href={`#${item.title.toLowerCase()}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (containerRef.current) {
-                        const total = containerRef.current.scrollHeight - window.innerHeight;
-                        window.scrollTo({ top: item.progress * total, behavior: 'smooth' });
-                      }
-                    }}
-                    style={{
-                      fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      letterSpacing: '0.14em',
-                      color: '#ffffff',
-                      textDecoration: 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '7px 10px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
-                      cursor: 'pointer',
-                    }}
-                    onMouseOver={(e) => {
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.color = '#ffffff';
-                      el.style.background = 'rgba(255, 255, 255, 0.16)';
-                      el.style.borderColor = 'rgba(234, 255, 0, 0.4)';
-                      el.style.boxShadow = '0 4px 14px rgba(0, 160, 255, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.4)';
-                      el.style.transform = 'translateX(3px)';
-                    }}
-                    onMouseOut={(e) => {
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.color = '#ffffff';
-                      el.style.background = 'rgba(255, 255, 255, 0.04)';
-                      el.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-                      el.style.boxShadow = 'none';
-                      el.style.transform = 'translateX(0)';
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span
-                        style={{
-                          fontFamily: 'Space Mono, monospace',
-                          fontSize: '9px',
-                          color: '#38bdf8',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {item.idx}
-                      </span>
-                      <span style={{ fontFamily: item.font, fontStyle: (item as any).style || 'normal' }}>{item.title}</span>
-                    </div>
-                    
-                    {/* Arrow Accent */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.5)', transition: 'color 0.2s ease' }}>
-                        ↗
-                      </span>
-                    </div>
-                  </a>
-                ))}
-              </div>
-
-              {/* Bottom Footer Section */}
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingTop: '0.6rem',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.12)',
-                  marginTop: '0.1rem',
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: 'Space Mono, monospace',
-                    fontSize: '8px',
-                    letterSpacing: '0.08em',
-                    color: 'rgba(255, 255, 255, 0.7)',
-                    fontWeight: 600,
-                  }}
-                >
-                  SYS // READY
-                </div>
-                <div
-                  style={{
-                    width: '36px',
-                    height: '1px',
-                    background: 'linear-gradient(90deg, rgba(56, 189, 248, 0.9), rgba(234, 255, 0, 0.6))',
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-          </div>
-        </motion.div>
-
-
-
-        {/* 8. Fake Header Navbar (reveals when Vryks finishes docking, hidden on mobile) */}
-        <motion.div
-          className="hidden md:flex"
+          className="vryks-desktop-notch"
           style={{
             position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
             height: '64px',
-            display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             padding: '0 2.5rem',
             zIndex: 90,
             opacity: navOpacity,
             y: navY,
-            borderBottom: 'none',
-            background: 'transparent',
-            backdropFilter: 'none',
+            pointerEvents: 'none',
           }}
         >
-          {/* Subtitle slot - Vryks will dock next to this */}
-          <div style={{ position: 'relative', height: '100%', width: '240px', display: 'flex', alignItems: 'center' }}>
+          {/* Left slot: Year next to docked [V]ryks logo */}
+          <div style={{ position: 'relative', height: '100%', width: '220px', display: 'flex', alignItems: 'center' }}>
             <span
               style={{
-                fontFamily: 'Space Mono, monospace',
-                fontSize: '9px',
-                letterSpacing: '0.18em',
-                color: 'rgba(245,245,240,0.4)',
+                fontFamily: '"Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif',
+                fontSize: '11px',
+                fontWeight: 500,
+                letterSpacing: '0.14em',
+                color: 'rgba(255, 255, 255, 0.56)',
                 transform: 'translateY(1px)',
-                marginLeft: '110px',
+                marginLeft: '134px',
               }}
             >
-              STUDIOS // 2026
+              2026
             </span>
           </div>
-          
-          {/* Centered Top Navbar Navigation: Service Categories in custom fonts */}
-          <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '2.0rem', alignItems: 'center', whiteSpace: 'nowrap' }}>
-            {[
-              { name: 'Website', font: 'Scholar, "Playfair Display", Georgia, serif', style: 'normal', size: '17px' },
-              { name: 'Design', font: '"Lil Grotesk", sans-serif', style: 'normal', size: '15px', weight: 800, tracking: '0.04em' },
-              { name: 'Scripting', font: '"Apple Garamond", "EB Garamond", Georgia, serif', style: 'italic', size: '17px' },
-              { name: 'Marketing', font: '"Bebas Neue Local", "Bebas Neue", sans-serif', style: 'normal', size: '16px', tracking: '0.08em' },
-              { name: 'Production', font: '"Space Grotesk", sans-serif', style: 'normal', size: '16px', weight: 600 },
-              { name: 'Art Direction', font: '"Allura", cursive', style: 'normal', size: '19px' },
-            ].map(item => (
-              <a
-                key={item.name}
-                href={`#${item.name.toLowerCase().replace(/\s+/g, '-')}`}
-                style={{
-                  fontFamily: item.font,
-                  fontStyle: item.style as any,
-                  fontWeight: item.weight || 400,
-                  fontSize: item.size,
-                  letterSpacing: item.tracking || '0.02em',
-                  color: 'rgba(245, 245, 240, 0.85)',
-                  textDecoration: 'none',
-                  cursor: 'pointer',
-                  transition: 'color 0.25s ease, transform 0.25s ease',
-                  display: 'inline-block',
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget;
-                  el.style.color = '#eaff00';
-                  el.style.transform = 'translateY(-1px)';
-                  setCursor('hover');
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget;
-                  el.style.color = 'rgba(245, 245, 240, 0.85)';
-                  el.style.transform = 'translateY(0)';
-                  setCursor('explore');
-                }}
-              >
-                {item.name}
-              </a>
-            ))}
-          </div>
 
-          {/* Ambient Sound Controller & CTA */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem' }}>
-            {/* Ambient Sound Toggle Button */}
-            <motion.button
-              onClick={toggleAudio}
-              whileHover={{ scale: 1.05, borderColor: isPlaying ? '#eaff00' : 'rgba(255,255,255,0.45)' }}
-              whileTap={{ scale: 0.95 }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontFamily: 'Space Mono, monospace',
-                fontSize: '9.5px',
-                letterSpacing: '0.14em',
-                color: isPlaying ? '#eaff00' : 'rgba(245, 245, 240, 0.55)',
-                background: isPlaying ? 'rgba(234, 255, 0, 0.08)' : 'rgba(255, 255, 255, 0.04)',
-                border: isPlaying ? '1px solid rgba(234, 255, 0, 0.4)' : '1px solid rgba(255, 255, 255, 0.14)',
-                padding: '7px 14px',
-                borderRadius: '30px',
-                cursor: 'pointer',
-                backdropFilter: 'blur(8px)',
-                transition: 'all 0.25s ease',
-              }}
-            >
-              {/* Dynamic Soundwave Equalizer Bars */}
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '11px' }}>
-                {[0.6, 1.0, 0.4, 0.8].map((h, idx) => (
-                  <motion.span
-                    key={idx}
-                    animate={isPlaying ? {
-                      scaleY: [0.25, h, 0.2, h * 0.95, 0.25],
-                    } : {
-                      scaleY: 0.25,
-                    }}
-                    transition={isPlaying ? {
-                      duration: 0.75 + idx * 0.15,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    } : { duration: 0.2 }}
-                    style={{
-                      display: 'inline-block',
-                      width: '2px',
-                      height: '100%',
-                      background: isPlaying ? '#eaff00' : 'rgba(245,245,240,0.45)',
-                      borderRadius: '2px',
-                      transformOrigin: 'bottom center',
-                    }}
-                  />
-                ))}
-              </div>
-              <span>{isPlaying ? 'AUDIO ON' : 'AUDIO OFF'}</span>
-            </motion.button>
+          {/* Centerpiece: Hardware-Flush Pure Black macOS Dynamic Notch (Nudge - Varela Round + Smooth Expand/Collapse) */}
+          <div
+            className="vryks-nudge-font"
+            onMouseEnter={openIslandSmooth}
+            onMouseLeave={scheduleCloseIsland}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              pointerEvents: 'auto',
+              zIndex: 100,
+              display: 'flex',
+              alignItems: 'flex-start',
+              fontFamily: '"Varela Round", "Helvetica Neue", sans-serif',
+            }}
+          >
+            {/* Left Concave Notch Bezel Ear */}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ flexShrink: 0, display: 'block' }}>
+              <path d="M16 0 L0 0 Q16 0 16 16 Z" fill="#000000" />
+            </svg>
 
-            {/* 3D Isometric Transforming CTA Button with Bevel + Emboss + Shiny Border */}
-            <motion.button
-              whileHover={{
-                scale: 1.06,
-                rotateX: 14,
-                rotateY: -16,
-                rotateZ: 2,
-                y: -3,
-                x: -2,
-                boxShadow: 'inset 1px 2px 2px rgba(255, 255, 255, 0.85), inset -2px -3px 4px rgba(0, 0, 0, 0.4), 6px 12px 24px rgba(234, 255, 0, 0.35), 8px 16px 28px rgba(0, 0, 0, 0.7)',
-                borderColor: 'rgba(255, 255, 255, 0.95)',
-              }}
-              whileTap={{
-                scale: 0.97,
-                rotateX: 4,
-                rotateY: -4,
-                y: 0,
-                x: 0,
+            <motion.div
+              initial={false}
+              animate={{
+                width: isIslandOpen ? 680 : 456,
+                borderBottomLeftRadius: isIslandOpen ? 26 : 18,
+                borderBottomRightRadius: isIslandOpen ? 26 : 18,
               }}
               transition={{
-                type: 'spring',
-                stiffness: 420,
-                damping: 22,
+                duration: 0.42,
+                ease: [0.22, 1, 0.36, 1],
               }}
               style={{
-                fontFamily: 'Space Mono, monospace',
-                fontSize: '10px',
-                letterSpacing: '0.18em',
-                color: '#050505',
-                background: 'linear-gradient(180deg, #f0ff4d 0%, #eaff00 55%, #b8d400 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.65)',
-                padding: '9px 20px',
-                borderRadius: '40px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                perspective: '800px',
-                transformStyle: 'preserve-3d',
-                boxShadow: 'inset 1px 1px 2px rgba(255, 255, 255, 0.7), inset -1px -2px 3px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.5)',
-                position: 'relative',
+                background: '#000000',
+                maxWidth: 'calc(100vw - 360px)',
+                borderBottom: isIslandOpen
+                  ? '1px solid rgba(255, 255, 255, 0.14)'
+                  : '1px solid rgba(255, 255, 255, 0.10)',
+                borderTopLeftRadius: 0,
+                borderTopRightRadius: 0,
+                padding: isIslandOpen ? '10px 18px 14px' : '7px 14px 8px',
+                boxShadow: isIslandOpen
+                  ? '0 28px 64px rgba(0, 0, 0, 0.86), 0 6px 20px rgba(0, 0, 0, 0.55)'
+                  : '0 12px 30px rgba(0, 0, 0, 0.72)',
                 overflow: 'hidden',
+                transition: 'padding 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease, border-color 0.28s ease',
               }}
             >
-              {/* Shimmer reflection sweep on hover */}
-              <motion.span
-                initial={{ x: '-120%', opacity: 0 }}
-                whileHover={{ x: '160%', opacity: 0.7 }}
-                transition={{ duration: 0.6, ease: 'easeInOut' }}
+              {/* Notch Top Header Bar */}
+              <div
                 style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)',
-                  transform: 'skewX(-25deg)',
-                  pointerEvents: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  whiteSpace: 'nowrap',
+                  minHeight: '28px',
                 }}
-              />
-              <span style={{ position: 'relative', zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                START A PROJECT ↗
+              >
+                {/* Left Switcher: Hardware Camera Spacer Indicator + Mode Tabs / In-Page Links */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: isIslandOpen ? '6px' : '10px' }}>
+                  {isIslandOpen ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setIslandTab('nudge')}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          background: islandTab === 'nudge' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                          border: 'none',
+                          color: islandTab === 'nudge' ? '#ffffff' : 'rgba(255, 255, 255, 0.54)',
+                          padding: '5px 11px',
+                          borderRadius: '999px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      >
+                        <Layers size={13} color={islandTab === 'nudge' ? '#38bdf8' : 'currentColor'} />
+                        <span>Nudge</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIslandTab('services')}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          background: islandTab === 'services' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                          border: 'none',
+                          color: islandTab === 'services' ? '#ffffff' : 'rgba(255, 255, 255, 0.54)',
+                          padding: '5px 11px',
+                          borderRadius: '999px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      >
+                        <LayoutGrid size={13} color={islandTab === 'services' ? '#38bdf8' : 'currentColor'} />
+                        <span>Services</span>
+                      </button>
+
+                      <span style={{ width: '1px', height: '14px', background: 'rgba(255,255,255,0.12)', margin: '0 4px' }} />
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIslandTab('services');
+                        openIslandSmooth();
+                      }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        border: 'none',
+                        color: '#ffffff',
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        fontSize: '11.5px',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                        transition: 'background 0.25s ease',
+                      }}
+                    >
+                      <span>Services</span>
+                      <ChevronDown size={12} color="rgba(255,255,255,0.7)" />
+                    </button>
+                  )}
+
+                  {/* Minimalist White Sans-Serif In-Page Scene Links */}
+                  {[
+                    { title: 'Studio', progress: 0.355 },
+                    { title: 'Work', progress: 0.65 },
+                    { title: 'Testimonials', progress: 0.87 },
+                    { title: 'FAQs', progress: 0.92 },
+                  ].map((navItem) => (
+                    <button
+                      key={navItem.title}
+                      type="button"
+                      onClick={() => {
+                        setIsIslandOpen(false);
+                        jumpToScene(navItem.progress);
+                      }}
+                      onMouseEnter={() => setCursor('hover')}
+                      onMouseLeave={() => setCursor('explore')}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        padding: '4px 7px',
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        letterSpacing: '-0.01em',
+                        color: 'rgba(255, 255, 255, 0.86)',
+                        cursor: 'pointer',
+                        transition: 'color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    >
+                      {navItem.title}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Right Notch Status: Integrated Live Date + Mini Album / Audio Indicator (or Settings in Open View) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {!isIslandOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIslandTab('nudge');
+                        openIslandSmooth();
+                      }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '7px',
+                        padding: '3px 9px 3px 4px',
+                        borderRadius: '999px',
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        border: 'none',
+                        color: '#ffffff',
+                        cursor: 'pointer',
+                        fontSize: '11px',
+                        fontWeight: 500,
+                        fontVariantNumeric: 'tabular-nums',
+                        transition: 'background 0.22s ease',
+                      }}
+                    >
+                      <img
+                        src={TRACKS[trackIndex].cover}
+                        alt=""
+                        style={{ width: '18px', height: '18px', borderRadius: '5px', objectFit: 'cover' }}
+                      />
+                      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1.5px', height: '10px' }}>
+                        {[0.55, 1.0, 0.45, 0.85].map((h, idx) => (
+                          <motion.span
+                            key={idx}
+                            animate={isPlaying ? { scaleY: [0.25, h, 0.2, h * 0.9, 0.25] } : { scaleY: 0.32 }}
+                            transition={isPlaying ? { duration: 0.65 + idx * 0.14, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+                            style={{
+                              display: 'inline-block',
+                              width: '2px',
+                              height: '100%',
+                              background: isPlaying ? '#38bdf8' : 'rgba(255, 255, 255, 0.72)',
+                              borderRadius: '2px',
+                              transformOrigin: 'bottom center',
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <span style={{ color: 'rgba(255,255,255,0.88)' }}>
+                        {isPlaying ? formatAudioTime(audioCurrentTime) : <NotchDatePillText />}
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={toggleAudio}
+                      title={isPlaying ? 'Pause studio audio' : 'Play studio audio'}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        background: 'rgba(255, 255, 255, 0.07)',
+                        border: 'none',
+                        color: isPlaying ? '#38bdf8' : 'rgba(255, 255, 255, 0.78)',
+                        cursor: 'pointer',
+                        transition: 'background 0.22s ease, color 0.22s ease',
+                      }}
+                    >
+                      <SlidersHorizontal size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Smooth Accordion Drawer Body for Nudge & Services (zero layout snap on close!) */}
+              <motion.div
+                initial={false}
+                animate={{
+                  height: isIslandOpen ? 'auto' : 0,
+                  opacity: isIslandOpen ? 1 : 0,
+                }}
+                transition={{
+                  height: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: isIslandOpen ? 0.28 : 0.18, ease: [0.22, 1, 0.36, 1] },
+                }}
+                style={{ overflow: 'hidden', willChange: 'height, opacity' }}
+              >
+                {islandTab === 'nudge' ? (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      paddingTop: '12px',
+                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                      display: 'grid',
+                      gridTemplateColumns: '1.25fr 1.15fr 0.62fr',
+                      gap: '12px',
+                      alignItems: 'stretch',
+                    }}
+                  >
+                    {/* Col 1: Integrated Media Player */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        paddingRight: '10px',
+                        borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ position: 'relative', width: '62px', height: '62px', flexShrink: 0 }}>
+                          <img
+                            src={TRACKS[trackIndex].cover}
+                            alt={TRACKS[trackIndex].title}
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              borderRadius: '14px',
+                              objectFit: 'cover',
+                              border: '1px solid rgba(255, 255, 255, 0.14)',
+                            }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              right: '-4px',
+                              bottom: '-4px',
+                              width: '20px',
+                              height: '20px',
+                              borderRadius: '6px',
+                              background: 'linear-gradient(180deg, #fb7185 0%, #e11d48 100%)',
+                              border: '1.5px solid #000000',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.6)',
+                            }}
+                          >
+                            <Music2 size={11} color="#ffffff" />
+                          </span>
+                        </div>
+
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {TRACKS[trackIndex].title}
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: 'rgba(255, 255, 255, 0.56)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '1px' }}>
+                            {TRACKS[trackIndex].subtitle}
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '8px' }}>
+                            <button
+                              type="button"
+                              onClick={() => switchTrack(-1)}
+                              aria-label="Previous track"
+                              style={{ background: 'transparent', border: 'none', padding: 0, color: 'rgba(255,255,255,0.78)', cursor: 'pointer', display: 'inline-flex' }}
+                            >
+                              <SkipBack size={14} fill="currentColor" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={toggleAudio}
+                              aria-label={isPlaying ? 'Pause' : 'Play'}
+                              style={{ background: 'transparent', border: 'none', padding: 0, color: '#ffffff', cursor: 'pointer', display: 'inline-flex' }}
+                            >
+                              {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => switchTrack(1)}
+                              aria-label="Next track"
+                              style={{ background: 'transparent', border: 'none', padding: 0, color: 'rgba(255,255,255,0.78)', cursor: 'pointer', display: 'inline-flex' }}
+                            >
+                              <SkipForward size={14} fill="currentColor" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.56)', minWidth: '28px' }}>
+                          {formatAudioTime(audioCurrentTime)}
+                        </span>
+                        <div
+                          onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            seekAudio((e.clientX - rect.left) / rect.width);
+                          }}
+                          style={{
+                            flex: 1,
+                            height: '4px',
+                            borderRadius: '999px',
+                            background: 'rgba(255, 255, 255, 0.16)',
+                            position: 'relative',
+                            cursor: 'pointer',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${Math.min(100, (audioCurrentTime / Math.max(1, audioDuration)) * 100)}%`,
+                              height: '100%',
+                              background: isPlaying ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
+                              borderRadius: '999px',
+                            }}
+                          />
+                        </div>
+                        <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.56)', minWidth: '28px', textAlign: 'right' }}>
+                          {formatAudioTime(audioDuration)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Col 2: Live Calendar Strip + Stacked Studio Availability Pills */}
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px' }}>
+                      <NotchCalendarPanel selectedDayOffset={selectedDayOffset} setSelectedDayOffset={setSelectedDayOffset} />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsIslandOpen(false);
+                          jumpToScene(0.56);
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                          padding: '8px 12px',
+                          borderRadius: '999px',
+                          background: '#161619',
+                          border: '1px solid rgba(255, 255, 255, 0.07)',
+                          color: '#ffffff',
+                          fontSize: '11.5px',
+                          fontWeight: 500,
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          transition: 'background 0.22s ease, border-color 0.22s ease',
+                        }}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                          <Clock size={12} color="#38bdf8" />
+                          <span>
+                            {selectedDayOffset === 0 ? 'Today · 15:00 Studio Audit' : 'Slot · 11:30 Strategy Call'}
+                          </span>
+                        </span>
+                        <ArrowUpRight size={12} color="rgba(255,255,255,0.62)" />
+                      </button>
+                    </div>
+
+                    {/* Col 3: Right Squircle Action Pod */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsIslandOpen(false);
+                        jumpToScene(0.56);
+                      }}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        borderRadius: '20px',
+                        background: '#161619',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#ffffff',
+                        padding: '10px',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                        transition: 'background 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '50%',
+                          background: 'rgba(255, 255, 255, 0.1)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <ArrowUpRight size={15} color="#38bdf8" />
+                      </span>
+                      <span style={{ fontSize: '11.5px', fontWeight: 600 }}>Book Audit</span>
+                      <span style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.5)' }}>30 min · Live</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                        gap: '8px',
+                        marginBottom: '10px',
+                      }}
+                    >
+                      {[
+                        { name: 'Website', desc: 'Funnels, WebGL & high-converting sites', progress: 0.24 },
+                        { name: 'Design', desc: 'UI/UX, systems & art direction', progress: 0.24 },
+                        { name: 'Scripting', desc: 'Story architecture & brand voice', progress: 0.24 },
+                        { name: 'Marketing', desc: 'Launch & performance creative', progress: 0.49 },
+                        { name: 'Production', desc: 'Brand films, reels & campaign shoots', progress: 0.24 },
+                        { name: 'Art Direction', desc: 'Identity worlds built to be remembered', progress: 0.76 },
+                      ].map((svc) => (
+                        <button
+                          key={svc.name}
+                          type="button"
+                          onClick={() => {
+                            setIsIslandOpen(false);
+                            jumpToScene(svc.progress);
+                          }}
+                          style={{
+                            textAlign: 'left',
+                            padding: '9px 12px',
+                            borderRadius: '14px',
+                            background: '#161619',
+                            border: '1px solid rgba(255, 255, 255, 0.07)',
+                            cursor: 'pointer',
+                            transition: 'background 0.22s ease, border-color 0.22s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#1e2026';
+                            e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = '#161619';
+                            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.07)';
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
+                            <span style={{ fontSize: '13.5px', fontWeight: 600, color: '#ffffff' }}>{svc.name}</span>
+                            <ArrowUpRight size={13} color="#38bdf8" />
+                          </div>
+                          <div style={{ fontSize: '10.5px', color: 'rgba(255, 255, 255, 0.56)', lineHeight: 1.3 }}>
+                            {svc.desc}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '7px 12px',
+                        borderRadius: '12px',
+                        background: '#141417',
+                        border: '1px solid rgba(255, 255, 255, 0.07)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                        <img
+                          src={TRACKS[trackIndex].cover}
+                          alt=""
+                          style={{ width: '24px', height: '24px', borderRadius: '6px', objectFit: 'cover' }}
+                        />
+                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#ffffff' }}>
+                          {TRACKS[trackIndex].title}
+                        </span>
+                        <span style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.52)', fontVariantNumeric: 'tabular-nums' }}>
+                          {formatAudioTime(audioCurrentTime)} / {formatAudioTime(audioDuration)}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={toggleAudio}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          padding: '4px 12px',
+                          borderRadius: '999px',
+                          background: '#ffffff',
+                          color: '#000000',
+                          border: 'none',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isPlaying ? <Pause size={11} /> : <Play size={11} />}
+                        <span>{isPlaying ? 'Pause' : 'Play'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </motion.div>
+
+            {/* Right Concave Notch Bezel Ear */}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ flexShrink: 0, display: 'block' }}>
+              <path d="M0 0 L16 0 Q0 0 0 16 Z" fill="#000000" />
+            </svg>
+          </div>
+
+          {/* Right slot: Start a Project CTA (Double-Bezel Obsidian w/ White Highlight) */}
+          <div style={{ display: 'flex', alignItems: 'center', pointerEvents: 'auto' }}>
+            <button
+              type="button"
+              onClick={() => jumpToScene(0.56)}
+              onMouseEnter={() => setCursor('enter')}
+              onMouseLeave={() => setCursor('explore')}
+              className="vryks-obsidian-lime-btn vryks-obsidian-lime-btn--white"
+            >
+              <span
+                className="vryks-obsidian-lime-btn__core"
+                style={{
+                  fontFamily: '"Varela Round", "Inter", sans-serif',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  letterSpacing: '0.01em',
+                  padding: '6px 16px',
+                }}
+              >
+                <span className="vryks-obsidian-lime-btn__text">Start a Project ↗</span>
               </span>
-            </motion.button>
+            </button>
           </div>
         </motion.div>
 
-        {/* Ambient Floating Sound Pill (Always accessible bottom-left) */}
-        <motion.button
-          onClick={toggleAudio}
-          whileHover={{ scale: 1.06, borderColor: isPlaying ? '#eaff00' : 'rgba(255,255,255,0.45)' }}
-          whileTap={{ scale: 0.95 }}
-          style={{
-            position: 'absolute',
-            bottom: '2rem',
-            left: '2.5rem',
-            zIndex: 95,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontFamily: 'Space Mono, monospace',
-            fontSize: '9px',
-            letterSpacing: '0.14em',
-            color: isPlaying ? '#eaff00' : 'rgba(245, 245, 240, 0.6)',
-            background: isPlaying ? 'rgba(234, 255, 0, 0.08)' : 'rgba(15, 15, 20, 0.65)',
-            border: isPlaying ? '1px solid rgba(234, 255, 0, 0.45)' : '1px solid rgba(255, 255, 255, 0.15)',
-            padding: '7px 14px',
-            borderRadius: '30px',
-            cursor: 'pointer',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-            transition: 'all 0.25s ease',
-          }}
-        >
-          {/* Dynamic Soundwave Equalizer Bars */}
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '10px' }}>
-            {[0.5, 1.0, 0.3, 0.8].map((h, idx) => (
-              <motion.span
-                key={idx}
-                animate={isPlaying ? {
-                  scaleY: [0.25, h, 0.2, h * 0.95, 0.25],
-                } : {
-                  scaleY: 0.25,
-                }}
-                transition={isPlaying ? {
-                  duration: 0.75 + idx * 0.15,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                } : { duration: 0.2 }}
-                style={{
-                  display: 'inline-block',
-                  width: '2px',
-                  height: '100%',
-                  background: isPlaying ? '#eaff00' : 'rgba(245,245,240,0.45)',
-                  borderRadius: '2px',
-                  transformOrigin: 'bottom center',
-                }}
-              />
-            ))}
-          </div>
-          <span>{isPlaying ? 'AMBIENT SOUND [ON]' : 'AMBIENT SOUND [OFF]'}</span>
-        </motion.button>
-
         {/* Ambient HTML5 Audio Element */}
-        <audio ref={audioRef} src="/bg.mp3" loop preload="auto" />
+        <audio
+          ref={audioRef}
+          src="/bg.mp3"
+          loop
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            if (isFinite(d) && d > 0) setAudioDuration(d);
+          }}
+          onTimeUpdate={(e) => setAudioCurrentTime(e.currentTarget.currentTime)}
+        />
 
         <EnterStudioOverlay studioProgress={studioProgress} />
 
         {/* ═══ FOUR PILLARS SECTION ═══ */}
-        {pillarsValue > 0.01 && (
+        {pillarsValue > 0.01 && pillarsFadeValue > 0.01 && (
           <motion.div
             style={{
               position: 'absolute',
               inset: 0,
               zIndex: 14,
-              pointerEvents: pillarsValue > 0.08 ? 'auto' : 'none',
+              pointerEvents: pillarsValue > 0.08 && pillarsFadeValue > 0.2 ? 'auto' : 'none',
               opacity: pillarsFadeValue,
             }}
           >
@@ -1743,13 +1909,13 @@ export function Home() {
         )}
 
         {/* ═══ WHY CHOOSE US SECTION ═══ */}
-        {whyValue > 0.01 && (
+        {whyValue > 0.01 && whyFadeValue > 0.01 && (
           <motion.div
             style={{
               position: 'absolute',
               inset: 0,
-              zIndex: 16,
-              pointerEvents: whyValue > 0.08 ? 'auto' : 'none',
+              zIndex: 15,
+              pointerEvents: whyValue > 0.08 && whyFadeValue > 0.2 ? 'auto' : 'none',
               opacity: whyFadeValue,
             }}
           >
@@ -1757,29 +1923,147 @@ export function Home() {
           </motion.div>
         )}
 
+        {/* ═══ DIAGNOSIS SECTION ═══ */}
+        {diagnosisValue > 0.01 && diagnosisFadeValue > 0.01 && (
+          <motion.div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 16,
+              pointerEvents: diagnosisValue > 0.08 && diagnosisFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: diagnosisFadeValue,
+            }}
+          >
+            <DiagnosisPage scrollProgress={diagnosisValue} />
+          </motion.div>
+        )}
+
         {/* ═══ PROPOSITION SECTION ═══ */}
-        {propositionValue > 0.01 && (
+        {propositionValue > 0.01 && propFadeValue > 0.01 && (
           <div
             style={{
               position: 'absolute',
               inset: 0,
               zIndex: 17,
-              pointerEvents: propositionValue > 0.08 ? 'auto' : 'none',
+              pointerEvents: propositionValue > 0.08 && propFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: propFadeValue,
             }}
           >
             <PropositionPage scrollProgress={propositionValue} />
           </div>
         )}
 
-        {/* Mouse-following loader Scroll Counter */}
-        <ScrollCounter 
-          value={counterState.value} 
-          isVisible={counterState.isVisible} 
-          stageLabel={counterState.label} 
-        />
+        {/* ═══ 07 · WORKING SESSION (GOOGLE MEET) ═══ */}
+        {workingValue > 0.01 && workingFadeValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 18,
+              pointerEvents: workingValue > 0.08 && workingFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: workingFadeValue,
+            }}
+          >
+            <WorkingSessionSection scrollProgress={workingValue} />
+          </div>
+        )}
+
+        {/* ═══ 08 · SELECTED WORKS (WALKING CORRIDOR) ═══ */}
+        {worksValue > 0.01 && worksFadeValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 19,
+              pointerEvents: worksValue > 0.08 && worksFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: worksFadeValue,
+            }}
+          >
+            <SelectedWorksSection scrollProgress={worksValue} />
+          </div>
+        )}
+
+        {/* ═══ 09 · OUR MANIFESTO (WORD BY WORD) ═══ */}
+        {manifestoValue > 0.01 && manifestoFadeValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 20,
+              pointerEvents: manifestoValue > 0.08 && manifestoFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: manifestoFadeValue,
+            }}
+          >
+            <ManifestoSection scrollProgress={manifestoValue} />
+          </div>
+        )}
+
+        {/* ═══ 10 · CLIENTELE (STAGE LED BOARD) ═══ */}
+        {clienteleValue > 0.01 && clienteleFadeValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 21,
+              pointerEvents: clienteleValue > 0.08 && clienteleFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: clienteleFadeValue,
+            }}
+          >
+            <ClienteleSection scrollProgress={clienteleValue} />
+          </div>
+        )}
+
+        {/* ═══ 11 · WORD ON THE STREET (CRT POKER HAND) ═══ */}
+        {wordStreetValue > 0.01 && wordStreetFadeValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 22,
+              pointerEvents: wordStreetValue > 0.08 && wordStreetFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: wordStreetFadeValue,
+            }}
+          >
+            <WordOnTheStreetSection scrollProgress={wordStreetValue} />
+          </div>
+        )}
+
+        {/* ═══ 12 · ASK THE MACHINE (MACOS TUI TERMINAL) ═══ */}
+        {faqValue > 0.01 && faqFadeValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 23,
+              pointerEvents: faqValue > 0.08 && faqFadeValue > 0.2 ? 'auto' : 'none',
+              opacity: faqFadeValue,
+            }}
+          >
+            <FaqTerminalSection scrollProgress={faqValue} />
+          </div>
+        )}
+
+        {/* ═══ 13 · CONTACT FOOTER ═══ */}
+        {contactValue > 0.01 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 24,
+              pointerEvents: contactValue > 0.08 ? 'auto' : 'none',
+            }}
+          >
+            <ContactFooterSection scrollProgress={contactValue} />
+          </div>
+        )}
+
       </div>
     </div>
-    <RemainingSections />
+    <ScrollCounter
+      value={counterState.value}
+      isVisible={counterState.isVisible}
+      stageLabel={counterState.label}
+    />
     </>
   );
 }

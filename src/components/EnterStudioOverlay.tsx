@@ -24,12 +24,22 @@ function TypeRevealBlock({
         const translateY = (1 - lineProgress) * 105;
         const opacity = lineProgress;
         return (
-          <div key={i} style={{ overflow: 'hidden', display: 'block', lineHeight: '1.0' }}>
+          <div
+            key={i}
+            style={{
+              overflow: 'hidden',
+              display: 'block',
+              lineHeight: '1.0',
+              padding: '0 0.36em 0.08em 0.12em',
+              margin: '0 -0.36em -0.08em -0.12em',
+            }}
+          >
             <div
               style={{
                 transform: `translateY(${translateY}%)`,
                 opacity,
                 transition: 'none',
+                paddingRight: '0.12em',
                 ...lineStyle,
               }}
             >
@@ -145,8 +155,9 @@ export function EnterStudioOverlay({
         }}
       >
         <img
-          src="/enter_door.png"
+          src="/enter_door.webp"
           alt="Enter Studio Door"
+          decoding="async"
           style={{
             maxHeight: '68vh',
             maxWidth: '85vw',
@@ -170,12 +181,13 @@ export function EnterStudioOverlay({
         <div
           style={{
             position: 'absolute',
-            top: '18vh',
-            left: '5.5rem',
+            top: 'clamp(4.8rem, 15vh, 18vh)',
+            left: 'clamp(1.25rem, 5.5vw, 5.5rem)',
+            right: 'clamp(1.25rem, 5.5vw, 5.5rem)',
             maxWidth: '560px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '18px',
+            gap: 'clamp(10px, 2vh, 18px)',
             pointerEvents: 'auto',
           }}
         >
@@ -229,8 +241,10 @@ export function EnterStudioOverlay({
         <div
           style={{
             position: 'absolute',
-            bottom: '14vh',
-            right: '5.5rem',
+            bottom: 'clamp(3.6rem, 11vh, 14vh)',
+            left: 'clamp(1.25rem, 5.5vw, 5.5rem)',
+            right: 'clamp(1.25rem, 5.5vw, 5.5rem)',
+            marginLeft: 'auto',
             maxWidth: '520px',
             textAlign: 'right',
             display: 'flex',

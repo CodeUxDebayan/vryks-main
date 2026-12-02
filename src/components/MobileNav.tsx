@@ -15,12 +15,12 @@ const NAV_LINKS = [
 ];
 
 const SERVICE_LINKS = [
-  { name: 'Website', font: 'Scholar, "Playfair Display", Georgia, serif', style: 'normal', weight: 400 },
-  { name: 'Design', font: '"Lil Grotesk", sans-serif', style: 'normal', weight: 800 },
-  { name: 'Scripting', font: '"Apple Garamond", "EB Garamond", Georgia, serif', style: 'italic', weight: 400 },
-  { name: 'Marketing', font: '"Bebas Neue Local", "Bebas Neue", sans-serif', style: 'normal', weight: 400 },
-  { name: 'Production', font: '"Space Grotesk", sans-serif', style: 'normal', weight: 600 },
-  { name: 'Art Direction', font: '"Allura", cursive', style: 'normal', weight: 400 },
+  { name: 'Website', font: 'Scholar, "Playfair Display", Georgia, serif', style: 'normal', weight: 400, progress: 0.24 },
+  { name: 'Design', font: '"Lil Grotesk", sans-serif', style: 'normal', weight: 800, progress: 0.24 },
+  { name: 'Scripting', font: '"Apple Garamond", "EB Garamond", Georgia, serif', style: 'italic', weight: 400, progress: 0.24 },
+  { name: 'Marketing', font: '"Bebas Neue Local", "Bebas Neue", sans-serif', style: 'normal', weight: 400, progress: 0.49 },
+  { name: 'Production', font: '"Space Grotesk", sans-serif', style: 'normal', weight: 600, progress: 0.24 },
+  { name: 'Art Direction', font: '"Allura", cursive', style: 'normal', weight: 400, progress: 0.76 },
 ];
 
 export function MobileNav({ containerRef, isPlaying, toggleAudio }: MobileNavProps) {
@@ -36,9 +36,9 @@ export function MobileNav({ containerRef, isPlaying, toggleAudio }: MobileNavPro
 
   return (
     <>
-      {/* Hamburger button – fixed top-right, mobile only via CSS */}
+      {/* Hamburger button – fixed top-right, mobile/tablet only (< 1024px) */}
       <style>{`
-        @media (min-width: 768px) {
+        @media (min-width: 1024px) {
           .vryks-mobile-nav-trigger { display: none !important; }
           .vryks-mobile-overlay { display: none !important; }
         }
@@ -153,7 +153,10 @@ export function MobileNav({ containerRef, isPlaying, toggleAudio }: MobileNavPro
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.28 + i * 0.05, duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                  onClick={() => setIsOpen(false)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(item.progress);
+                  }}
                   style={{ fontFamily: item.font, fontStyle: item.style as 'normal' | 'italic', fontWeight: item.weight, fontSize: '15px', color: 'rgba(245,245,240,0.78)', textDecoration: 'none', padding: '7px 14px', borderRadius: '50px', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', cursor: 'pointer', display: 'inline-block' }}
                 >
                   {item.name}
@@ -183,13 +186,24 @@ export function MobileNav({ containerRef, isPlaying, toggleAudio }: MobileNavPro
 
             {/* CTA */}
             <motion.button
+              type="button"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.60, duration: 0.4 }}
-              onClick={() => setIsOpen(false)}
-              style={{ fontFamily: 'Space Mono, monospace', fontSize: '11px', letterSpacing: '0.16em', color: '#050505', background: 'linear-gradient(180deg, #f0ff4d 0%, #eaff00 55%, #b8d400 100%)', border: 'none', padding: '15px 24px', borderRadius: '40px', fontWeight: 700, cursor: 'pointer', width: '100%', boxShadow: '0 8px 28px rgba(234,255,0,0.32)' }}
+              onClick={() => handleNavClick(0.56)}
+              className="vryks-obsidian-lime-btn vryks-obsidian-lime-btn--white w-full"
             >
-              START A PROJECT ↗
+              <span
+                className="vryks-obsidian-lime-btn__core w-full"
+                style={{
+                  fontFamily: '"Varela Round", "Inter", sans-serif',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  padding: '13px 24px',
+                }}
+              >
+                <span className="vryks-obsidian-lime-btn__text">Start a Project ↗</span>
+              </span>
             </motion.button>
 
             {/* Footer */}

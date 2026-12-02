@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useMousePosition } from '../hooks/useMousePosition';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 type CursorState = 'default' | 'hover' | 'explore' | 'view' | 'enter';
@@ -15,9 +14,9 @@ let _setCursorContext: ((ctx: CursorContext) => void) | null = null;
 
 export const setCursor = (state: CursorState, label?: string) => {
   const labels: Record<CursorState, string> = {
-    default: '[scroll down]',
+    default: '',
     hover: '',
-    explore: '[scroll down]',
+    explore: '',
     view: '[view]',
     enter: '[enter ↗]',
   };
@@ -25,18 +24,17 @@ export const setCursor = (state: CursorState, label?: string) => {
 };
 
 export function CustomCursor() {
-  const mouse = useMousePosition();
   const reduced = useReducedMotion();
-  const [ctx, setCtx] = useState<CursorContext>({ state: 'explore', label: '[scroll down]' });
+  const [ctx, setCtx] = useState<CursorContext>({ state: 'default', label: '' });
 
-  // Inner dot — faster
-  const dotX = useRef(0);
-  const dotY = useRef(0);
+  // Zero-rerender pointer tracking via refs
+  const targetPos = useRef({ x: -100, y: -100, moved: false });
+  const dotX = useRef(-100);
+  const dotY = useRef(-100);
   const dotRef = useRef<HTMLDivElement>(null);
 
-  // Outer ring — slower
-  const ringX = useRef(0);
-  const ringY = useRef(0);
+  const ringX = useRef(-100);
+  const ringY = useRef(-100);
   const ringRef = useRef<HTMLDivElement>(null);
 
   const rafRef = useRef<number>(0);
@@ -49,28 +47,47 @@ export function CustomCursor() {
   useEffect(() => {
     if (reduced) return;
 
-    const animate = () => {
-      // Inner dot — very responsive
-      dotX.current += (mouse.rawX - dotX.current) * 0.35;
-      dotY.current += (mouse.rawY - dotY.current) * 0.35;
+    const handleMove = (e: MouseEvent) => {
+      if (!targetPos.current.moved) {
+        dotX.current = e.clientX;
+        dotY.current = e.clientY;
+        ringX.current = e.clientX;
+        ringY.current = e.clientY;
+        targetPos.current.moved = true;
+      }
+      targetPos.current.x = e.clientX;
+      targetPos.current.y = e.clientY;
+    };
 
-      // Outer ring — physically lagged
-      ringX.current += (mouse.rawX - ringX.current) * 0.1;
-      ringY.current += (mouse.rawY - ringY.current) * 0.1;
+    window.addEventListener('mousemove', handleMove, { passive: true });
+
+    const animate = () => {
+      rafRef.current = requestAnimationFrame(animate);
+      if (document.hidden || !targetPos.current.moved) return;
+
+      const tx = targetPos.current.x;
+      const ty = targetPos.current.y;
+
+      dotX.current += (tx - dotX.current) * 0.36;
+      dotY.current += (ty - dotY.current) * 0.36;
+
+      ringX.current += (tx - ringX.current) * 0.14;
+      ringY.current += (ty - ringY.current) * 0.14;
 
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${dotX.current}px, ${dotY.current}px) translate(-50%, -50%)`;
+        dotRef.current.style.transform = `translate3d(${dotX.current}px, ${dotY.current}px, 0) translate(-50%, -50%)`;
       }
       if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${ringX.current}px, ${ringY.current}px) translate(-50%, -50%)`;
+        ringRef.current.style.transform = `translate3d(${ringX.current}px, ${ringY.current}px, 0) translate(-50%, -50%)`;
       }
-
-      rafRef.current = requestAnimationFrame(animate);
     };
 
     rafRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [mouse.rawX, mouse.rawY, reduced]);
+    return () => {
+      window.removeEventListener('mousemove', handleMove);
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, [reduced]);
 
   if (reduced) return null;
 
@@ -97,6 +114,7 @@ export function CustomCursor() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          transition: 'width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         <AnimatePresence mode="wait">
@@ -132,14 +150,15 @@ export function CustomCursor() {
           position: 'fixed',
           top: 0,
           left: 0,
-          width: 4,
-          height: 4,
+          width: isExpanded ? 7 : 4,
+          height: isExpanded ? 7 : 4,
           borderRadius: '50%',
           background: '#eaff00',
-          boxShadow: '0 0 6px #eaff00',
+          boxShadow: isExpanded ? '0 0 12px #eaff00' : '0 0 6px #eaff00',
           pointerEvents: 'none',
           zIndex: 100000,
           opacity: 1,
+          transition: 'width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease',
         }}
       />
     </>
