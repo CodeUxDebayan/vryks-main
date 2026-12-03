@@ -30,6 +30,14 @@ export const DISCIPLINES = [
   { name: 'Growth', short: 'Paid, SEO, email, creators' },
 ] as const;
 
+/** What the studio sells, as the nav's services drawer lists it. */
+export const SERVICES = [
+  { name: 'Website design', short: 'Sites, apps and funnels built to convert' },
+  { name: 'Marketing', short: 'Performance creative, social and growth' },
+  { name: 'Scripting & production', short: 'Films, shoots, reels and the scripts behind them' },
+  { name: 'Art direction', short: 'Identity and campaigns with a point of view' },
+] as const;
+
 export interface Project {
   client: string;
   /** What we made, in the studio's words. */

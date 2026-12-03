@@ -3,11 +3,15 @@ import { motion, useTransform, useMotionValueEvent } from 'motion/react';
 import { CalendarDays, Clock, Layers, LayoutGrid, Music2, Pause, Play, RotateCcw, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import { setCursor } from './CustomCursor';
 import { jumpToScene, playhead } from '../experience/stage';
-import { SCENES, sceneAt, sceneById } from '../experience/scenes';
+import { NAV_SCENES, sceneAt, sceneById } from '../experience/scenes';
 import { ambient, formatTime, useAmbient } from '../experience/audio';
-import { DISCIPLINES } from '../data/studio';
+import { SERVICES } from '../data/studio';
 
 const COVER = '/hero-bg.webp';
+/** The notch opens on a soft spring that overshoots a hair and settles, and
+    closes on a quick in-out so it tucks away without a bounce. */
+const OPEN_SPRING = { type: 'spring', visualDuration: 0.55, bounce: 0.24 } as const;
+const CLOSE_EASE = { duration: 0.38, ease: [0.83, 0, 0.17, 1] } as const;
 
 function useClock(intervalMs: number) {
   const [now, setNow] = useState(() => new Date());
@@ -105,7 +109,7 @@ export function NotchNav() {
           data-open={open}
           initial={false}
           animate={{ borderBottomLeftRadius: open ? 26 : 18, borderBottomRightRadius: open ? 26 : 18 }}
-          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          transition={open ? OPEN_SPRING : CLOSE_EASE}
         >
           <div className="vryks-notch__bar">
             <div className="vryks-notch__links">
@@ -133,7 +137,7 @@ export function NotchNav() {
               <span className="vryks-notch__rule" />
 
               {/* The docked wordmark is the way home, so the hero needs no link here. */}
-              {SCENES.filter((s) => s.id !== 'hero').map((s) => (
+              {NAV_SCENES.filter((s) => s.id !== 'hero').map((s) => (
                 <button
                   key={s.id}
                   type="button"
@@ -171,7 +175,11 @@ export function NotchNav() {
           <motion.div
             initial={false}
             animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-            transition={{ height: { duration: 0.42, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: open ? 0.24 : 0.16 } }}
+            transition={
+              open
+                ? { height: OPEN_SPRING, opacity: { duration: 0.32, ease: [0.25, 1, 0.5, 1] } }
+                : { height: CLOSE_EASE, opacity: { duration: 0.22, ease: [0.5, 0, 0.75, 0] } }
+            }
             style={{ overflow: 'hidden' }}
           >
             {/* Keyed so the contents stagger in afresh every time the drawer opens or switches tab. */}
@@ -245,12 +253,16 @@ export function NotchNav() {
             ) : (
               <div key={`services-${open}`} className="vryks-notch__drawer">
                 <div className="nudge-services">
-                  {DISCIPLINES.map((d, i) => (
+                  {SERVICES.map((d, i) => (
                     <button key={d.name} type="button" className="vryks-notch-service nudge-item" style={{ ['--i' as string]: i }} onClick={() => go(sceneById('pillars').jump)}>
                       <span className="nudge-service__head">
-                        <span className="nudge-service__name">{d.name}</span>
-                        <ArrowUpRight size={13} className="nudge-arrow" />
+                        <span className="nudge-service__n">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="nudge-service__arrow" aria-hidden="true">
+                          <ArrowUpRight size={13} />
+                          <ArrowUpRight size={13} />
+                        </span>
                       </span>
+                      <span className="nudge-service__name">{d.name}</span>
                       <span className="nudge-service__short">{d.short}</span>
                     </button>
                   ))}

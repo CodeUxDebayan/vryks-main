@@ -13,6 +13,7 @@ const STEPS = 2400;
 const easeIn = (t: number) => t * t * t;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 interface SlotState {
   local: number;
@@ -21,7 +22,7 @@ interface SlotState {
 }
 
 /** Kinds where the outgoing scene stays opaque until the change completes. */
-const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom']);
+const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom', 'journey']);
 
 function exitEnd(scene: SceneDef, out?: TransitionDef) {
   const fade = scene.exit?.[1] ?? Infinity;
@@ -31,8 +32,11 @@ function exitEnd(scene: SceneDef, out?: TransitionDef) {
 function exitOpacity(scene: SceneDef, out: TransitionDef | undefined, g: number) {
   if (out && HOLDS_OUTGOING.has(out.kind)) {
     const [w0, w1] = out.window;
-    // A zoom fades as it reaches the lens; CRT and morph are hidden by the next scene.
-    return out.kind === 'zoom' ? 1 - phase(g, w0 + (w1 - w0) * 0.35, w1 - (w1 - w0) * 0.1) : g >= w1 ? 0 : 1;
+    // A zoom fades as it reaches the lens; a journey's dark has covered it by a third;
+    // CRT and morph are hidden by the next scene.
+    if (out.kind === 'zoom') return 1 - phase(g, w0 + (w1 - w0) * 0.35, w1 - (w1 - w0) * 0.1);
+    if (out.kind === 'journey') return 1 - phase(g, w0 + (w1 - w0) * 0.2, w0 + (w1 - w0) * 0.3);
+    return g >= w1 ? 0 : 1;
   }
   return scene.exit ? 1 - phase(g, scene.exit[0], scene.exit[1]) : 1;
 }
@@ -62,6 +66,11 @@ function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: Tra
       const s = 1 + easeIn(phase(g, w0, w1)) * 2.4;
       return [s, s];
     }
+    if (out.kind === 'journey') {
+      // The camera leans forward as the dark comes down.
+      const s = 1 + easeInOut(phase(g, w0, w0 + (w1 - w0) * 0.3)) * 0.06;
+      return [s, s];
+    }
     if (out.kind === 'crt') {
       // Collapse to a horizontal line, then the line shrinks to a point.
       const t = phase(g, w0, (w0 + w1) / 2);
@@ -74,6 +83,10 @@ function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: Tra
     const [w0, w1] = into.window;
     if (into.kind === 'zoom') {
       const s = 0.78 + 0.22 * expoOut(phase(g, w0 + (w1 - w0) * 0.4, w1));
+      return [s, s];
+    }
+    if (into.kind === 'journey') {
+      const s = 0.9 + 0.1 * expoOut(phase(g, w0 + (w1 - w0) * 0.6, w1));
       return [s, s];
     }
     if (into.kind === 'crt') {
@@ -120,6 +133,10 @@ export function SceneSlot({
     if (!still && into?.kind === 'zoom') {
       const [w0, w1] = into.window;
       return leaving * phase(g, w0 + (w1 - w0) * 0.4, w0 + (w1 - w0) * 0.75);
+    }
+    if (!still && into?.kind === 'journey') {
+      const [w0, w1] = into.window;
+      return leaving * phase(g, w0 + (w1 - w0) * 0.62, w0 + (w1 - w0) * 0.9);
     }
     if (!still && into?.kind === 'crt' && g < (into.window[0] + into.window[1]) / 2) return 0;
     return leaving;

@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
+import { revealEase } from '../lib/math';
 
 export interface KineticPart {
   text: string;
   style?: CSSProperties;
 }
 
-const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 
 /**
  * Scroll-scrubbed headline, after the kinetic-typography recipes: every unit
@@ -45,7 +45,7 @@ export function KineticText({
   const at = (index: number) => {
     const start = Math.pow(index / n, 0.75) * spread;
     const t = Math.min(1, Math.max(0, (progress - start) / (1 - spread)));
-    return { t, e: expoOut(t) };
+    return { t, e: revealEase(t) };
   };
 
   return (

@@ -284,7 +284,10 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                         jumpToScene(0.56);
                       }}
                     >
-                      <span>{label}</span>
+                      <span className="prop-card__cta-label">
+                        <span>{label}</span>
+                        <span aria-hidden="true">{label}</span>
+                      </span>
                       {arrow !== undefined && (
                         <span className="prop-card__arrow" aria-hidden="true">
                           →

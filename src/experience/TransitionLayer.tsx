@@ -15,6 +15,8 @@ gsap.registerPlugin(MorphSVGPlugin, DrawSVGPlugin, SplitText, CustomEase);
 // Shutters snap shut late and open fast, like a film gate.
 CustomEase.create('vryks.gate', 'M0,0 C0.55,0 0.18,1 1,1');
 CustomEase.create('vryks.morph', 'M0,0 C0.3,0 0.08,1 1,1');
+// A long, even in-out: the route leaves slowly, travels, and settles onto its mark.
+CustomEase.create('vryks.travel', 'M0,0 C0.7,0 0.18,1 1,1');
 
 /** Scrubs a paused timeline from the playhead across a window; returns the unsubscribe. */
 function scrub(tl: gsap.core.Timeline, [w0, w1]: [number, number]) {
@@ -298,6 +300,65 @@ function ZoomVignette({ t }: { t: TransitionDef }) {
   return <div ref={root} className="vryks-cut vryks-zoom" aria-hidden="true" />;
 }
 
+/* ─── Journey: a route crosses the dark into the next vanishing point ─ */
+
+const ROUTE = 'M-60,690 C260,700 360,300 660,320 C860,334 900,440 800,450';
+const FRAMES = 7;
+
+function JourneyRoute({ t }: { t: TransitionDef }) {
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const q = gsap.utils.selector(el);
+    const ctx = gsap.context(() => {
+      const route = el.querySelector<SVGPathElement>('.jr-route')!;
+      const dot = el.querySelector<SVGCircleElement>('.jr-dot')!;
+      const length = route.getTotalLength();
+      const head = { t: 0 };
+      const place = () => {
+        const pt = route.getPointAtLength(head.t * length);
+        dot.setAttribute('cx', pt.x.toFixed(1));
+        dot.setAttribute('cy', pt.y.toFixed(1));
+      };
+      place();
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+      tl.fromTo(q('.jr-dark'), { opacity: 0 }, { opacity: 1, duration: 0.26, ease: 'power2.inOut' }, 0)
+        .fromTo(route, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.44, ease: 'vryks.travel' }, 0.1)
+        .to(head, { t: 1, duration: 0.44, ease: 'vryks.travel', onUpdate: place }, 0.1)
+        .fromTo(dot, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'power2.out' }, 0.1)
+        .fromTo(q('.jr-caption'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.16, ease: 'expo.out' }, 0.2)
+        .to(q('.jr-caption'), { opacity: 0, y: -10, duration: 0.1, ease: 'power2.in' }, 0.58)
+        .to([route, dot], { opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.56)
+        .to(q('.jr-dark'), { opacity: 0, duration: 0.3, ease: 'power2.inOut' }, 0.64);
+      // The route arrives and the frames of the tunnel rush past it, accelerating.
+      q('.jr-frame').forEach((frame, i) => {
+        const at = 0.46 + i * 0.045;
+        tl.fromTo(frame, { scale: 0.04, svgOrigin: '800 450' }, { scale: 9, svgOrigin: '800 450', duration: 0.42, ease: 'power3.in' }, at)
+          .fromTo(frame, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'power1.out' }, at)
+          .to(frame, { opacity: 0, duration: 0.14, ease: 'power1.in' }, at + 0.26);
+      });
+      return scrub(tl, t.window);
+    }, el);
+    return () => ctx.revert();
+  }, [t]);
+  return (
+    <div ref={root} className="vryks-cut vryks-journey" aria-hidden="true">
+      <div className="jr-dark" />
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        {Array.from({ length: FRAMES }, (_, i) => (
+          <rect key={i} className="jr-frame" x={720} y={405} width={160} height={90} rx={4} />
+        ))}
+        <path className="jr-route" d={ROUTE} />
+        <circle className="jr-dot" r={6} />
+      </svg>
+      <p className="jr-caption">
+        <span>07</span> Session <i>→</i> Selected work <span>08</span>
+      </p>
+    </div>
+  );
+}
+
 /* ─── The layer ──────────────────────────────────────────────────────── */
 
 function Overlay({ t }: { t: TransitionDef }) {
@@ -319,6 +380,8 @@ function Overlay({ t }: { t: TransitionDef }) {
       return <CrtLine t={t} />;
     case 'zoom':
       return <ZoomVignette t={t} />;
+    case 'journey':
+      return <JourneyRoute t={t} />;
   }
 }
 

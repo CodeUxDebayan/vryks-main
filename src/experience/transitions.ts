@@ -12,10 +12,11 @@ import type { DissolvePattern } from '../gl/DissolveCurtain';
  *  shutter   letterbox or theatre doors close on a chapter title
  *  dip       fade to black on a chapter title
  *  crt       the screen collapses to a line and the next one boots up
+ *  journey   a route draws across the dark and runs into the next scene's vanishing point
  *
  * Hero → studio and studio → pillars are shot inside those scenes themselves.
  */
-export type TransitionKind = 'zoom' | 'morph' | 'dissolve' | 'tiles' | 'shutter' | 'dip' | 'crt';
+export type TransitionKind = 'zoom' | 'morph' | 'dissolve' | 'tiles' | 'shutter' | 'dip' | 'crt' | 'journey';
 
 export type MorphShape = 'keycap' | 'circle' | 'vmark';
 
@@ -36,10 +37,10 @@ export interface TransitionDef {
 
 export const TRANSITIONS: TransitionDef[] = [
   { from: 'pillars', to: 'why', kind: 'morph', shape: 'keycap', window: [0.266, 0.3] },
-  { from: 'why', to: 'diagnosis', kind: 'dissolve', pattern: 'burn', window: [0.361, 0.39] },
+  { from: 'why', to: 'diagnosis', kind: 'dissolve', pattern: 'burn', window: [0.36, 0.378] },
   { from: 'diagnosis', to: 'proposition', kind: 'tiles', window: [0.445, 0.474] },
   { from: 'proposition', to: 'session', kind: 'shutter', shutter: 'letterbox', title: true, window: [0.522, 0.55] },
-  { from: 'session', to: 'works', kind: 'zoom', origin: '50% 52%', window: [0.59, 0.62] },
+  { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.626] },
   { from: 'works', to: 'manifesto', kind: 'morph', shape: 'circle', window: [0.711, 0.74] },
   { from: 'manifesto', to: 'clients', kind: 'shutter', shutter: 'doors', title: true, window: [0.782, 0.81] },
   { from: 'clients', to: 'testimonials', kind: 'dissolve', pattern: 'halftone', window: [0.837, 0.866] },

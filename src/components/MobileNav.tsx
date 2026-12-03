@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jumpToScene } from '../experience/stage';
-import { SCENES, sceneById } from '../experience/scenes';
+import { NAV_SCENES, sceneById } from '../experience/scenes';
 import { ambient, useAmbient } from '../experience/audio';
 import { DISCIPLINES, STUDIO } from '../data/studio';
 
@@ -63,7 +63,7 @@ export function MobileNav() {
             className="vryks-mobile-overlay"
           >
             <nav style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 32 }}>
-              {SCENES.map((s, i) => (
+              {NAV_SCENES.map((s, i) => (
                 <motion.a
                   key={s.id}
                   href={`#${s.id}`}

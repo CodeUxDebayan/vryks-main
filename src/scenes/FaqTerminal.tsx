@@ -244,7 +244,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
         inset: 0,
         backgroundColor: '#040407',
         color: '#f5f5f0',
-        padding: 'clamp(4.1rem, 7vh, 5.2rem) clamp(1rem, 4vw, 3rem) clamp(1.2rem, 2.8vh, 2rem)',
+        padding: 'clamp(4.1rem, 7vh, 5.2rem) clamp(0.75rem, 2.2vw, 2rem) clamp(1rem, 2.2vh, 1.6rem)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -253,7 +253,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
         opacity: sceneIn,
       }}
     >
-      <div style={{ position: 'relative', zIndex: 2, maxWidth: '1040px', width: '100%', margin: '0 auto' }}>
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 'min(1440px, 100%)', width: '100%', margin: '0 auto' }}>
         <ScrambleFaqTitle trigger={hasEntered} progress={p} />
 
         {/* TUI + GUI Fusion macOS Terminal Window */}
@@ -299,7 +299,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
             </motion.span>
           </div>
 
-          <div style={{ position: 'relative', zIndex: 2, padding: 'clamp(12px, 1.8vw, 20px)', fontSize: '12.5px', lineHeight: 1.55 }}>
+          <div style={{ position: 'relative', zIndex: 2, padding: 'clamp(12px, 1.8vw, 24px)', fontSize: '13px', lineHeight: 1.55 }}>
             {/* Top TUI Split: Creation of Adam ASCII (Left) + Clickable ASCII Command Menu in Empty Space (Right) */}
             <div
               style={{
@@ -335,7 +335,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                     margin: 0,
                     padding: '4px 8px',
                     fontFamily: MONO_FONT,
-                    fontSize: isMobile ? 'clamp(3.6px, 0.92vw, 5.4px)' : 'clamp(5px, 0.76vw, 8.2px)',
+                    fontSize: isMobile ? 'clamp(3.6px, 0.92vw, 5.4px)' : 'clamp(5.4px, min(1.05vw, 1.5vh), 13px)',
                     lineHeight: 1.06,
                     color: '#9aa3b2',
                     overflowX: 'auto',
@@ -403,7 +403,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                 flexDirection: 'column',
                 gap: '8px',
                 marginBottom: '16px',
-                height: 'clamp(112px, 16vh, 160px)',
+                height: 'clamp(140px, 24vh, 300px)',
                 overflowY: 'auto',
                 paddingRight: '8px',
               }}

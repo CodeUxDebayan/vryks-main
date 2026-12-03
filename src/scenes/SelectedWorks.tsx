@@ -298,6 +298,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
     const panelTextures: THREE.Texture[] = [];
     const panelGeos: THREE.BufferGeometry[] = [];
     const panelMats: THREE.Material[] = [];
+    const rimMats: THREE.LineBasicMaterial[] = [];
 
 
 
@@ -356,7 +357,9 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       const pMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, color: new THREE.Color(0.82, 0.82, 0.82) });
       panelMats.push(pMat);
       const mesh = new THREE.Mesh(pGeo, pMat);
-      mesh.userData = { workIdx: idx };
+      // Hovered, the picture slides forward out of its recess toward the wall.
+      const lift = at(0.5, 0, 0).sub(at(0.5, 0, RECESS)).multiplyScalar(0.72);
+      mesh.userData = { workIdx: idx, lift };
       scene.add(mesh);
       panelMeshes.push(mesh);
 
@@ -370,6 +373,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       const rimMat = new THREE.LineBasicMaterial({ color: new THREE.Color(work.accent), transparent: true, opacity: 0.9 });
       panelMats.push(rimMat);
       scene.add(new THREE.Line(rimGeo, rimMat));
+      rimMats.push(rimMat);
 
       // Jambs: each corner of the opening back to the picture's corner.
       const accent = new THREE.Color(work.accent);
@@ -402,6 +406,13 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
     let lastT = performance.now();
     const litColor = new THREE.Color(1, 1, 1);
     const restColor = new THREE.Color(0.82, 0.82, 0.82);
+    // Hover runs on a clock, not a lerp: each panel's tween advances toward its
+    // target over HOVER_IN / HOVER_OUT seconds and is read through an in-out
+    // curve, so the lift starts softly, travels, and settles.
+    const HOVER_IN = 0.55;
+    const HOVER_OUT = 0.7;
+    const hoverT = SELECTED_WORKS.map(() => 0);
+    const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
     const handleMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
@@ -474,7 +485,12 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         }
       }
       panelMeshes.forEach((m, i) => {
-        (m.material as THREE.MeshBasicMaterial).color.lerp(i === currentHovered ? litColor : restColor, 0.14);
+        const on = i === currentHovered;
+        hoverT[i] = Math.min(1, Math.max(0, hoverT[i] + (on ? dt / HOVER_IN : -dt / HOVER_OUT)));
+        const e = easeInOutCubic(hoverT[i]);
+        (m.material as THREE.MeshBasicMaterial).color.copy(restColor).lerp(litColor, e);
+        m.position.copy(m.userData.lift as THREE.Vector3).multiplyScalar(e);
+        rimMats[i].opacity = 0.9 + 0.1 * e;
       });
 
       renderer.render(scene, camera);

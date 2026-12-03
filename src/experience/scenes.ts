@@ -50,7 +50,7 @@ export const SCENES = [
   { id: 'hero', index: '01', nav: 'Hero', title: 'Antique, rewired', label: 'HERO', glyph: 'prism', enter: [0, 0.09], span: [0, 0.085], jump: 0 },
   { id: 'studio', index: '02', nav: 'Studio', title: 'Enter the studio', label: 'STUDIO', glyph: 'arch', enter: [0.08, 0.2], span: [0.085, 0.185], jump: 0.135 },
   { id: 'pillars', index: '03', nav: 'Pillars', title: 'Four keys, one studio', label: 'PILLARS', glyph: 'keycap', enter: [0.18, 0.295], localMax: 1.25, exit: [0.265, 0.295], span: [0.185, 0.28], jump: 0.24 },
-  { id: 'why', index: '04', nav: 'Why us', title: 'Why choose us', label: 'WHY US', glyph: 'lens', enter: [0.275, 0.35], exit: [0.365, 0.385], span: [0.28, 0.365], jump: 0.335 },
+  { id: 'why', index: '04', nav: 'Why us', title: 'Why choose us', label: 'WHY US', glyph: 'lens', enter: [0.275, 0.35], exit: [0.362, 0.376], span: [0.28, 0.365], jump: 0.335 },
   { id: 'diagnosis', index: '05', nav: 'Problems', title: 'The diagnosis', label: 'DIAGNOSIS', glyph: 'alert', enter: [0.365, 0.44], exit: [0.448, 0.468], span: [0.365, 0.448], jump: 0.42 },
   { id: 'proposition', index: '06', nav: 'Pricing', title: 'Three ways in', label: 'WORK WITH US', glyph: 'tube', enter: [0.445, 0.51], exit: [0.525, 0.545], span: [0.448, 0.528], jump: 0.505 },
   { id: 'session', index: '07', nav: 'Meet', title: 'Pull up a chair', label: 'SESSION', glyph: 'call', enter: [0.525, 0.59], exit: [0.595, 0.615], span: [0.528, 0.598], jump: 0.565 },
@@ -63,6 +63,10 @@ export const SCENES = [
 ] as const satisfies readonly SceneDef[];
 
 export type SceneId = (typeof SCENES)[number]['id'];
+
+/** Scenes the film passes through without a nav link of their own. */
+const OFF_NAV: ReadonlySet<SceneId> = new Set(['studio', 'manifesto']);
+export const NAV_SCENES = SCENES.filter((s) => !OFF_NAV.has(s.id));
 
 export const sceneById = (id: SceneId): SceneDef => SCENES.find((s) => s.id === id)!;
 
