@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 type CursorState = 'default' | 'hover' | 'explore' | 'view' | 'enter';
@@ -128,7 +128,7 @@ export function CustomCursor() {
                 fontSize: '12px',
                 fontWeight: 400,
                 color: '#eaff00',
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: 'var(--font-sans)',
                 pointerEvents: 'none',
                 userSelect: 'none',
                 position: 'absolute',

@@ -1,0 +1,155 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { motion, useTransform } from 'motion/react';
+import { playhead, prefersReducedMotion } from './stage';
+import type { SceneDef, SceneId } from './scenes';
+import { MORPH_CLIP_ID, transitionInto, transitionOutOf, type TransitionDef } from './transitions';
+import { phase } from '../lib/math';
+
+/** Mount this far ahead of a scene's window so heavy setup lands under the cut. */
+const PRELOAD = 0.014;
+/** Local progress resolution. Finer steps than this are invisible but cost renders. */
+const STEPS = 2400;
+
+const easeIn = (t: number) => t * t * t;
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+
+interface SlotState {
+  local: number;
+  shown: boolean;
+  interactive: boolean;
+}
+
+/** Kinds where the outgoing scene stays opaque until the change completes. */
+const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom']);
+
+function exitEnd(scene: SceneDef, out?: TransitionDef) {
+  const fade = scene.exit?.[1] ?? Infinity;
+  return out && HOLDS_OUTGOING.has(out.kind) ? Math.max(out.window[1], scene.exit?.[1] ?? 0) : fade;
+}
+
+function exitOpacity(scene: SceneDef, out: TransitionDef | undefined, g: number) {
+  if (out && HOLDS_OUTGOING.has(out.kind)) {
+    const [w0, w1] = out.window;
+    // A zoom fades as it reaches the lens; CRT and morph are hidden by the next scene.
+    return out.kind === 'zoom' ? 1 - phase(g, w0 + (w1 - w0) * 0.35, w1 - (w1 - w0) * 0.1) : g >= w1 ? 0 : 1;
+  }
+  return scene.exit ? 1 - phase(g, scene.exit[0], scene.exit[1]) : 1;
+}
+
+function measure(scene: SceneDef, g: number, into?: TransitionDef, out?: TransitionDef): SlotState | null {
+  const [a, b] = scene.enter;
+  const start = Math.min(a, into?.window[0] ?? a) - PRELOAD;
+  if (g < start || g >= exitEnd(scene, out) || exitOpacity(scene, out, g) <= 0.01) return null;
+  const local = Math.round(phase(g, a, b) * (scene.localMax ?? 1) * STEPS) / STEPS;
+  // A morph shows the incoming scene through its window before the scene's own clock starts.
+  const inMorph = into?.kind === 'morph' && g > into.window[0];
+  return {
+    local,
+    shown: local > 0.01 || inMorph,
+    interactive: local > 0.08 && exitOpacity(scene, out, g) > 0.2,
+  };
+}
+
+const same = (x: SlotState | null, y: SlotState | null) =>
+  x === y || (!!x && !!y && x.local === y.local && x.shown === y.shown && x.interactive === y.interactive);
+
+/** [scaleX, scaleY] for a scene at playhead g, given the changes into and out of it. */
+function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: TransitionDef): [number, number] {
+  if (out && g > out.window[0]) {
+    const [w0, w1] = out.window;
+    if (out.kind === 'zoom') {
+      const s = 1 + easeIn(phase(g, w0, w1)) * 2.4;
+      return [s, s];
+    }
+    if (out.kind === 'crt') {
+      // Collapse to a horizontal line, then the line shrinks to a point.
+      const t = phase(g, w0, (w0 + w1) / 2);
+      const sy = t < 0.6 ? 1 - easeIn(t / 0.6) * 0.994 : 0.006;
+      const sx = t < 0.6 ? 1 : 1 - easeIn((t - 0.6) / 0.4) * 0.995;
+      return [sx, sy];
+    }
+  }
+  if (into && g < into.window[1] + 0.002) {
+    const [w0, w1] = into.window;
+    if (into.kind === 'zoom') {
+      const s = 0.78 + 0.22 * expoOut(phase(g, w0 + (w1 - w0) * 0.4, w1));
+      return [s, s];
+    }
+    if (into.kind === 'crt') {
+      // Boot: a point becomes a line, then the line opens into the picture.
+      const t = phase(g, (w0 + w1) / 2, w1);
+      const sx = t < 0.4 ? 0.005 + easeOut(t / 0.4) * 0.995 : 1;
+      const sy = t < 0.4 ? 0.006 : 0.006 + expoOut((t - 0.4) / 0.6) * 0.994;
+      return [sx, sy];
+    }
+  }
+  // Default camera: arrive slightly pushed in and settle, leave drifting toward the lens.
+  const [a, b] = scene.enter;
+  const arrive = 1 - phase(g, a, a + (b - a) * 0.16);
+  const leave = scene.exit ? phase(g, scene.exit[0], scene.exit[1]) : 0;
+  const s = 1 + arrive * arrive * 0.045 + leave * leave * 0.06;
+  return [s, s];
+}
+
+export function SceneSlot({
+  scene,
+  z,
+  children,
+}: {
+  scene: SceneDef;
+  z: number;
+  children: (progress: number) => ReactNode;
+}) {
+  const into = transitionInto(scene.id as SceneId);
+  const out = transitionOutOf(scene.id as SceneId);
+  const [state, setState] = useState(() => measure(scene, playhead.get(), into, out));
+
+  useEffect(
+    () =>
+      playhead.on('change', (g) => {
+        const next = measure(scene, g, into, out);
+        setState((prev) => (same(prev, next) ? prev : next));
+      }),
+    [scene, into, out]
+  );
+
+  const still = prefersReducedMotion();
+  const opacity = useTransform(playhead, (g) => {
+    const leaving = exitOpacity(scene, out, g);
+    if (!still && into?.kind === 'zoom') {
+      const [w0, w1] = into.window;
+      return leaving * phase(g, w0 + (w1 - w0) * 0.4, w0 + (w1 - w0) * 0.75);
+    }
+    if (!still && into?.kind === 'crt' && g < (into.window[0] + into.window[1]) / 2) return 0;
+    return leaving;
+  });
+  const scaleX = useTransform(playhead, (g) => (still ? 1 : cameraScale(scene, g, into, out)[0]));
+  const scaleY = useTransform(playhead, (g) => (still ? 1 : cameraScale(scene, g, into, out)[1]));
+  const clipPath = useTransform(playhead, (g) =>
+    !still && into?.kind === 'morph' && g > into.window[0] && g < into.window[1] ? `url(#${MORPH_CLIP_ID})` : 'none'
+  );
+
+  if (!state) return null;
+
+  return (
+    <motion.section
+      aria-label={scene.title}
+      data-scene={scene.id}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: z,
+        opacity,
+        scaleX,
+        scaleY,
+        clipPath,
+        transformOrigin: out?.kind === 'zoom' && out.origin ? out.origin : '50% 50%',
+        visibility: state.shown ? 'visible' : 'hidden',
+        pointerEvents: state.interactive ? 'auto' : 'none',
+      }}
+    >
+      {children(state.local)}
+    </motion.section>
+  );
+}

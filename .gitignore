@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local agent tooling and archived files
+.agents/
+.claude/
+.codex/
+.mcp.json
+skills-lock.json
+_archive/
