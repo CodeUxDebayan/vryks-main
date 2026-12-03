@@ -80,12 +80,15 @@ export function EnterStudioScene() {
   const whiteout = phase(p, 0.88, 0.93) * (1 - phase(p, 0.95, 1));
   const words = 1 - phase(p, 0.7, 0.78);
   const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.2 * 16);
+  // The door settles a little lower as you read, then recentres for the dolly.
+  const settle = phase(p, 0.3, 0.72);
+  const drift = (settle * settle * (3 - 2 * settle) * 7 * (1 - dolly)).toFixed(3);
 
   return (
     <motion.div style={{ position: 'absolute', inset: 0, opacity: overlay, zIndex: 15, pointerEvents: 'none', overflow: 'hidden' }}>
       <div className="studio-room" aria-hidden="true">
         <div className="studio-room__spot" style={{ opacity: spot * (1 - dolly) }} />
-        <div className="studio-room__floor" style={{ opacity: emerge * (1 - dolly) }} />
+        <div className="studio-room__floor" style={{ opacity: emerge * (1 - dolly), transform: `translate(-50%, calc(-50% + ${drift}vh))` }} />
       </div>
 
       {emerge > 0 && (
@@ -93,7 +96,7 @@ export function EnterStudioScene() {
           className="studio-door"
           style={{
             opacity: Math.min(1, emerge * 1.3),
-            transform: `translate(-50%, calc(-50% + ${(1 - emerge) * 5}vh)) scale(${doorScale})`,
+            transform: `translate(-50%, calc(-50% + ${(1 - emerge) * 5}vh + ${drift}vh)) scale(${doorScale})`,
             transformOrigin: SEAM_FOCUS,
           }}
         >

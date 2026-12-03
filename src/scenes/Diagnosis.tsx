@@ -2,9 +2,10 @@ import { KineticText } from '../components/KineticText';
 import { clamp01, phase } from '../lib/math';
 
 /**
- * 05 · The diagnosis. One failure at a time, centre stage: it rises, a line
- * strikes it, and it lifts away as its answer rises in its place, signed with a
- * letter of the name. The rail below lights V, R, Y, K, S as each answer lands.
+ * 05 · The diagnosis, written up as a ledger. Each row draws its rule, the
+ * failure rises and is struck through, and its answer slides in beside it,
+ * signed with a letter of the name. Rows stay once answered, so by the end
+ * all five problems and all five answers sit on the page together.
  */
 const ROWS = [
   { problem: 'Vague positioning.', symptom: 'Nobody grasps what you do at first glance.', letter: 'V', word: 'Vision', answer: 'Category authority.', detail: 'Positioning a prospect understands in five seconds.' },
@@ -33,22 +34,23 @@ export function DiagnosisScene({ scrollProgress = 1 }: { scrollProgress?: number
         <KineticText progress={head} parts={[{ text: 'Problems most brands ' }, { text: 'quietly have.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
       </h2>
 
-      <div className="dx__stage">
+      <ol className="dx__ledger">
         {ROWS.map((row, i) => {
-          const t0 = START + i * BEAT;
-          // Beats are strictly sequential: one line on stage at a time.
-          const local = phase(p, t0, t0 + BEAT);
-          if (local <= 0 || (local >= 1 && i < ROWS.length - 1)) return null;
-          // Within a beat: problem rises, is struck, lifts away; the answer rises and holds.
-          const rise = smooth(phase(local, 0.02, 0.2));
-          const strike = smooth(phase(local, 0.22, 0.36));
-          const lift = smooth(phase(local, 0.38, 0.48));
-          const answer = smooth(phase(local, 0.5, 0.68));
-          const leave = i < ROWS.length - 1 ? smooth(phase(local, 0.86, 0.98)) : smooth(phase(p, 0.9, 1)) * 0.6;
+          const local = phase(p, START + i * BEAT, START + (i + 1) * BEAT);
+          // Staggered within the beat: rule, problem, strike, answer, letter.
+          const rule = smooth(phase(local, 0, 0.24));
+          const rise = smooth(phase(local, 0.08, 0.38));
+          const strike = smooth(phase(local, 0.4, 0.54));
+          const answer = smooth(phase(local, 0.52, 0.84));
+          const sign = smooth(phase(local, 0.62, 0.9));
           return (
-            <article key={row.letter} className="dx__beat" aria-label={`${row.problem} Answered by ${row.word}: ${row.answer}`}>
-              <div className="dx__problem" style={{ opacity: (1 - lift) * rise, transform: `translateY(${(1 - rise) * 16 - lift * 46}px)` }}>
-                <span className="dx__n">{String(i + 1).padStart(2, '0')}</span>
+            <li key={row.letter} className="dx__row" style={{ ['--rule' as string]: rule, ['--sign' as string]: sign }} aria-label={`${row.problem} Answered by ${row.word}: ${row.answer}`}>
+              <span className="dx__letter" aria-hidden="true" style={{ opacity: rise * (0.25 + 0.75 * sign), transform: `translateY(${(1 - rise) * 24}px)` }}>
+                {row.letter}
+              </span>
+
+              <div className="dx__problem" aria-hidden="true" style={{ opacity: rise * (1 - strike * 0.5), transform: `translateY(${(1 - rise) * 18}px)` }}>
+                <span className="dx__n">{String(i + 1).padStart(2, '0')} · Problem</span>
                 <p className="dx__problem-text">
                   <KineticText by="char" spread={0.5} progress={rise} parts={[{ text: row.problem }]} />
                   <span className="dx__strike" style={{ transform: `scaleX(${strike})` }} />
@@ -56,27 +58,22 @@ export function DiagnosisScene({ scrollProgress = 1 }: { scrollProgress?: number
                 <p className="dx__symptom">{row.symptom}</p>
               </div>
 
-              <div className="dx__answer" style={{ opacity: answer * (1 - leave), transform: `translateY(${(1 - answer) * 20 - leave * 30}px)` }}>
-                <span className="dx__letter" aria-hidden="true">
-                  {row.letter}
-                </span>
-                <div>
-                  <p className="dx__word">{row.word}</p>
-                  <p className="dx__answer-text">
-                    <KineticText by="char" spread={0.5} progress={answer} parts={[{ text: row.answer }]} />
-                  </p>
-                  <p className="dx__detail">{row.detail}</p>
-                </div>
+              <div className="dx__answer" aria-hidden="true" style={{ opacity: answer, transform: `translateX(${(1 - answer) * 32}px)` }}>
+                <span className="dx__word">{row.word}</span>
+                <p className="dx__answer-text">
+                  <KineticText by="char" spread={0.5} progress={answer} parts={[{ text: row.answer }]} />
+                </p>
+                <p className="dx__detail">{row.detail}</p>
               </div>
-            </article>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
       <div className="dx__foot">
         <ol className="dx__rail" aria-label="VRYKS">
           {ROWS.map((row, i) => {
-            const lit = smooth(phase(p, START + i * BEAT + BEAT * 0.55, START + i * BEAT + BEAT * 0.7));
+            const lit = smooth(phase(p, START + i * BEAT + BEAT * 0.62, START + i * BEAT + BEAT * 0.9));
             return (
               <li key={row.letter} style={{ ['--lit' as string]: lit }}>
                 <span className="dx__rail-letter">{row.letter}</span>

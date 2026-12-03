@@ -54,7 +54,8 @@ const CHAPTER = 0.15;
 const OUTRO: [number, number] = [0.86, 1];
 
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+/** Cubic ease-out: soft enough that each move is readable at scroll speed. */
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeIn = (t: number) => t * t * t;
 
 export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: number }) {
@@ -101,7 +102,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
     <div ref={root} className="px" style={{ opacity: phase(scrollProgress, 0.02, 0.12) }}>
       <div className="px__keys" style={{ transform: `translate(-50%, ${(1 - dock) * 26 + dock * 11}vh) scale(${1 - dock * 0.5})` }}>
         {KEYS.map((k, i) => {
-          const fall = expoOut(phase(intro, i * 0.1, i * 0.1 + 0.45));
+          const fall = easeOut(phase(intro, i * 0.1, i * 0.1 + 0.45));
           const pressed = i < pressedCount;
           return (
             <img
@@ -125,7 +126,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
         const c = phase(q, CHAPTER0 + i * CHAPTER, CHAPTER0 + (i + 1) * CHAPTER);
         if (c <= 0 || c >= 1) return null;
         const exit = easeIn(phase(c, 0.8, 0.98));
-        const objIn = expoOut(phase(c, 0.08, 0.36));
+        const objIn = easeOut(phase(c, 0.08, 0.36));
         const copy = smooth(phase(c, 0.22, 0.42)) * (1 - smooth(phase(c, 0.74, 0.86)));
         return (
           <section key={pillar.title} className="px__chapter" aria-label={pillar.title}>
@@ -134,7 +135,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
             <div className="px__word" aria-hidden="true">
               {[...pillar.title.toUpperCase()].map((ch, ci, all) => {
                 const lag = ci / all.length;
-                const inT = expoOut(phase(c, 0.02 + lag * 0.12, 0.3 + lag * 0.12));
+                const inT = easeOut(phase(c, 0.02 + lag * 0.12, 0.3 + lag * 0.12));
                 const outT = easeIn(phase(c, 0.78 + lag * 0.08, 0.98));
                 return (
                   <span key={ci} style={{ display: 'inline-block', transform: `translate3d(${(1 - inT) * 48 - outT * 60}vw, ${(1 - inT) * 6}vh, 0) rotate(${(1 - inT) * 14 - outT * 10}deg)`, opacity: Math.min(1, inT * 2) * (1 - outT) }}>
@@ -165,7 +166,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
         <section className="px__outro" aria-label="Zero silos">
           <div className="px__row">
             {PILLARS.map((pillar, i) => {
-              const t = expoOut(phase(outro, i * 0.08, i * 0.08 + 0.4));
+              const t = easeOut(phase(outro, i * 0.08, i * 0.08 + 0.4));
               return (
                 <figure key={pillar.title} style={{ opacity: t, transform: `translateY(${(1 - t) * 40}px)` }}>
                   <img src={pillar.object} alt="" draggable={false} />

@@ -75,8 +75,10 @@ export const sceneAt = (p: number): SceneDef =>
  * written in authored time; the stage maps scroll onto it.
  */
 export const STRETCH: { from: number; to: number; factor: number }[] = [
-  // The diagnosis: five problems and five answers, one at a time.
-  { from: 0.365, to: 0.448, factor: 2.1 },
+  // The four pillars: keys, word, object and info need time for the eye.
+  { from: 0.185, to: 0.28, factor: 1.9 },
+  // The diagnosis: five problems and five answers, a ledger written row by row.
+  { from: 0.365, to: 0.448, factor: 3.2 },
 ];
 
 /** Total scroll track height. Long enough that each scene breathes. */

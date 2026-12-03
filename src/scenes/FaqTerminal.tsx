@@ -235,7 +235,6 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   const termP = phase(p, 0.10, 0.42);
   const asciiScanP = phase(p, 0.14, 0.46);
   const asciiLines = CREATION_OF_ADAM_ASCII.slice(2);
-  const bgScale = 1.08 - 0.08 * phase(p, 0.0, 0.5);
 
   return (
     <section
@@ -254,46 +253,6 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
         opacity: sceneIn,
       }}
     >
-      {/* Full-bleed 100vh Creation of Adam ASCII Atmosphere */}
-      <img
-        src="/creation-of-adam-ascii.webp"
-        alt="Creation of Adam Robot to Human ASCII"
-        decoding="async"
-        draggable={false}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center',
-          opacity: 0.24,
-          transform: `scale(${bgScale.toFixed(4)})`,
-          willChange: 'transform',
-          filter: 'contrast(1.12)',
-          pointerEvents: 'none',
-          userSelect: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: 'repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'radial-gradient(ellipse at 50% 50%, rgba(5,5,9,0.28) 0%, rgba(4,4,7,0.88) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
-
       <div style={{ position: 'relative', zIndex: 2, maxWidth: '1040px', width: '100%', margin: '0 auto' }}>
         <ScrambleFaqTitle trigger={hasEntered} progress={p} />
 
@@ -307,7 +266,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
             borderRadius: '18px',
             overflow: 'visible',
             fontFamily: MONO_FONT,
-            boxShadow: '0 32px 95px rgba(0,0,0,0.88), 0 0 50px rgba(99, 102, 241, 0.08)',
+            boxShadow: '0 32px 95px rgba(0,0,0,0.88)',
             opacity: termP,
             transform: `translateY(${(1 - termP) * 32}px) scale(${0.94 + termP * 0.06})`,
           }}
@@ -652,8 +611,8 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                                   padding: '8px 12px',
                                   borderRadius: '6px',
                                   border: 'none',
-                                  background: mode === m ? 'rgba(99, 102, 241, 0.22)' : 'transparent',
-                                  color: mode === m ? '#a5b4fc' : '#e2e8f0',
+                                  background: mode === m ? 'rgba(234, 255, 0, 0.12)' : 'transparent',
+                                  color: mode === m ? '#eaff00' : '#e2e8f0',
                                   fontFamily: MONO_FONT,
                                   fontSize: '11px',
                                   cursor: 'pointer',
@@ -688,7 +647,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <Lightbulb size={12} color="#a5b4fc" />
+                          <Lightbulb size={12} color="#eaff00" />
                           <span>{model}</span>
                           <ChevronDown size={12} color="#94a3b8" />
                         </button>
@@ -721,8 +680,8 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                                   padding: '8px 12px',
                                   borderRadius: '6px',
                                   border: 'none',
-                                  background: model === mdl ? 'rgba(99, 102, 241, 0.24)' : 'transparent',
-                                  color: model === mdl ? '#c4b5fd' : '#e2e8f0',
+                                  background: model === mdl ? 'rgba(234, 255, 0, 0.12)' : 'transparent',
+                                  color: model === mdl ? '#eaff00' : '#e2e8f0',
                                   fontFamily: MONO_FONT,
                                   fontSize: '11px',
                                   cursor: 'pointer',
@@ -744,9 +703,9 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                           height: '30px',
                           padding: '0 12px',
                           borderRadius: '999px',
-                          background: voiceActive ? 'rgba(99, 102, 241, 0.22)' : 'rgba(255, 255, 255, 0.05)',
-                          border: voiceActive ? '1px solid rgba(129, 140, 248, 0.65)' : '1px solid rgba(255, 255, 255, 0.12)',
-                          color: voiceActive ? '#c4b5fd' : '#e2e8f0',
+                          background: voiceActive ? 'rgba(234, 255, 0, 0.12)' : 'rgba(255, 255, 255, 0.05)',
+                          border: voiceActive ? '1px solid rgba(234, 255, 0, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+                          color: voiceActive ? '#eaff00' : '#e2e8f0',
                           fontFamily: MONO_FONT,
                           fontSize: '11px',
                           display: 'inline-flex',
@@ -767,12 +726,11 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                           height: '32px',
                           borderRadius: '50%',
                           border: 'none',
-                          background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%)',
-                          color: '#ffffff',
+                          background: '#eaff00',
+                          color: '#050505',
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          boxShadow: '0 4px 16px rgba(99, 102, 241, 0.5)',
                           cursor: 'pointer',
                         }}
                       >

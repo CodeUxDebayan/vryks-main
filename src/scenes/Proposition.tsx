@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { setCursor } from '../components/CustomCursor';
 import { jumpToScene } from '../experience/stage';
@@ -76,13 +75,6 @@ const TIERS: TierItem[] = [
 ];
 
 export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
-  const [mounted, setMounted] = useState(false);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const sectionOpacity = scrollProgress < 0.10 ? scrollProgress / 0.10 : 1;
   const headlineProgress = Math.min(1, Math.max(0, (scrollProgress - 0.04) / 0.12));
 
@@ -91,8 +83,6 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
     const end = start + 0.16;
     return Math.min(1, Math.max(0, (scrollProgress - start) / (end - start)));
   };
-
-  if (!mounted) return null;
 
   return (
     <div
@@ -137,25 +127,6 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           inset: 0,
           background:
             'radial-gradient(ellipse at 50% 42%, rgba(8, 22, 42, 0.28) 0%, rgba(0, 0, 0, 0.78) 72%, rgba(0, 0, 0, 0.94) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Subtle Cyan Ambient Depth Halo Behind Blue Typography */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '36%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '78vw',
-          maxWidth: '1100px',
-          height: '380px',
-          borderRadius: '50%',
-          background:
-            'none',
-          filter: 'blur(52px)',
           pointerEvents: 'none',
         }}
       />
@@ -244,8 +215,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           >
             {TIERS.map((tier, i) => {
               const cp = getCardProgress(i);
-              const isHovered = hoveredIdx === i;
-              const isLit = tier.isFeatured || isHovered;
+              const [label, arrow] = tier.cta.split(' →');
 
               return (
                 <div
@@ -257,6 +227,8 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                   }}
                 >
                   <div
+                    className="prop-card"
+                    data-featured={tier.isFeatured || undefined}
                     role="button"
                     tabIndex={0}
                     onClick={() => jumpToScene(0.56)}
@@ -266,272 +238,58 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                         jumpToScene(0.56);
                       }
                     }}
-                    onMouseEnter={() => {
-                      setHoveredIdx(i);
-                      setCursor('hover');
+                    onPointerMove={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+                      e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
                     }}
-                    onMouseLeave={() => {
-                      setHoveredIdx(null);
-                      setCursor('explore');
-                    }}
-                    style={{
-                      position: 'relative',
-                      width: '100%',
-                      borderRadius: '22px',
-                      contain: 'paint',
-                      transform: isHovered ? 'translate3d(0, -10px, 0) scale(1.015)' : 'translate3d(0, 0, 0) scale(1)',
-                      transition: 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.28s ease, background 0.28s ease',
-                      border: isHovered
-                        ? '1.5px solid rgba(103, 232, 249, 0.85)'
-                        : isLit
-                          ? '1.5px solid rgba(234, 255, 0, 0.56)'
-                          : '1px solid rgba(255, 255, 255, 0.18)',
-                      // Avoid browser sibling backdrop-filter darkening bug by using consistent translucent frost gradients
-                      background: isHovered
-                        ? 'linear-gradient(165deg, rgba(16, 32, 58, 0.56) 0%, rgba(8, 14, 26, 0.72) 55%, rgba(12, 26, 48, 0.68) 100%)'
-                        : isLit
-                          ? 'linear-gradient(165deg, rgba(14, 24, 44, 0.48) 0%, rgba(7, 11, 22, 0.66) 55%, rgba(8, 18, 36, 0.62) 100%)'
-                          : 'linear-gradient(165deg, rgba(14, 18, 28, 0.42) 0%, rgba(8, 10, 18, 0.64) 100%)',
-                      padding: 'clamp(1.35rem, 2.2vh, 2rem) clamp(1.2rem, 1.75vw, 1.9rem)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      gap: 'clamp(0.75rem, 1.3vh, 1.1rem)',
-                      boxShadow: isHovered
-                        ? '0 28px 72px rgba(0, 0, 0, 0.72), inset 0 1.5px 1px rgba(255, 255, 255, 0.55)'
-                        : isLit
-                          ? '0 24px 65px rgba(0, 0, 0, 0.60), inset 0 1.5px 1px rgba(255, 255, 255, 0.45)'
-                          : '0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.22)',
-                      cursor: 'pointer',
-                      overflow: 'hidden',
-                    }}
+                    onMouseEnter={() => setCursor('hover')}
+                    onMouseLeave={() => setCursor('explore')}
                   >
-                    {/* Subtle Glass Sheen Highlight (static paint layer inside card) */}
-                    <div
-                      aria-hidden="true"
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background: isHovered
-                          ? 'radial-gradient(ellipse at 50% 0%, rgba(103, 232, 249, 0.16) 0%, transparent 60%)'
-                          : 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 45%)',
-                        pointerEvents: 'none',
-                      }}
-                    />
+                    <div className="prop-card__wash" aria-hidden="true" />
 
-                    {/* Header Row */}
-                    <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '22px' }}>
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: '12.5px',
-                          fontWeight: 500,
-                          color: isLit ? '#eaff00' : 'rgba(241, 245, 249, 0.80)',
-                          letterSpacing: '0.01em',
-                        }}
-                      >
-                        {tier.category}
-                      </span>
-                      {tier.badge && (
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '9px',
-                            fontWeight: 700,
-                            letterSpacing: '0.12em',
-                            color: '#031525',
-                            background: '#eaff00',
-                            padding: '3px 12px',
-                            borderRadius: '999px',
-                            boxShadow: 'none',
-                          }}
-                        >
-                          {tier.badge}
-                        </span>
-                      )}
+                    <div className="prop-card__head">
+                      <span className="prop-card__category">{tier.category}</span>
                     </div>
 
-                    {/* Title, Tagline & Description */}
-                    <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <h3
-                        style={{
-                          fontFamily: 'var(--font-sans)',
-                          fontWeight: 800,
-                          fontSize: 'clamp(24px, 2vw, 31px)',
-                          letterSpacing: '-0.025em',
-                          color: isLit ? '#eaff00' : '#f8fafc',
-                          margin: 0,
-                          lineHeight: 1.12,
-                          transition: 'color 0.25s ease',
-                        }}
-                      >
-                        {tier.headline}
-                      </h3>
-                      <div
-                        style={{
-                          fontFamily: 'var(--font-serif)',
-                          fontStyle: 'italic',
-                          fontSize: '14px',
-                          color: isLit ? '#bae6fd' : 'rgba(226, 232, 240, 0.85)',
-                          letterSpacing: '0.01em',
-                        }}
-                      >
-                        {tier.tagline}
-                      </div>
-                      <p
-                        style={{
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: '12.5px',
-                          lineHeight: 1.5,
-                          color: 'rgba(226, 232, 240, 0.78)',
-                          margin: '4px 0 0 0',
-                        }}
-                      >
-                        {tier.description}
-                      </p>
+                    <div className="prop-card__copy">
+                      <h3 className="prop-card__title">{tier.headline}</h3>
+                      <div className="prop-card__tagline">{tier.tagline}</div>
+                      <p className="prop-card__desc">{tier.description}</p>
                     </div>
 
-                    {/* Divider */}
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        height: '1px',
-                        background: isLit
-                          ? 'linear-gradient(90deg, transparent, rgba(56,189,248,0.38) 25%, rgba(56,189,248,0.38) 75%, transparent)'
-                          : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.16) 20%, rgba(255,255,255,0.16) 80%, transparent)',
-                      }}
-                    />
+                    <div className="prop-card__rule" />
 
-                    {/* Feature List */}
-                    <ul
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        listStyle: 'none',
-                        margin: 0,
-                        padding: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 'clamp(0.45rem, 0.75vh, 0.65rem)',
-                      }}
-                    >
-                      {tier.bullets.map((b) => (
-                        <li
-                          key={b}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                            fontFamily: 'var(--font-sans)',
-                            fontSize: 'clamp(12px, 0.92vw, 13.5px)',
-                            color: 'rgba(241, 245, 249, 0.94)',
-                            lineHeight: 1.4,
-                          }}
-                        >
-                          <span
-                            style={{
-                              width: '18px',
-                              height: '18px',
-                              borderRadius: '50%',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              background: isLit ? 'rgba(234, 255, 0, 0.18)' : 'rgba(255, 255, 255, 0.09)',
-                              border: isLit ? '1px solid rgba(234, 255, 0, 0.48)' : '1px solid rgba(255, 255, 255, 0.18)',
-                            }}
-                          >
-                            <Check size={11} strokeWidth={2.4} color={isLit ? '#eaff00' : '#e2e8f0'} />
+                    <ul className="prop-card__list">
+                      {tier.bullets.map((b, j) => (
+                        <li key={b} className="prop-card__item" style={{ ['--i' as string]: j }}>
+                          <span className="prop-card__tick">
+                            <Check size={11} strokeWidth={2.4} />
                           </span>
                           <span>{b}</span>
                         </li>
                       ))}
                     </ul>
 
-                    {/* Cadence Strip */}
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        background: isLit ? 'rgba(234, 255, 0, 0.08)' : 'rgba(255, 255, 255, 0.05)',
-                        border: isLit ? '1px solid rgba(234, 255, 0, 0.28)' : '1px solid rgba(255, 255, 255, 0.12)',
-                        borderRadius: '10px',
-                        padding: '8px clamp(12px, 2vw, 16px)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '8px',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 'clamp(9px, 2.3vw, 10px)',
-                          letterSpacing: '0.08em',
-                          color: isLit ? '#eaff00' : 'rgba(226, 232, 240, 0.56)',
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                          flexShrink: 0,
-                        }}
-                      >
-                        CADENCE
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 'clamp(10px, 2.7vw, 11.5px)',
-                          color: '#f8fafc',
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {tier.bestFor}
-                      </span>
+                    <div className="prop-card__cadence">
+                      <span className="prop-card__cadence-k">Cadence</span>
+                      <span className="prop-card__cadence-v">{tier.bestFor}</span>
                     </div>
 
-                    {/* Action CTA Button — Start the engine features blue gradient pill */}
                     <button
                       type="button"
+                      className="prop-card__cta"
                       onClick={(e) => {
                         e.stopPropagation();
                         jumpToScene(0.56);
                       }}
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        fontFamily: 'var(--font-sans)',
-                        fontSize: '12.5px',
-                        letterSpacing: '0.01em',
-                        fontWeight: 600,
-                        color: '#06080f',
-                        background: tier.isFeatured
-                          ? '#eaff00'
-                          : isHovered
-                            ? '#ffffff'
-                            : '#f1f5f9',
-                        border: tier.isFeatured
-                          ? '1px solid #eaff00'
-                          : isHovered
-                            ? '1px solid #ffffff'
-                            : '1px solid rgba(255, 255, 255, 0.85)',
-                        padding: '12px 20px',
-                        borderRadius: '999px',
-                        cursor: 'pointer',
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        boxShadow: tier.isFeatured
-                          ? '0 8px 22px rgba(0, 0, 0, 0.4)'
-                          : isHovered
-                            ? '0 10px 26px rgba(255, 255, 255, 0.24)'
-                            : '0 6px 18px rgba(0, 0, 0, 0.35)',
-                        transition: 'background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease',
-                      }}
                     >
-                      {tier.cta}
+                      <span>{label}</span>
+                      {arrow !== undefined && (
+                        <span className="prop-card__arrow" aria-hidden="true">
+                          →
+                        </span>
+                      )}
                     </button>
                   </div>
                 </div>

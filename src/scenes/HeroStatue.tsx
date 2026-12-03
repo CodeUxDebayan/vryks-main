@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { playhead } from '../experience/stage';
 import { phase } from '../lib/math';
 import { VISOR, visorOnScreen } from './visor';
 
-gsap.registerPlugin(DrawSVGPlugin, ScrambleTextPlugin);
+gsap.registerPlugin(ScrambleTextPlugin);
 
 const SRC = '/hero-bg.webp';
 const NATURAL = { w: 1672, h: 941 };
@@ -77,12 +76,12 @@ export function StatueReveal({ mobile, onVisor }: { mobile: boolean; onVisor: (x
 }
 
 const CALLOUTS = [
-  { id: 'c3', n: '03', title: 'SELLS LIKE A SYSTEM', body: 'Funnels · Web · Ads · Automation', style: { left: '62.5%', top: '10.6%' } },
-  { id: 'c1', n: '01', title: 'LOOKS LIKE CINEMA', body: 'Identity · Film · Motion · Art direction', style: { right: '2.4%', top: '26.4%', maxWidth: 175 } },
-  { id: 'c2', n: '02', title: 'SPEAKS LIKE STRATEGY', body: 'Positioning · Messaging · Content', style: { right: '2.4%', bottom: '12.5vh', textAlign: 'right' as const }, dark: true },
+  { id: 'c1', n: '01', title: 'LOOKS LIKE CINEMA', body: 'Identity · Film · Motion · Art direction' },
+  { id: 'c2', n: '02', title: 'SPEAKS LIKE STRATEGY', body: 'Positioning · Messaging · Content' },
+  { id: 'c3', n: '03', title: 'SELLS LIKE A SYSTEM', body: 'Funnels · Web · Ads · Automation' },
 ];
 
-/** Leader lines draw from the statue to each label, then the labels decode. */
+/** The three promises stack bottom-right on the stone and decode in order. */
 export function StatueCallouts() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -91,10 +90,9 @@ export function StatueCallouts() {
     if (!el) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo('.hud-ring', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.18, ease: 'back.out(2)', stagger: 0.1 }, 0)
-        .fromTo('.hud-line', { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.32, ease: 'power2.inOut', stagger: 0.12 }, 0.08);
+      tl.fromTo('.hud-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'power2.inOut', stagger: 0.12 }, 0);
       gsap.utils.toArray<HTMLElement>('.hud-label', el).forEach((label, i) => {
-        const at = 0.34 + i * 0.12;
+        const at = 0.12 + i * 0.16;
         tl.fromTo(label, { opacity: 0 }, { opacity: 1, duration: 0.05 }, at);
         label.querySelectorAll<HTMLElement>('[data-text]').forEach((line, j) => {
           tl.fromTo(
@@ -114,16 +112,9 @@ export function StatueCallouts() {
 
   return (
     <div ref={root} className="hud" aria-hidden="true">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="hud-svg">
-        <polyline className="hud-line" points="702,196 810,118 892,118" />
-        <circle className="hud-ring" cx="702" cy="196" r="7" />
-        <circle className="hud-dot" cx="702" cy="196" r="2.8" />
-        <polyline className="hud-line" points="1084,322 1172,258 1252,258" />
-        <circle className="hud-ring" cx="1084" cy="322" r="6" />
-        <circle className="hud-dot" cx="1084" cy="322" r="2.5" />
-      </svg>
       {CALLOUTS.map((c) => (
-        <div key={c.id} className={`hud-label${c.dark ? ' hud-label--dark' : ''}`} style={c.style}>
+        <div key={c.id} className="hud-label">
+          <span className="hud-rule" />
           <div className="hud-label__n" data-text={c.n}>
             {c.n}
           </div>
