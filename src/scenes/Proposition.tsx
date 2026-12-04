@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { motion, useMotionValue, useSpring } from 'motion/react';
 import { setCursor } from '../components/CustomCursor';
 import { jumpToScene } from '../experience/stage';
 import { KineticText } from '../components/KineticText';
@@ -18,13 +19,15 @@ interface TierItem {
   bestFor: string;
   cta: string;
   isFeatured: boolean;
+  /** The tier's colour: its lit accents and its CTA fill. */
+  tone: string;
 }
 
 const TIERS: TierItem[] = [
   {
     step: '01',
     category: 'Sprint',
-    headline: '01 · Sprint',
+    headline: '01 Sprint',
     tagline: '(Project)',
     description:
       'Fixed scope, hard deadline. A launch-ready brand, site, film or campaign.',
@@ -34,14 +37,15 @@ const TIERS: TierItem[] = [
       'Launch film + cutdowns',
       'Handover system',
     ],
-    bestFor: '4–8 weeks',
-    cta: 'Start a sprint →',
+    bestFor: '4 to 8 weeks',
+    cta: 'Start a sprint',
     isFeatured: false,
+    tone: '#ff8a5c',
   },
   {
     step: '02',
     category: 'Engine',
-    headline: '02 · Engine',
+    headline: '02 Engine',
     tagline: '(Retainer)',
     description:
       'Always-on content, social and performance. Monthly output, weekly numbers.',
@@ -51,14 +55,15 @@ const TIERS: TierItem[] = [
       'Performance creative',
       'Monthly growth report',
     ],
-    bestFor: 'Monthly · 3-month min',
-    cta: 'Start the engine →',
+    bestFor: 'Monthly, 3-month minimum',
+    cta: 'Start the engine',
     isFeatured: true,
+    tone: '#ffd166',
   },
   {
     step: '03',
     category: 'Partner',
-    headline: '03 · Partner',
+    headline: '03 Partner',
     tagline: '(Embedded)',
     description:
       'A founder-led crew inside your team: fractional CMO, creative director and tech lead.',
@@ -69,10 +74,59 @@ const TIERS: TierItem[] = [
       'Board-ready reporting',
     ],
     bestFor: 'Quarterly',
-    cta: 'Talk partnership →',
+    cta: 'Talk partnership',
     isFeatured: false,
+    tone: '#7fd8b2',
   },
 ];
+
+/**
+ * A CTA with weight: it leans toward the pointer on a spring, ink floods in
+ * from wherever the pointer entered and drains toward wherever it left, and
+ * the label rolls over to a fresh copy. A press squashes it and lets it go.
+ */
+function Cta({ label, onClick }: { label: string; onClick: () => void }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const spring = { stiffness: 320, damping: 18, mass: 0.5 };
+  const sx = useSpring(x, spring);
+  const sy = useSpring(y, spring);
+  const origin = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--fx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--fy', `${e.clientY - r.top}px`);
+    return r;
+  };
+  return (
+    <motion.button
+      type="button"
+      className="prop-card__cta"
+      style={{ x: sx, y: sy }}
+      whileTap={{ scale: 0.94 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+      onPointerEnter={origin}
+      onPointerMove={(e) => {
+        const r = origin(e);
+        x.set((e.clientX - (r.left + r.width / 2)) * 0.12);
+        y.set((e.clientY - (r.top + r.height / 2)) * 0.3);
+      }}
+      onPointerLeave={(e) => {
+        origin(e);
+        x.set(0);
+        y.set(0);
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+    >
+      <span className="prop-card__cta-label">
+        <span>{label}</span>
+        <span aria-hidden="true">{label}</span>
+      </span>
+    </motion.button>
+  );
+}
 
 export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
   const sectionOpacity = scrollProgress < 0.10 ? scrollProgress / 0.10 : 1;
@@ -215,7 +269,6 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           >
             {TIERS.map((tier, i) => {
               const cp = getCardProgress(i);
-              const [label, arrow] = tier.cta.split(' →');
 
               return (
                 <div
@@ -229,6 +282,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                   <div
                     className="prop-card"
                     data-featured={tier.isFeatured || undefined}
+                    style={{ ['--tone' as string]: tier.tone }}
                     role="button"
                     tabIndex={0}
                     onClick={() => jumpToScene(0.56)}
@@ -276,24 +330,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                       <span className="prop-card__cadence-v">{tier.bestFor}</span>
                     </div>
 
-                    <button
-                      type="button"
-                      className="prop-card__cta"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        jumpToScene(0.56);
-                      }}
-                    >
-                      <span className="prop-card__cta-label">
-                        <span>{label}</span>
-                        <span aria-hidden="true">{label}</span>
-                      </span>
-                      {arrow !== undefined && (
-                        <span className="prop-card__arrow" aria-hidden="true">
-                          →
-                        </span>
-                      )}
-                    </button>
+                    <Cta label={tier.cta} onClick={() => jumpToScene(0.56)} />
                   </div>
                 </div>
               );
@@ -316,9 +353,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
             gap: '12px',
           }}
         >
-          <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#eaff00', boxShadow: 'none' }} />
           All engagements begin with a free 30-minute brand audit
-          <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#eaff00', boxShadow: 'none' }} />
         </div>
       </div>
     </div>

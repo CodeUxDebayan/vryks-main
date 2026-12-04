@@ -1,22 +1,19 @@
 import { useState, type CSSProperties } from 'react';
 import { motion, useTransform, useMotionValueEvent } from 'motion/react';
 import { playhead } from '../experience/stage';
-import { phase } from '../lib/math';
+import { bezier, phase } from '../lib/math';
 
 const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 
-/**
- * The hinge edge of the leaf in enter_door.webp (1024×1536), where the light
- * leaks out: from the top of the leaf to the bottom, in image pixels.
- */
-const SEAM = { x1: 320, y1: 243, x2: 298, y2: 1446 };
-/** The point on the seam the camera dollies into, in percent of the door. */
-const SEAM_FOCUS = '30.2% 57%';
+/** The glowing keyhole on door.webp (1024×1535), in percent of the door: the camera dollies into it. */
+const KEYHOLE = '73.8% 60.4%';
+/** The set slides in from the right on the same curve the hero slides out on. */
+const slideEase = bezier(0.76, 0, 0.24, 1);
 
 /** Lines rising out of their own masks, quartic ease-out. */
-function Lines({ lines, progress, lineStyle, dim }: { lines: string[]; progress: number; lineStyle: CSSProperties; dim: number }) {
+function Lines({ lines, progress, lineStyle }: { lines: string[]; progress: number; lineStyle: CSSProperties }) {
   return (
-    <div style={{ opacity: 1 - dim * 0.62, transition: 'opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1)' }} aria-label={lines.join(' ')}>
+    <div aria-label={lines.join(' ')}>
       {lines.map((line, i) => {
         const t = phase(progress, i * 0.18, 1);
         const e = 1 - (1 - t) ** 4;
@@ -58,68 +55,57 @@ const STATEMENTS: { lines: string[]; at: [number, number]; place: CSSProperties;
 ];
 
 /**
- * Enter the studio. A spotlight finds a baroque door in a dark room; light
- * sweeps its carving while the studio speaks in a staircase of lines. The door
- * never opens: the only way in is the seam of light along its hinge, and the
- * camera dollies into it until the gap is the whole frame.
+ * Enter the studio. The room slides in from the right as the hero leaves; a
+ * spotlight finds a carved door while the studio
+ * speaks in a staircase of lines that stay once read, and the camera dollies
+ * into the glowing keyhole until its light is the whole frame. The door
+ * floats gently while you read and steadies as the camera commits.
  */
 export function EnterStudioScene() {
   const s = useTransform(playhead, [0.08, 0.2], [0, 1]);
   const [p, setP] = useState(() => s.get());
   useMotionValueEvent(s, 'change', setP);
 
-  const overlay = useTransform(s, [0.02, 0.14, 0.93, 1], [0, 1, 1, 0]);
+  const overlay = useTransform(s, [0.93, 1], [1, 0]);
+  const x = useTransform(s, (v) => `${(1 - slideEase(phase(v, 0, 0.18))) * 100}vw`);
 
   const spot = expoOut(phase(p, 0.16, 0.34));
   const emerge = expoOut(phase(p, 0.2, 0.4));
-  const sweep = phase(p, 0.36, 0.52);
-  // The seam brightens as the camera commits to it, then becomes the frame.
-  const seam = 0.35 + 0.65 * phase(p, 0.62, 0.82);
   const dolly = phase(p, 0.72, 0.93);
-  const widen = phase(p, 0.86, 0.93);
   const whiteout = phase(p, 0.88, 0.93) * (1 - phase(p, 0.95, 1));
-  const words = 1 - phase(p, 0.7, 0.78);
-  const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.2 * 16);
+  const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.4 * 70);
   // The door settles a little lower as you read, then recentres for the dolly.
   const settle = phase(p, 0.3, 0.72);
   const drift = (settle * settle * (3 - 2 * settle) * 7 * (1 - dolly)).toFixed(3);
 
   return (
-    <motion.div style={{ position: 'absolute', inset: 0, opacity: overlay, zIndex: 15, pointerEvents: 'none', overflow: 'hidden' }}>
+    <motion.div style={{ position: 'absolute', inset: 0, opacity: overlay, x, zIndex: 15, pointerEvents: 'none', overflow: 'hidden' }}>
       <div className="studio-room" aria-hidden="true">
         <div className="studio-room__spot" style={{ opacity: spot * (1 - dolly) }} />
         <div className="studio-room__floor" style={{ opacity: emerge * (1 - dolly), transform: `translate(-50%, calc(-50% + ${drift}vh))` }} />
       </div>
 
-      {emerge > 0 && (
-        <div
-          className="studio-door"
-          style={{
-            opacity: Math.min(1, emerge * 1.3),
-            transform: `translate(-50%, calc(-50% + ${(1 - emerge) * 5}vh + ${drift}vh)) scale(${doorScale})`,
-            transformOrigin: SEAM_FOCUS,
-          }}
-        >
-          <img src="/enter_door.webp" alt="A carved baroque door" className="studio-door__img" decoding="async" draggable={false} />
-          <div className="studio-door__sheen" style={{ transform: `translateX(${-120 + sweep * 260}%) skewX(-18deg)`, opacity: sweep > 0 && sweep < 1 ? 1 : 0 }} />
-          <svg className="studio-door__seam" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true" style={{ opacity: seam }}>
-            <line x1={SEAM.x1} y1={SEAM.y1} x2={SEAM.x2} y2={SEAM.y2} className="seam-halo" />
-            <line x1={SEAM.x1} y1={SEAM.y1} x2={SEAM.x2} y2={SEAM.y2} className="seam-core" />
-          </svg>
-          <div className="studio-door__slit" style={{ opacity: phase(p, 0.8, 0.88), transform: `translateX(-50%) rotate(1.05deg) scaleX(${1 + widen ** 2 * 90})` }} />
-        </div>
-      )}
+      {/* Always mounted so the image is decoded long before it is lit. */}
+      <div
+        className="studio-door"
+        style={{
+          opacity: Math.min(1, emerge * 1.3),
+          transform: `translate(-50%, calc(-50% + ${(1 - emerge) * 5}vh + ${drift}vh)) scale(${doorScale})`,
+          transformOrigin: KEYHOLE,
+          ['--amp' as string]: (1 - phase(p, 0.6, 0.72)).toFixed(3),
+        }}
+      >
+        <img src="/door.webp" alt="A carved white door" className="studio-door__img" decoding="async" fetchPriority="high" draggable={false} />
+      </div>
 
       <div className="studio-whiteout" style={{ opacity: whiteout }} />
 
-      <div style={{ position: 'absolute', inset: 0, zIndex: 20, opacity: words }}>
+      <div style={{ position: 'absolute', inset: 0, zIndex: 20 }}>
         {STATEMENTS.map((st, i) => {
           const local = phase(p, st.at[0], st.at[1]);
-          const next = STATEMENTS[i + 1];
-          const dim = next ? phase(p, next.at[0], next.at[0] + 0.06) : 0;
           return (
             <div key={i} className={`studio-line studio-line--${i}`} style={{ position: 'absolute', maxWidth: 560, ...st.place }}>
-              <Lines lines={st.lines} progress={local} lineStyle={st.style} dim={dim} />
+              <Lines lines={st.lines} progress={local} lineStyle={st.style} />
             </div>
           );
         })}

@@ -37,11 +37,10 @@ export interface TransitionDef {
 
 export const TRANSITIONS: TransitionDef[] = [
   { from: 'pillars', to: 'why', kind: 'morph', shape: 'keycap', window: [0.266, 0.3] },
-  { from: 'why', to: 'diagnosis', kind: 'dissolve', pattern: 'burn', window: [0.36, 0.378] },
   { from: 'diagnosis', to: 'proposition', kind: 'tiles', window: [0.445, 0.474] },
-  { from: 'proposition', to: 'session', kind: 'shutter', shutter: 'letterbox', title: true, window: [0.522, 0.55] },
+  { from: 'proposition', to: 'session', kind: 'shutter', shutter: 'letterbox', title: true, window: [0.522, 0.541] },
   { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.626] },
-  { from: 'works', to: 'manifesto', kind: 'morph', shape: 'circle', window: [0.711, 0.74] },
+  { from: 'works', to: 'manifesto', kind: 'dissolve', pattern: 'liquid', window: [0.737, 0.762] },
   { from: 'manifesto', to: 'clients', kind: 'shutter', shutter: 'doors', title: true, window: [0.782, 0.81] },
   { from: 'clients', to: 'testimonials', kind: 'dissolve', pattern: 'halftone', window: [0.837, 0.866] },
   { from: 'testimonials', to: 'faq', kind: 'crt', window: [0.892, 0.918] },

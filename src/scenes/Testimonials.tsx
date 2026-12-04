@@ -3,9 +3,9 @@ import { clamp01, phase } from '../lib/math';
 import { PROJECTS, QUOTES } from '../data/studio';
 
 /**
- * 11 · Client testimonials, dealt as a hand of cards. Seen from above under
- * one lamp: each card leaves the deck face down, lifts, turns over in the air
- * and lands in the fan, carrying a client's words. Quotes come from QUOTES in
+ * 11 · Client testimonials, dealt as a hand of cards under one lamp: each
+ * card leaves the deck face down, lifts, turns over in the air and lands
+ * square in a row across the centre, where it floats, carrying a client's words. Quotes come from QUOTES in
  * data/studio.ts; a card whose client has not signed off yet says so plainly.
  */
 const SUITS = [
@@ -62,8 +62,9 @@ export function TestimonialsScene({ scrollProgress = 1 }: { scrollProgress?: num
                 className="tt__slot"
                 style={{
                   ['--x' as string]: slot * t,
-                  ['--y' as string]: (1 - t) + Math.abs(slot) * 0.06 * t,
-                  transform: `translate(-50%, -50%) translate(calc(var(--x) * var(--gap)), calc(var(--y) * var(--deal))) translateZ(${lift}px) rotate(${slot * 7 * t}deg)`,
+                  ['--y' as string]: 1 - t,
+                  ['--i' as string]: i,
+                  transform: `translate(-50%, -50%) translate(calc(var(--x) * var(--gap)), calc(var(--y) * var(--deal))) translateZ(${lift}px)`,
                   opacity: t > 0 ? 1 : 0,
                   zIndex: 10 + i,
                 }}

@@ -60,3 +60,24 @@ export const formatTime = (sec: number) => {
   const s = Math.max(0, Math.floor(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+/** The keycap sounds recorded for the VRYKS keys, one per letter. */
+const keySounds = new Map<string, HTMLAudioElement>();
+function keyAudio(letter: string) {
+  let a = keySounds.get(letter);
+  if (!a) {
+    a = new Audio(`/four-pillar-keys/sounds/${letter}.wav`);
+    a.preload = 'auto';
+    keySounds.set(letter, a);
+  }
+  return a;
+}
+/** Fetch the key sounds ahead of time so the first press is not late. */
+export const warmKeySounds = (letters: string[]) => letters.forEach(keyAudio);
+export function keySound(letter: string, volume = 0.9) {
+  const a = keyAudio(letter);
+  a.volume = volume;
+  a.currentTime = 0;
+  // Browsers block audio until the visitor has clicked or tapped somewhere.
+  a.play().catch(() => {});
+}

@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { keySound, warmKeySounds } from '../experience/audio';
+import { jumpToScene } from '../experience/stage';
+import { setCursor } from '../components/CustomCursor';
 import { KineticText } from '../components/KineticText';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { clamp01, phase } from '../lib/math';
@@ -15,33 +18,29 @@ const PILLARS = [
     key: 'V',
     title: 'Production',
     object: '/ace.webp',
-    glow: '#ff5a36',
     description: 'Films, shoots, reels and scripts that look expensive and move people.',
-    tags: 'Brand films · Photography · Reels · Scriptwriting · Post & VFX',
+    tags: 'Brand films, photography, reels, scriptwriting, post and VFX',
   },
   {
     key: 'R',
     title: 'Technology',
     object: '/lego.webp',
-    glow: '#ffc400',
     description: 'Websites, apps and funnels engineered to convert. Fast, animated, measurable.',
-    tags: 'Web & WebGL · E-commerce · Funnels · Automation · Analytics',
+    tags: 'Web and WebGL, e-commerce, funnels, automation, analytics',
   },
   {
     key: 'Y',
     title: 'Design',
     object: '/puzzle.webp',
-    glow: '#2f6bff',
     description: 'Interfaces, systems and art direction with a point of view you can feel.',
-    tags: 'UI / UX · Art direction · Motion · 3D · Design systems',
+    tags: 'UI and UX, art direction, motion, 3D, design systems',
   },
   {
     key: 'K',
     title: 'Branding',
     object: '/dice.webp',
-    glow: '#e8e6df',
     description: 'Positioning, identity and voice for companies, brands and people.',
-    tags: 'Strategy · Identity · Naming · Verbal identity · Personal brands',
+    tags: 'Strategy, identity, naming, verbal identity, personal brands',
   },
 ];
 const KEYS = ['V', 'R', 'Y', 'K', 'S'];
@@ -53,6 +52,19 @@ const CHAPTER0 = 0.26;
 const CHAPTER = 0.15;
 const OUTRO: [number, number] = [0.86, 1];
 
+/** Pillars scene geometry (see scenes.ts): enter window and local overshoot. */
+const ENTER: [number, number] = [0.18, 0.295];
+const LOCAL_MAX = 1.25;
+/** Playhead at the middle of chapter i; the fifth key lands on the finale. */
+const chapterJump = (i: number) => {
+  const q = i < PILLARS.length ? CHAPTER0 + (i + 0.5) * CHAPTER : OUTRO[0] + 0.3 * (OUTRO[1] - OUTRO[0]);
+  return ENTER[0] + ((q * END) / LOCAL_MAX) * (ENTER[1] - ENTER[0]);
+};
+const press = (i: number) => {
+  keySound(KEYS[i]);
+  jumpToScene(chapterJump(i));
+};
+
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 /** Cubic ease-out: soft enough that each move is readable at scroll speed. */
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
@@ -62,6 +74,8 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
   const q = clamp01(scrollProgress / END);
   const mobile = useIsMobile();
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => warmKeySounds(KEYS), []);
 
   // Pointer parallax for the objects and cards, written as CSS variables.
   useEffect(() => {
@@ -105,14 +119,23 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
           const fall = easeOut(phase(intro, i * 0.1, i * 0.1 + 0.45));
           const pressed = i < pressedCount;
           return (
-            <img
+            <button
               key={k}
-              src={`/four-pillar-keys/${pressed ? 'pressed' : 'normal'}/${k}.webp`}
-              alt={k}
-              draggable={false}
+              type="button"
               className="px__key"
+              data-pressed={pressed || undefined}
+              aria-label={i < PILLARS.length ? `Go to ${PILLARS[i].title}` : 'Go to the finale'}
+              onClick={() => press(i)}
+              onPointerEnter={() => {
+                keySound(k, 0.45);
+                setCursor('hover');
+              }}
+              onPointerLeave={() => setCursor('explore')}
               style={{ opacity: Math.min(1, fall * 2), transform: `translateY(${(1 - fall) * -70}vh) rotate(${(1 - fall) * (i % 2 ? 18 : -14)}deg)` }}
-            />
+            >
+              <img src={`/four-pillar-keys/normal/${k}.webp`} alt="" draggable={false} className="px__key-up" />
+              <img src={`/four-pillar-keys/pressed/${k}.webp`} alt="" draggable={false} className="px__key-down" />
+            </button>
           );
         })}
       </div>
@@ -130,7 +153,6 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
         const copy = smooth(phase(c, 0.22, 0.42)) * (1 - smooth(phase(c, 0.74, 0.86)));
         return (
           <section key={pillar.title} className="px__chapter" aria-label={pillar.title}>
-            <div className="px__glow" style={{ background: `radial-gradient(circle at 50% 50%, ${pillar.glow}33 0%, transparent 60%)`, opacity: objIn * (1 - exit) }} />
             {/* Letters arrive one after another and peel off the same way, so the word stretches and gathers as it sweeps. */}
             <div className="px__word" aria-hidden="true">
               {[...pillar.title.toUpperCase()].map((ch, ci, all) => {
@@ -154,7 +176,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
               <img src={pillar.object} alt={pillar.title} draggable={false} />
             </div>
             <div className="px__info" style={{ opacity: copy, transform: `translateY(${(1 - copy) * 24}px)` }}>
-              <span className="px__index">0{i + 1} / 04</span>
+              <span className="px__index">{String(i + 1).padStart(2, '0')} of 04</span>
               <p className="px__desc">{pillar.description}</p>
               <p className="px__tags">{pillar.tags}</p>
             </div>
@@ -168,10 +190,18 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
             {PILLARS.map((pillar, i) => {
               const t = easeOut(phase(outro, i * 0.08, i * 0.08 + 0.4));
               return (
-                <figure key={pillar.title} style={{ opacity: t, transform: `translateY(${(1 - t) * 40}px)` }}>
+                <button
+                  key={pillar.title}
+                  type="button"
+                  className="px__pick"
+                  style={{ opacity: t, transform: `translateY(${(1 - t) * 40}px)` }}
+                  onClick={() => press(i)}
+                  onPointerEnter={() => setCursor('hover')}
+                  onPointerLeave={() => setCursor('explore')}
+                >
                   <img src={pillar.object} alt="" draggable={false} />
-                  <figcaption>{pillar.title}</figcaption>
-                </figure>
+                  <span>{pillar.title}</span>
+                </button>
               );
             })}
           </div>

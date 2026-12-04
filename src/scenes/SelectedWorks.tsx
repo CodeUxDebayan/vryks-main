@@ -44,7 +44,7 @@ const SELECTED_WORKS: WorkItem[] = [
     year: p.year,
     url: p.url,
     metric: p.url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
-    medium: p.services.join(' · '),
+    medium: p.services.join(', '),
     summary: `${p.scope}, delivered as ${p.services.join(', ').toLowerCase()}.`,
   })),
   {
@@ -53,13 +53,15 @@ const SELECTED_WORKS: WorkItem[] = [
     sector: 'In-house',
     year: '2026',
     metric: portal.status,
-    medium: portal.services.join(' · '),
+    medium: portal.services.join(', '),
     summary: `${portal.scope}. Built on our own infrastructure.`,
   },
 ].map((w, i) => ({ ...BAYS[i], ...w }));
 
 const TUNNEL_Z_START = 4.2;
 const TUNNEL_Z_END = -66;
+/** Local progress at which the camera has dived out of the tunnel's end. */
+const DIVE_MAX = 1.12;
 const PANEL_Z_POSITIONS = [-7.5, -18.5, -29.5, -40.5, -51.5, -62.5];
 
 function sampleTunnelCenter(z: number): THREE.Vector3 {
@@ -188,8 +190,8 @@ function createExhibitionArtworkCanvas(work: WorkItem, index: number): HTMLCanva
   ctx.fillRect(0, h * 0.62, w, h * 0.38);
 
   ctx.fillStyle = 'rgba(255,255,255,0.78)';
-  ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText(`0${index + 1} · ${work.sector.toUpperCase()}`, 26, h - 56);
+  ctx.font = '600 18px "Helvetica Neue Local", Helvetica, Arial, sans-serif';
+  ctx.fillText(`0${index + 1}  ${work.sector}`, 26, h - 56);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 34px "Helvetica Neue Local", "Helvetica Neue", Helvetica, sans-serif';
@@ -200,13 +202,14 @@ function createExhibitionArtworkCanvas(work: WorkItem, index: number): HTMLCanva
 
 export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: number }) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const targetPRef = useRef(clamp01(scrollProgress));
+  // Past 1 the scene keeps running for one last push through the open end.
+  const targetPRef = useRef(Math.min(DIVE_MAX, Math.max(0, scrollProgress)));
   const [activeWorkIdx, setActiveWorkIdx] = useState(0);
   const [selectedWorkIdx, setSelectedWorkIdx] = useState<number | null>(null);
   const [hoveredWorkIdx, setHoveredWorkIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    targetPRef.current = clamp01(scrollProgress);
+    targetPRef.current = Math.min(DIVE_MAX, Math.max(0, scrollProgress));
   }, [scrollProgress]);
 
   useEffect(() => {
@@ -298,18 +301,16 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
     const panelTextures: THREE.Texture[] = [];
     const panelGeos: THREE.BufferGeometry[] = [];
     const panelMats: THREE.Material[] = [];
-    const rimMats: THREE.LineBasicMaterial[] = [];
 
 
 
-    // Each project is a window cut into the tunnel wall along the grid itself:
+    // Each project is a panel laid on the tunnel wall along the grid itself:
     // three cells wide and three tall, its edges on the grid's ribs and rails,
     // every vertex taken from the same tunnel frame as the wireframe, so the
-    // window bends with the tunnel and takes its perspective. The picture sits
-    // a little behind the wall; a lit rim and four jambs draw the reveal.
-    const jambPositions: number[] = [];
-    const jambColors: number[] = [];
+    // panel bends with the tunnel and takes its perspective. It sits flush on
+    // the wall and draws over the grid, so no line ever crosses a picture.
     const RECESS = 0.38;
+    const FLUSH = 0;
     const ribSpacing = (zMax - zMin) / zSteps;
     const cellH = (2 * halfH) / vSubdivs;
     const yTop = 1.5 * cellH;
@@ -340,7 +341,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         // Facing a wall, its left edge is the far end on the right wall and the near end on the left.
         const texU = side > 0 ? 1 - u : u;
         for (const [y, v] of [[yTop, 1], [yBottom, 0]] as const) {
-          const p = at(u, y, RECESS);
+          const p = at(u, y, FLUSH);
           positions.push(p.x, p.y, p.z);
           uvs.push(texU, v);
         }
@@ -354,44 +355,18 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       pGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       pGeo.setIndex(indices);
       panelGeos.push(pGeo);
-      const pMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, color: new THREE.Color(0.82, 0.82, 0.82) });
+      const pMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, color: new THREE.Color(0.82, 0.82, 0.82), depthTest: false });
       panelMats.push(pMat);
       const mesh = new THREE.Mesh(pGeo, pMat);
-      // Hovered, the picture slides forward out of its recess toward the wall.
-      const lift = at(0.5, 0, 0).sub(at(0.5, 0, RECESS)).multiplyScalar(0.72);
+      mesh.renderOrder = 10;
+      // Hovered, the picture eases a little off the wall toward the camera.
+      const lift = at(0.5, 0, 0).sub(at(0.5, 0, RECESS)).multiplyScalar(0.5);
       mesh.userData = { workIdx: idx, lift };
       scene.add(mesh);
       panelMeshes.push(mesh);
-
-      // The lit rim, drawn over the grid lines that bound the opening.
-      const rim: THREE.Vector3[] = [];
-      for (let i = 0; i <= SEGMENTS; i++) rim.push(at(i / SEGMENTS, yTop, -0.01));
-      for (let i = SEGMENTS; i >= 0; i--) rim.push(at(i / SEGMENTS, yBottom, -0.01));
-      rim.push(rim[0].clone());
-      const rimGeo = new THREE.BufferGeometry().setFromPoints(rim);
-      panelGeos.push(rimGeo);
-      const rimMat = new THREE.LineBasicMaterial({ color: new THREE.Color(work.accent), transparent: true, opacity: 0.9 });
-      panelMats.push(rimMat);
-      scene.add(new THREE.Line(rimGeo, rimMat));
-      rimMats.push(rimMat);
-
-      // Jambs: each corner of the opening back to the picture's corner.
-      const accent = new THREE.Color(work.accent);
-      for (const [u, y] of [[0, yTop], [1, yTop], [1, yBottom], [0, yBottom]] as const) {
-        const a = at(u, y, 0);
-        const b = at(u, y, RECESS);
-        jambPositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
-        jambColors.push(accent.r, accent.g, accent.b, accent.r * 0.4, accent.g * 0.4, accent.b * 0.4);
-      }
     });
 
-    const jambGeo = new THREE.BufferGeometry();
-    jambGeo.setAttribute('position', new THREE.Float32BufferAttribute(jambPositions, 3));
-    jambGeo.setAttribute('color', new THREE.Float32BufferAttribute(jambColors, 3));
-    panelGeos.push(jambGeo);
-    const jambMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 });
-    panelMats.push(jambMat);
-    scene.add(new THREE.LineSegments(jambGeo, jambMat));
+
     // ─── Raycasting & Smooth Spline Camera Glide Loop ───────────────────────
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2(-99, -99);
@@ -445,7 +420,11 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
 
       // Smooth damped camera glide down the curving tunnel
       smoothP += (targetPRef.current - smoothP) * 0.085;
-      const camZ = TUNNEL_Z_START + (TUNNEL_Z_END + 6.5 - TUNNEL_Z_START) * smoothP;
+      // The gallery glide ends 6.5 short of the tunnel's mouth; the dive
+      // then carries the camera through it into the black beyond.
+      const glide = Math.min(1, smoothP);
+      const dive = Math.max(0, smoothP - 1) / (DIVE_MAX - 1);
+      const camZ = TUNNEL_Z_START + (TUNNEL_Z_END + 6.5 - TUNNEL_Z_START) * glide - 15 * dive * dive * (3 - 2 * dive);
       const curFrame = sampleTunnelFrame(camZ);
       const lookFrame = sampleTunnelFrame(camZ - 11.5);
 
@@ -490,7 +469,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         const e = easeInOutCubic(hoverT[i]);
         (m.material as THREE.MeshBasicMaterial).color.copy(restColor).lerp(litColor, e);
         m.position.copy(m.userData.lift as THREE.Vector3).multiplyScalar(e);
-        rimMats[i].opacity = 0.9 + 0.1 * e;
       });
 
       renderer.render(scene, camera);
@@ -593,7 +571,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             marginBottom: '0.3rem',
           }}
         >
-          <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#eaff00' }} />
           <span>Our Works</span>
         </div>
         <h2
@@ -604,7 +581,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             lineHeight: 1.02,
             letterSpacing: '-0.025em',
             margin: 0,
-            textShadow: '0 6px 26px rgba(0, 0, 0, 0.85)',
           }}
         >
           <KineticText by="char" progress={headerP} parts={[{ text: 'Proof, ' }, { text: 'curated.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic' } }]} />
@@ -709,7 +685,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
               letterSpacing: '-0.03em',
               color: '#ffffff',
               margin: '0 0 8px 0',
-              textShadow: '0 6px 26px rgba(0, 0, 0, 0.85)',
             }}
           >
             {activeWork.client}
@@ -724,7 +699,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             color: 'rgba(226, 232, 240, 0.72)',
           }}
         >
-          {activeWork.sector} · {activeWork.scope} · {activeWork.year}
+          {activeWork.sector}, {activeWork.scope}, {activeWork.year}
         </div>
         <div
           style={{
@@ -736,7 +711,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             textTransform: 'uppercase',
           }}
         >
-          SCROLL TO GLIDE THE TUNNEL · CLICK A PIECE TO INSPECT
+          Scroll to glide the tunnel. Click a piece to open it.
         </div>
       </div>
 
@@ -942,7 +917,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                       lineHeight: 1.35,
                     }}
                   >
-                    {inspectedWork.sector} · {inspectedWork.scope} · {inspectedWork.year}
+                    {inspectedWork.sector}, {inspectedWork.scope}, {inspectedWork.year}
                   </p>
                 </div>
               </div>

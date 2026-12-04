@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { FOUNDERS } from '../data/studio';
+import { JOURNAL_BACKDROPS, JOURNAL_PAPER, journalPage, mixHex } from './journal';
 
 /* ─── Assets ──────────────────────────────────────────────────────────
    The plate and the car are separate exports of the same 16:9 frame, so
@@ -11,29 +12,14 @@ const PLATE_SRC = '/why-choose-us.webp';
 const CAR_SRC = '/why-choose-us-car.webp';
 const BG_ASPECT = 16 / 9;
 
-/* The car sits at roughly 66% across and 36% down the plate, spanning
-   59–74% horizontally. The headline is sized and parked so the car floats
-   over the middle of "Discerning" — between the "Discern" and the "ing":
-
-       Why the Discern [car] ing
-              Choose us!
-
-   HEADER_TOP lines the car up with the first line's optical centre.
-   HEADER_NUDGE_X slides the block a hair if the break lands off-centre
-   under your machine's rendering of the serif. */
-const HEADER_TOP = '30%';
+/* The headline sits high, above the car, so the words are never crossed;
+   the car floats below it, a little to the right. */
+const HEADER_TOP = 'calc(11% + 30px)';
 const HEADER_NUDGE_X = '0%';
 
-/* Wide enough that the "Discern|ing" break falls under the car. Shrinking
-   this pulls the break left, away from it. */
 const HEADLINE_SIZE = 'clamp(2rem, 5.7vw, 7rem)';
 
-/* The car threads through the word: everything up to the tail passes behind
-   it, and these last letters ride in front. Derived from one string so the
-   two stacked copies of the line can never fall out of sync. */
-const HEADLINE_LINE_1 = 'Why the Discerning';
-const HEADLINE_TAIL = 'ng';
-const HEADLINE_LEAD = HEADLINE_LINE_1.slice(0, -HEADLINE_TAIL.length);
+const HEADLINE_LINE_1 = 'Why the discerning';
 
 const REASONS = [
   {
@@ -45,19 +31,19 @@ const REASONS = [
   {
     id: '02',
     title: 'Film-grade craft',
-    tone: 'linear-gradient(170deg, #fde68a 0%, #fb923c 34%, #f472b6 70%, #c4b5fd 100%)',
+    tone: 'linear-gradient(170deg, #fde68a 0%, #fb923c 40%, #f472b6 100%)',
     body: 'Every frame art-directed. Every pixel accountable.',
   },
   {
     id: '03',
     title: 'Funnel-first',
-    tone: 'linear-gradient(160deg, #6ee7f9 0%, #a5b4fc 46%, #f9a8d4 100%)',
+    tone: 'linear-gradient(160deg, #6ee7f9 0%, #9ae6b4 50%, #fef08a 100%)',
     body: 'Beautiful is the baseline. Revenue is the brief.',
   },
   {
     id: '04',
     title: 'Founder-led crew',
-    tone: 'linear-gradient(160deg, #60a5fa 0%, #a78bfa 40%, #f472b6 74%, #fdba74 100%)',
+    tone: 'linear-gradient(160deg, #fdba74 0%, #fb7185 55%, #f9a8d4 100%)',
     body: 'Three founders across strategy, creative and code. On every project.',
   },
 ];
@@ -69,7 +55,6 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const phase = (p: number, start: number, end: number) => smooth(clamp01((p - start) / (end - start)));
 
 const SERIF = 'var(--font-serif)';
-const MONO = 'var(--font-mono)';
 const SANS = 'var(--font-sans)';
 
 /* Both stacked copies of line one must measure identically, so the metrics
@@ -141,6 +126,7 @@ function ReasonCard({ reason, compact = false }: { reason: (typeof REASONS)[numb
       <span className="wy-card__numeral" aria-hidden="true">
         {reason.id}
       </span>
+      <span className="wy-card__paper" aria-hidden="true" />
     </article>
   );
 }
@@ -162,7 +148,28 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
   }, []);
 
   const controlled = scrollProgress !== undefined;
-  const p = controlled ? clamp01(scrollProgress!) : 1;
+  const raw = controlled ? scrollProgress! : 1;
+  const p = clamp01(raw);
+
+  /* ── Outro ────────────────────────────────────────────────────────
+     Past the end of the section the hand gathers into one stack in the
+     centre, turns to clean paper and grows to the journal's cover page
+     while the room takes on the journal's first colour. The diagnosis
+     opens on exactly that page. */
+  const outro = clamp01((raw - 1) / 0.18);
+  const gather = smooth(clamp01(outro / 0.45));
+  const paper = smooth(clamp01((outro - 0.3) / 0.3));
+  const grow = smooth(clamp01((outro - 0.45) / 0.45));
+  const room = smooth(clamp01((outro - 0.35) / 0.55));
+  const setLeave = 1 - smooth(clamp01(outro / 0.4));
+  const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
+  const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
+  const page = journalPage(vw, vh, isMobile);
+  const cardW = Math.min(266, Math.max(214, vw * 0.17));
+  const cardH = cardW / 0.76;
+  const lift = Math.min(56, Math.max(28, vh * 0.05));
+  const spread = Math.min(vw * 0.156, 244);
+  const pageScale = 1 + (page.h / cardH - 1) * grow;
 
   const sceneIn = phase(p, 0.0, 0.16);
   const headerIn = phase(p, 0.08, 0.32);
@@ -200,6 +207,22 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
   const headY = useTransform(sy, [-1, 1], [22, -22]);
   const cardX = useTransform(sx, [-1, 1], [8, -8]);
 
+  /* The car's float: a slow sine on a clock, read twice, once as height and
+     once as opacity, so the two can never drift apart. */
+  const float = useMotionValue(0);
+  useEffect(() => {
+    let raf = 0;
+    const start = performance.now();
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      float.set(Math.sin(((now - start) / 1000) * ((Math.PI * 2) / 9)));
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [float]);
+  const floatY = useTransform(float, [-1, 1], ['-3.2%', '3.2%']);
+  const floatOpacity = useTransform(float, [-1, 1], [0.28, 1]);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     px.set((e.clientX / window.innerWidth) * 2 - 1);
     py.set((e.clientY / window.innerHeight) * 2 - 1);
@@ -220,7 +243,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
         width: '100%',
         height: '100%',
         overflow: 'hidden',
-        background: '#04040a',
+        background: mixHex('#04040a', JOURNAL_BACKDROPS[0], room),
         opacity: sceneIn,
       }}
     >
@@ -233,6 +256,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
           left: '50%',
           top: isMobile ? '28%' : '50%',
           transform: 'translate(-50%, -50%)',
+          opacity: setLeave,
         }}
       >
         {/* Plate stays in flow so it keeps defining the cover box height —
@@ -285,14 +309,12 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
               whiteSpace: 'nowrap',
             }}
           >
-            — and why they never settle for less thereafter.
+            And why they never settle for less after.
           </div>
         </motion.div>
 
-        {/* Car rides above the headline. The wrapper owns the dolly and the
-            pointer parallax; the image owns the float — they are separate
-            elements because `y` is a single transform channel and one would
-            otherwise overwrite the other. */}
+        {/* The car floats below the headline, clear of the words. Its opacity
+            follows its height: lower in the float, more solid. */}
         <motion.div
           style={{
             position: 'absolute',
@@ -303,85 +325,78 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
             scale: carScale,
             transformOrigin: '66% 36%',
             pointerEvents: 'none',
+            translate: '9% 1%',
           }}
         >
           <motion.img
             src={CAR_SRC}
             alt=""
             draggable={false}
-            animate={{ y: ['-1.3%', '1.3%'] }}
-            transition={{ duration: 10, ease: 'easeInOut', repeat: Infinity, repeatType: 'reverse' }}
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'cover',
               userSelect: 'none',
               pointerEvents: 'none',
+              y: floatY,
+              opacity: floatOpacity,
             }}
           />
         </motion.div>
-
-        {/* The tail of "Discerning" again, this time ABOVE the car, so the
-            car threads through the word instead of sitting flatly in front
-            of it. The lead is rendered but hidden: it still takes up its
-            exact width, so these glyphs land precisely on their twins in the
-            layer underneath. Same transforms, same metrics, same motion
-            values — nothing here can drift out of register. */}
-        <motion.div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            left: HEADER_NUDGE_X,
-            right: 0,
-            top: HEADER_TOP,
-            zIndex: 3,
-            textAlign: 'center',
-            opacity: headerIn,
-            x: headX,
-            y: headY,
-            scale: headScale,
-            transformOrigin: '66% 40%',
-            pointerEvents: 'none',
-          }}
-        >
-          <div style={HEADLINE_LINE}>
-            <span style={{ visibility: 'hidden' }}>{HEADLINE_LEAD}</span>
-            {HEADLINE_TAIL}
-          </div>
-        </motion.div>
       </div>
 
-      <Bands reveal={phase(p, 0.1, 0.36)} />
+      <Bands reveal={phase(p, 0.1, 0.36) * setLeave} />
 
       {/* Cards: a fanned hand on desktop, a 2x2 grid on mobile. */}
       {isMobile ? (
-        <div className="wy-grid">
-          {REASONS.map((reason, i) => {
-            const reveal = phase(p, 0.24 + i * 0.08, 0.4 + i * 0.08);
-            return (
-              <div key={reason.id} style={{ opacity: reveal, transform: `translateY(${(1 - reveal) * 18}px)` }}>
-                <ReasonCard reason={reason} compact />
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <div className="wy-grid" style={{ opacity: 1 - gather }}>
+            {REASONS.map((reason, i) => {
+              const reveal = phase(p, 0.24 + i * 0.08, 0.4 + i * 0.08);
+              return (
+                <div key={reason.id} style={{ opacity: reveal, transform: `translateY(${(1 - reveal) * 18}px) scale(${1 - gather * 0.4})` }}>
+                  <ReasonCard reason={reason} compact />
+                </div>
+              );
+            })}
+          </div>
+          {outro > 0 && (
+            <div
+              className="wy-page"
+              style={{
+                width: page.w,
+                height: page.h,
+                top: page.cy - page.h / 2,
+                opacity: smooth(clamp01(outro / 0.4)),
+                transform: `translateX(-50%) scale(${0.35 + 0.65 * grow})`,
+                background: JOURNAL_PAPER,
+              }}
+            />
+          )}
+        </>
       ) : (
         <motion.div className="wy-fan" style={{ x: cardX, scale: cardsScale }}>
           {REASONS.map((reason, i) => {
             const k = i - (REASONS.length - 1) / 2;
             const reveal = phase(p, 0.24 + i * 0.08, 0.44 + i * 0.08);
+            // Gathered: every card stacks on the page's centre, square to the frame.
+            const dx = -k * spread * gather;
+            const dy = (page.cy - (vh + lift - cardH / 2)) * gather;
             return (
               <div
                 key={reason.id}
                 className="wy-slot"
+                data-gather={outro > 0 || undefined}
                 style={{
                   ['--k' as string]: k,
-                  ['--rot' as string]: `${k * 7}deg`,
-                  ['--drop' as string]: `${Math.abs(k) * Math.abs(k) * 14}px`,
-                  zIndex: 10 - Math.round(Math.abs(k) * 2),
+                  ['--rot' as string]: `${k * 7 * (1 - gather)}deg`,
+                  ['--drop' as string]: `${Math.abs(k) * Math.abs(k) * 14 * (1 - gather)}px`,
+                  ['--paper' as string]: paper,
+                  ['--radius' as string]: `${30 - 22 * grow}px`,
+                  zIndex: outro > 0 ? 10 + i : 10 - Math.round(Math.abs(k) * 2),
                   opacity: reveal,
-                  transform: `translateY(${((1 - reveal) * 180).toFixed(1)}px)`,
-                  pointerEvents: reveal > 0.05 ? 'auto' : 'none',
+                  transform: `translate(${dx.toFixed(1)}px, ${((1 - reveal) * 180 + dy).toFixed(1)}px) scale(${pageScale.toFixed(4)})`,
+                  pointerEvents: reveal > 0.05 && outro === 0 ? 'auto' : 'none',
                 }}
               >
                 <ReasonCard reason={reason} />
@@ -400,17 +415,16 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
           right: isMobile ? 'auto' : '2.5rem',
           left: isMobile ? '1rem' : 'auto',
           zIndex: 6,
-          fontFamily: MONO,
-          fontSize: isMobile ? '9.5px' : '11px',
-          letterSpacing: '0.16em',
+          fontFamily: SANS,
+          fontSize: isMobile ? '11px' : '13px',
+          letterSpacing: '0.01em',
           color: '#ffffff',
-          opacity: phase(p, 0.12, 0.3),
+          opacity: phase(p, 0.12, 0.3) * setLeave,
           pointerEvents: 'none',
           whiteSpace: 'nowrap',
-          textShadow: '0 2px 10px rgba(0,0,0,0.8)',
         }}
       >
-        VELOCITY · {Math.round(p * 284)} KM/H · SCROLL FASTER.
+        {Math.round(p * 284)} km/h. Scroll faster.
       </div>
     </div>
   );

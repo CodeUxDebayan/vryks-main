@@ -29,7 +29,7 @@ const MANIFESTO_WORDS: { text: string; italic?: boolean }[] = [
   { text: 'architecture,', italic: true }, { text: 'build' }, { text: 'it' }, { text: 'like' },
   { text: 'software', italic: true }, { text: 'and' }, { text: 'measure' }, { text: 'it' }, { text: 'like' },
   { text: 'a' }, { text: 'funnel.', italic: true }, { text: 'Everything' }, { text: 'else' }, { text: 'is' },
-  { text: 'decoration' }, { text: '—' }, { text: 'and' }, { text: "we're" }, { text: 'very' }, { text: 'good' },
+  { text: 'decoration,' }, { text: 'and' }, { text: "we're" }, { text: 'very' }, { text: 'good' },
   { text: 'at' }, { text: 'decoration', italic: true }, { text: 'too.' },
 ];
 
@@ -193,7 +193,7 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
               cursor: 'default',
             }}
           >
-            — The VRYKS studio, everywhere at once
+            The VRYKS studio, everywhere at once
           </div>
           <VictorianFlourish color={muted} flip />
         </div>

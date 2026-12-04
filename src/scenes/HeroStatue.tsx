@@ -1,18 +1,14 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { playhead } from '../experience/stage';
 import { phase } from '../lib/math';
 import { VISOR, visorOnScreen } from './visor';
 
-gsap.registerPlugin(ScrambleTextPlugin);
-
 const SRC = '/hero-bg.webp';
 const NATURAL = { w: 1672, h: 941 };
-
-/** Hero-local windows (hero progress = playhead / 0.09). */
+/** Hero-local window (hero progress = playhead / 0.09): the first scroll lights the statue. */
 const REVEAL: [number, number] = [0.02 * 0.09, 0.2 * 0.09];
-const ANNOTATE: [number, number] = [0.15 * 0.09, 0.3 * 0.09];
+
 
 /** object-fit: cover geometry for the statue inside a box. */
 function coverBox(w: number, h: number, posX: number) {
@@ -23,11 +19,10 @@ function coverBox(w: number, h: number, posX: number) {
 }
 
 /**
- * The statue rises out of the dark as one piece: it settles from slightly
- * close while a single band of light crosses the stone along the line of the
- * prism's beam, as if the light that opened the film has reached it.
+ * The statue rises out of the dark as one piece on the first scroll: it
+ * settles from slightly close while a single band of light crosses the stone.
  */
-export function StatueReveal({ mobile, onVisor }: { mobile: boolean; onVisor: (x: number, y: number) => void }) {
+export function StatueReveal({ mobile }: { mobile: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const posX = mobile ? 0.62 : 0.5;
 
@@ -41,14 +36,13 @@ export function StatueReveal({ mobile, onVisor }: { mobile: boolean; onVisor: (x
       const vy = r.top + b.offY + VISOR.y * b.drawnH;
       visorOnScreen.x = vx / window.innerWidth;
       visorOnScreen.y = vy / window.innerHeight;
-      onVisor(vx, vy);
     };
     measure();
     el.querySelector('img')?.decode?.().catch(() => {});
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [posX, onVisor]);
+  }, [posX]);
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -71,61 +65,6 @@ export function StatueReveal({ mobile, onVisor }: { mobile: boolean; onVisor: (x
       <img className="statue-whole" src={SRC} alt="" decoding="async" fetchPriority="high" style={{ objectPosition: `${posX * 100}% center` }} />
       <div className="statue-dark" aria-hidden="true" />
       <div className="statue-light" aria-hidden="true" />
-    </div>
-  );
-}
-
-const CALLOUTS = [
-  { id: 'c1', n: '01', title: 'LOOKS LIKE CINEMA', body: 'Identity · Film · Motion · Art direction' },
-  { id: 'c2', n: '02', title: 'SPEAKS LIKE STRATEGY', body: 'Positioning · Messaging · Content' },
-  { id: 'c3', n: '03', title: 'SELLS LIKE A SYSTEM', body: 'Funnels · Web · Ads · Automation' },
-];
-
-/** The three promises stack bottom-right on the stone and decode in order. */
-export function StatueCallouts() {
-  const root = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ paused: true });
-      tl.fromTo('.hud-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'power2.inOut', stagger: 0.12 }, 0);
-      gsap.utils.toArray<HTMLElement>('.hud-label', el).forEach((label, i) => {
-        const at = 0.12 + i * 0.16;
-        tl.fromTo(label, { opacity: 0 }, { opacity: 1, duration: 0.05 }, at);
-        label.querySelectorAll<HTMLElement>('[data-text]').forEach((line, j) => {
-          tl.fromTo(
-            line,
-            { scrambleText: { text: ' ', chars: 'upperCase' } },
-            { scrambleText: { text: line.dataset.text!, chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ·/', speed: 0.6 }, duration: 0.3, ease: 'none' },
-            at + j * 0.04
-          );
-        });
-      });
-      const set = (g: number) => tl.progress(phase(g, ANNOTATE[0], ANNOTATE[1]));
-      set(playhead.get());
-      return playhead.on('change', set);
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <div ref={root} className="hud" aria-hidden="true">
-      {CALLOUTS.map((c) => (
-        <div key={c.id} className="hud-label">
-          <span className="hud-rule" />
-          <div className="hud-label__n" data-text={c.n}>
-            {c.n}
-          </div>
-          <div className="hud-label__title" data-text={c.title}>
-            {c.title}
-          </div>
-          <div className="hud-label__body" data-text={c.body}>
-            {c.body}
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

@@ -50,12 +50,12 @@ export const SCENES = [
   { id: 'hero', index: '01', nav: 'Hero', title: 'Antique, rewired', label: 'HERO', glyph: 'prism', enter: [0, 0.09], span: [0, 0.085], jump: 0 },
   { id: 'studio', index: '02', nav: 'Studio', title: 'Enter the studio', label: 'STUDIO', glyph: 'arch', enter: [0.08, 0.2], span: [0.085, 0.185], jump: 0.135 },
   { id: 'pillars', index: '03', nav: 'Pillars', title: 'Four keys, one studio', label: 'PILLARS', glyph: 'keycap', enter: [0.18, 0.295], localMax: 1.25, exit: [0.265, 0.295], span: [0.185, 0.28], jump: 0.24 },
-  { id: 'why', index: '04', nav: 'Why us', title: 'Why choose us', label: 'WHY US', glyph: 'lens', enter: [0.275, 0.35], exit: [0.362, 0.376], span: [0.28, 0.365], jump: 0.335 },
+  { id: 'why', index: '04', nav: 'Why us', title: 'Why choose us', label: 'WHY US', glyph: 'lens', enter: [0.275, 0.365], localMax: 1.2, exit: [0.368, 0.372], span: [0.28, 0.365], jump: 0.335 },
   { id: 'diagnosis', index: '05', nav: 'Problems', title: 'The diagnosis', label: 'DIAGNOSIS', glyph: 'alert', enter: [0.365, 0.44], exit: [0.448, 0.468], span: [0.365, 0.448], jump: 0.42 },
   { id: 'proposition', index: '06', nav: 'Pricing', title: 'Three ways in', label: 'WORK WITH US', glyph: 'tube', enter: [0.445, 0.51], exit: [0.525, 0.545], span: [0.448, 0.528], jump: 0.505 },
   { id: 'session', index: '07', nav: 'Meet', title: 'Pull up a chair', label: 'SESSION', glyph: 'call', enter: [0.525, 0.59], exit: [0.595, 0.615], span: [0.528, 0.598], jump: 0.565 },
-  { id: 'works', index: '08', nav: 'Work', title: 'Selected work', label: 'WORKS', glyph: 'frame', enter: [0.595, 0.72], exit: [0.715, 0.735], span: [0.598, 0.72], jump: 0.66 },
-  { id: 'manifesto', index: '09', nav: 'Manifesto', title: 'What we believe', label: 'MANIFESTO', glyph: 'ink', enter: [0.715, 0.785], exit: [0.785, 0.805], span: [0.72, 0.79], jump: 0.76 },
+  { id: 'works', index: '08', nav: 'Work', title: 'Selected work', label: 'WORKS', glyph: 'frame', enter: [0.595, 0.735], localMax: 1.12, exit: [0.752, 0.762], span: [0.598, 0.72], jump: 0.66 },
+  { id: 'manifesto', index: '09', nav: 'Manifesto', title: 'What we believe', label: 'MANIFESTO', glyph: 'ink', enter: [0.744, 0.795], exit: [0.792, 0.806], span: [0.72, 0.79], jump: 0.76 },
   { id: 'clients', index: '10', nav: 'Clients', title: 'Departures', label: 'CLIENTS', glyph: 'plane', enter: [0.785, 0.84], exit: [0.84, 0.86], span: [0.79, 0.845], jump: 0.825 },
   { id: 'testimonials', index: '11', nav: 'Reviews', title: 'Word on the street', label: 'TESTIMONIALS', glyph: 'diamond', enter: [0.84, 0.895], exit: [0.895, 0.915], span: [0.845, 0.898], jump: 0.875 },
   { id: 'faq', index: '12', nav: 'FAQs', title: 'Ask the machine', label: 'FAQS', glyph: 'prompt', enter: [0.895, 0.942], exit: [0.948, 0.962], span: [0.898, 0.95], jump: 0.925 },
@@ -81,8 +81,12 @@ export const sceneAt = (p: number): SceneDef =>
 export const STRETCH: { from: number; to: number; factor: number }[] = [
   // The four pillars: keys, word, object and info need time for the eye.
   { from: 0.185, to: 0.28, factor: 1.9 },
+  // Why us hands over: the cards gather into one white page.
+  { from: 0.348, to: 0.365, factor: 2.4 },
   // The diagnosis: five problems and five answers, a ledger written row by row.
   { from: 0.365, to: 0.448, factor: 3.2 },
+  // The session: the Join pill grows into the call, then the call holds.
+  { from: 0.528, to: 0.586, factor: 1.3 },
 ];
 
 /** Total scroll track height. Long enough that each scene breathes. */

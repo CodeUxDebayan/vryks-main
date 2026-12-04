@@ -191,7 +191,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                 whiteSpace: 'nowrap',
               }}
             >
-              CLIENT TERMINAL · KOLKATA
+              CLIENT TERMINAL KOLKATA
             </div>
           </div>
         </div>
@@ -541,7 +541,6 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             letterSpacing: '0.28em',
             textTransform: 'uppercase',
             color: '#dfb757',
-            textShadow: '0 2px 16px rgba(0,0,0,0.9)',
           }}
         >
           <motion.span

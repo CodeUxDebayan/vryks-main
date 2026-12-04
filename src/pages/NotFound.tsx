@@ -160,7 +160,7 @@ export function NotFoundPage() {
               boxShadow: '0 0 8px #eaff00',
             }}
           />
-          <span>ERR_404 · OFF ROUTE</span>
+          <span>Error 404. Off route.</span>
         </div>
       </header>
 
@@ -322,7 +322,7 @@ export function NotFoundPage() {
         }}
       >
         <span>VRYKS // SIGNAL ARCHIVE</span>
-        <span>BOM · DXB · LON · NYC</span>
+        <span>BOM  DXB  LON  NYC</span>
       </footer>
     </main>
   );

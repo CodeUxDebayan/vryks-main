@@ -10,14 +10,14 @@ import { MONO_FONT } from '../lib/fonts';
    12 — FAQ (100VH · TUI ASCII + IN-FRAME COMMANDS + GEMINI HOVER AI INPUT)
    ═══════════════════════════════════════════════════════════════════════ */
 const FAQ_COMMANDS: Record<string, string[]> = {
-  help: ['Available commands: services · timeline · pricing · process · global · stack · contact · clear'],
+  help: ['Available commands: services, timeline, pricing, process, global, stack, contact, clear'],
   services: [
     'Production → films, shoots, reels, scripts',
     'Technology → web, WebGL, funnels, automation',
     'Design → UI/UX, art direction, motion, 3D',
     'Branding → strategy, identity, voice, personal brands',
   ],
-  timeline: ['Sprints ship in 4–8 weeks. Retainers start producing in week 2. Every enquiry gets a reply within 24 hours.'],
+  timeline: ['Sprints ship in 4 to 8 weeks. Retainers start producing in week 2. Every enquiry gets a reply within 24 hours.'],
   pricing: ['Scoped per project after a working session. Sprints are fixed-fee. Retainers are monthly. No surprise invoices. Ever.'],
   process: [
     '01 Diagnose → positioning & funnel audit',
@@ -27,8 +27,8 @@ const FAQ_COMMANDS: Record<string, string[]> = {
   ],
   global: ['Based in Kolkata, India. We work with clients remotely, in your time zone, not ours.'],
   stack: [
-    'Next.js · React · TypeScript · Supabase · PostgreSQL',
-    'GSAP · Three.js · Figma · Vercel',
+    'Next.js, React, TypeScript, Supabase, PostgreSQL',
+    'GSAP, Three.js, Figma, Vercel',
     'LLMs (including Claude) for research, automation and internal tools',
   ],
   contact: ['__CONTACT__'],
@@ -54,7 +54,7 @@ function resolveAiPrompt(
   if (/\b(service|services|offer|deliver|build|design|film|video|brand|branding|marketing|shoot|production|web|website|funnel|ui|ux|3d)\b/i.test(q)) {
     return {
       out: [
-        `[${model} · ${mode}] One studio across four pillars:`,
+        `[${model}, ${mode}] One studio across four pillars:`,
         ...FAQ_COMMANDS.services,
       ],
     };
@@ -62,29 +62,29 @@ function resolveAiPrompt(
   if (/\b(price|pricing|cost|budget|fee|rate|quote|money|much|expensive|retainer|sprint|partner|pay)\b/i.test(q)) {
     return {
       out: [
-        `[${model} · ${mode}] Pricing breakdown:`,
-        'Fixed-fee Sprints (4–8 wks), monthly Engine retainers, or embedded Partner quarters — scoped after a free 30-min working session.',
+        `[${model}, ${mode}] Pricing breakdown:`,
+        'Fixed-fee Sprints (4 to 8 wks), monthly Engine retainers, or embedded Partner quarters. Scoped after a free 30-minute working session.',
       ],
     };
   }
   if (/\b(time|timeline|long|fast|speed|week|days|deadline|turnaround|schedule|deliver)\b/i.test(q)) {
     return {
-      out: [`[${model} · ${mode}] ${FAQ_COMMANDS.timeline[0]}`],
+      out: [`[${model}, ${mode}] ${FAQ_COMMANDS.timeline[0]}`],
     };
   }
   if (/\b(process|work|workflow|how|steps?|audit|method|start|approach)\b/i.test(q)) {
     return {
-      out: [`[${model} · ${mode}] Studio execution pipeline:`, ...FAQ_COMMANDS.process],
+      out: [`[${model}, ${mode}] Studio execution pipeline:`, ...FAQ_COMMANDS.process],
     };
   }
   if (/\b(where|global|location|city|cities|timezone|country|remote|mumbai|dubai|london|nyc|ny)\b/i.test(q)) {
     return {
-      out: [`[${model} · ${mode}] ${FAQ_COMMANDS.global[0]}`],
+      out: [`[${model}, ${mode}] ${FAQ_COMMANDS.global[0]}`],
     };
   }
   if (/\b(stack|tech|tool|tools|react|next|webflow|framer|three|webgl|figma|gsap|hubspot)\b/i.test(q)) {
     return {
-      out: [`[${model} · ${mode}] Core engineering & motion stack:`, ...FAQ_COMMANDS.stack],
+      out: [`[${model}, ${mode}] Core engineering & motion stack:`, ...FAQ_COMMANDS.stack],
     };
   }
   if (/\b(contact|email|mail|reach|talk|call|book|session|hire|project|meet)\b/i.test(q)) {
@@ -93,7 +93,7 @@ function resolveAiPrompt(
   if (/\b(hi|hello|hey|yo|who|vryks|about|team|founder)\b/i.test(q)) {
     return {
       out: [
-        `[${model}] We are VRYKS — Art, Philosophy & Science. One founder-led studio building brands like cinema and funnels like engineering.`,
+        `[${model}] We are VRYKS: art, philosophy and science. One founder-led studio building brands like cinema and funnels like engineering.`,
       ],
     };
   }
@@ -147,7 +147,6 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
         margin: '0 0 1.1rem 0',
         opacity: headP,
         transform: `translateY(${(1 - headP) * 24}px)`,
-        textShadow: '0 6px 28px rgba(0,0,0,0.85)',
         cursor: 'default',
       }}
     >
@@ -171,7 +170,7 @@ const AI_MODELS = ['Studio', 'Cinema', 'Brand', 'Funnel'] as const;
 
 export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   const [history, setHistory] = useState<{ cmd: string; meta?: string; out: string[]; unknown?: boolean }[]>([
-    { cmd: 'help', meta: 'Studio · Normal', out: FAQ_COMMANDS.help },
+    { cmd: 'help', meta: 'Studio, Normal', out: FAQ_COMMANDS.help },
   ]);
   const [input, setInput] = useState('');
   const [hasEntered, setHasEntered] = useState(false);
@@ -220,7 +219,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
     const cleaned = raw.trim();
     if (!cleaned) return;
     setOpenMenu(null);
-    const tag = `${model} · ${mode}`;
+    const tag = `${model}, ${mode}`;
     if (cleaned.toLowerCase() === 'clear') {
       setHistory([]);
       setInput('');
@@ -295,7 +294,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
               <span style={{ marginLeft: '12px', color: '#f8fafc', fontWeight: 600 }}>vryks@studio: ~/faq</span>
             </div>
             <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.6, repeat: Infinity }} style={{ color: '#22c55e', fontSize: '11px' }}>
-              ● TUI // GUI · {model}
+              TUI // GUI, {model}
             </motion.span>
           </div>
 
@@ -322,7 +321,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                 }}
               >
                 <span style={{ color: '#eaff00', fontWeight: 600 }}>
-                  ┌─ VRYKS OS // WE ARE ART · PHILOSOPHY · SCIENCE ─┐
+                  ┌─ VRYKS OS // WE ARE ART, PHILOSOPHY, SCIENCE ─┐
                 </span>
                 <span style={{ color: '#eaff00' }}>creation-of-adam.ascii</span>
               </div>
@@ -436,7 +435,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                               <a href="mailto:contact@vryks.com" style={{ color: '#eaff00', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer' }}>
                                 contact@vryks.com
                               </a>{' '}
-                              — or jump back to book a working session.
+                              or jump back and book a working session.
                             </>
                           ) : (
                             line

@@ -1,12 +1,12 @@
 /**
  * A full-screen curtain drawn in one fragment shader: ink spreads across the
- * frame as halftone dots or as a burning noise front, holds, then recedes along
- * a different pattern to reveal the next scene. Rendered at reduced resolution
+ * frame as halftone dots, a burning noise front or a liquid flood of the next
+ * scene's colour, holds, then recedes to reveal the next scene. Rendered at reduced resolution
  * (the pattern is soft or dotted, so the upscale is invisible) and only while a
  * dissolve is on screen.
  */
 
-export type DissolvePattern = 'halftone' | 'burn';
+export type DissolvePattern = 'halftone' | 'burn' | 'liquid';
 
 const VERT = `
 attribute vec2 p;
@@ -20,7 +20,7 @@ varying vec2 vUv;
 uniform vec2 uRes;
 uniform float uCover;   // 0 = clear, 1 = fully inked (closing half)
 uniform float uReveal;  // 0 = fully inked, 1 = clear (opening half)
-uniform float uMode;    // 0 halftone, 1 burn
+uniform float uMode;    // 0 halftone, 1 burn, 2 liquid
 uniform vec3 uInk;
 uniform vec3 uEdge;
 
@@ -58,6 +58,16 @@ void main() {
     float r = cover * (1.0 - reveal);
     inked = smoothstep(r + 0.04, r - 0.04, d);
     edge = (r > 0.02 && r < 0.6) ? 0.18 * (1.0 - r) : 0.0;
+  } else if (uMode > 1.5) {
+    // Liquid: the next scene's colour wells up from the vanishing point and
+    // floods outward along a warped, slowly churning front. No edge colour;
+    // once it has covered the frame it simply lets go over the next scene.
+    vec2 c = vec2(0.5 * aspect, 0.5);
+    vec2 w = vec2(fbm(uv * 2.2 + uCover * 1.6), fbm(uv * 2.2 + 5.2 - uCover * 1.3)) - 0.5;
+    vec2 q = uv + w * 0.32;
+    float field = length(q - c) / (0.62 * aspect) + (fbm(uv * 3.1 - uCover) - 0.5) * 0.22;
+    float t = uCover * 1.45 - 0.08;
+    inked = smoothstep(field - 0.035, field + 0.035, t) * (1.0 - uReveal);
   } else {
     // Burn: a noise front with a hot edge just ahead of the ink.
     float tIn = uCover * 1.25 - 0.1;
@@ -88,7 +98,7 @@ export class DissolveCurtain {
     const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
     if (!gl) throw new Error('WebGL unavailable');
     this.gl = gl;
-    this.mode = pattern === 'burn' ? 1 : 0;
+    this.mode = pattern === 'burn' ? 1 : pattern === 'liquid' ? 2 : 0;
 
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type)!;
@@ -114,10 +124,13 @@ export class DissolveCurtain {
     for (const name of ['uRes', 'uCover', 'uReveal', 'uMode', 'uInk', 'uEdge']) {
       this.uniforms[name] = gl.getUniformLocation(prog, name);
     }
-    gl.uniform3f(this.uniforms.uInk, 0.02, 0.02, 0.024);
+    // The liquid floods in the manifesto's blue, so the hand-over has no seam.
+    if (this.mode === 2) gl.uniform3f(this.uniforms.uInk, 14 / 255, 42 / 255, 1.0);
+    else gl.uniform3f(this.uniforms.uInk, 0.02, 0.02, 0.024);
     // Halftone edges print in lime; the burn edge glows warm, like film catching.
     if (this.mode === 0) gl.uniform3f(this.uniforms.uEdge, 0.92, 1.0, 0.0);
-    else gl.uniform3f(this.uniforms.uEdge, 1.0, 0.55, 0.16);
+    else if (this.mode === 1) gl.uniform3f(this.uniforms.uEdge, 1.0, 0.55, 0.16);
+    else gl.uniform3f(this.uniforms.uEdge, 14 / 255, 42 / 255, 1.0);
     gl.uniform1f(this.uniforms.uMode, this.mode);
 
     this.resize();

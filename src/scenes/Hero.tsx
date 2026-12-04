@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useTransform, useMotionValueEvent, cubicBezier, type MotionValue } from 'motion/react';
-import { PrismHeroScene } from '../gl/PrismHeroScene';
+import { useState } from 'react';
+import { motion, useTransform, cubicBezier, type MotionValue } from 'motion/react';
 import { setCursor } from '../components/CustomCursor';
 import Text3DFlip, { HeaderHoverContext } from '../components/ui/text-3d-flip';
 import { jumpToScene, playhead } from '../experience/stage';
 import { sceneById } from '../experience/scenes';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { StatueReveal, StatueCallouts } from './HeroStatue';
+import { StatueReveal } from './HeroStatue';
 
 const expoOut = cubicBezier(0.16, 1, 0.3, 1);
 
@@ -107,24 +106,17 @@ export function HeroScene() {
   const isMobile = useIsMobile();
   const progress = useTransform(playhead, [0, 0.09], [0, 1]);
   const studio = useTransform(playhead, [0.08, 0.2], [0, 1]);
-  const [prismActive, setPrismActive] = useState(true);
   const [hovered, setHovered] = useState(false);
-  useMotionValueEvent(progress, 'change', (p) => setPrismActive(p <= 0.05));
 
-  // Stage 1: the prism field gives way to the statue, which builds itself from fragments.
-  const prismOpacity = useTransform(progress, [0, 0.08], [1, 0]);
-  const bgIn = useTransform(progress, [0.02, 0.05], [0, 1]);
-  const bgOut = useTransform(studio, [0.16, 0.32], [1, 0]);
-  const bgOpacity = useTransform([bgIn, bgOut], ([i, o]: number[]) => i * o);
-  const bgVisibility = useTransform(bgOpacity, (o) => (o < 0.005 ? 'hidden' : 'visible'));
-  // Leaving for the studio: the camera pushes into the glowing visor until its
-  // light is all that is left. Transform only, no blur.
-  const bgScale = useTransform(studio, (s) => 1 + Math.min(1, Math.max(0, s / 0.32)) ** 2.6 * 7);
-  const [visor, setVisor] = useState<[number, number]>([window.innerWidth * 0.75, window.innerHeight * 0.38]);
-  const onVisor = useCallback((x: number, y: number) => setVisor([x, y]), []);
+  // The statue holds the frame in full light, then the whole set slides off to
+  // the left as the studio arrives from the right.
+  const slide = useTransform(studio, [0, 0.18], [0, -100], { ease: cubicBezier(0.76, 0, 0.24, 1) });
+  const bgX = useTransform(slide, (v) => `${v}vw`);
+  const bgVisibility = useTransform(studio, (s) => (s > 0.2 ? 'hidden' : 'visible'));
+  const bgFade = useTransform(studio, [0.02, 0.17], [1, 0], { ease: cubicBezier(0.5, 0, 0.75, 0) });
 
-  const contentOpacity = useTransform(progress, [0.06, 0.16, 0.7, 0.95], [0, 1, 1, 0]);
-  const contentEvents = useTransform(progress, (p) => (p > 0.06 && p < 0.95 ? 'auto' : 'none'));
+  const contentOpacity = useTransform(progress, [0.06, 0.16], [0, 1]);
+  const contentEvents = useTransform([progress, studio], ([p, st]: number[]) => (p > 0.06 && st < 0.05 ? 'auto' : 'none'));
   const headerLeft = useTransform(progress, [0.06, 0.21], ['50%', '0%'], { ease: expoOut });
   const headerTop = useTransform(progress, [0.06, 0.21], ['36vh', 'calc(14vh - 20px)'], { ease: expoOut });
   const subOpacity = useTransform(progress, [0.21, 0.47], [0, 1]);
@@ -135,54 +127,8 @@ export function HeroScene() {
   const extraY = useTransform(progress, [0.47, 0.73], [14, 0], { ease: expoOut });
   const ctaEvents = useTransform(progress, (p) => (p > 0.6 ? 'auto' : 'none'));
 
-  // Breathing light on the statue, sped up by quick pointer moves. Runs on an
-  // overlay's opacity so the compositor does the work, and sleeps off-screen.
-  const shadeRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    let speed = 0.25;
-    let phaseT = 0;
-    let lastPos: { x: number; y: number } | null = null;
-    const onMove = (e: PointerEvent) => {
-      if (lastPos) {
-        const dist = Math.hypot(e.clientX - lastPos.x, e.clientY - lastPos.y);
-        if (dist > 18) speed = Math.min(3.5, speed + (dist - 18) ** 1.4 * 0.008);
-      }
-      lastPos = { x: e.clientX, y: e.clientY };
-    };
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (document.hidden || !shadeRef.current || studio.get() > 0.34) return;
-      speed += (0.25 - speed) * Math.min(1, dt * 1.8);
-      phaseT += speed * dt * 1.2;
-      shadeRef.current.style.opacity = (0.1 - Math.sin(phaseT) * 0.1).toFixed(3);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', onMove);
-    };
-  }, [studio]);
-
   return (
     <>
-      {/* Prism field: the light that opens the film */}
-      <motion.div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none', overflow: 'hidden', opacity: prismOpacity }}>
-        <PrismHeroScene active={prismActive} />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(5,5,8,0.52) 100%), linear-gradient(to bottom, rgba(4,4,7,0.18) 0%, transparent 25%, transparent 78%, #050505 100%)',
-          }}
-        />
-      </motion.div>
-
       {/* The statue: antique stone, a sci-fi eye */}
       <motion.div
         aria-hidden="true"
@@ -192,10 +138,9 @@ export function HeroScene() {
           zIndex: 5,
           pointerEvents: 'none',
           overflow: 'hidden',
-          opacity: bgOpacity,
           visibility: bgVisibility,
-          scale: bgScale,
-          transformOrigin: `${visor[0]}px ${visor[1]}px`,
+          x: bgX,
+          opacity: bgFade,
         }}
       >
         <div
@@ -207,31 +152,20 @@ export function HeroScene() {
             transform: 'translate(-50%, -50%)',
           }}
         >
-          <StatueReveal mobile={isMobile} onVisor={onVisor} />
-          <div ref={shadeRef} style={{ position: 'absolute', inset: 0, background: '#000', opacity: 0.1 }} />
+          <StatueReveal mobile={isMobile} />
         </div>
-
-        {!isMobile && <StatueCallouts />}
+        {/* Only a floor shade under the copy, so the statue stays fully lit. */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 3px)',
-            opacity: 0.65,
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(ellipse at 25% 45%, rgba(5,5,5,0.22) 0%, rgba(5,5,5,0.08) 65%, rgba(5,5,5,0.42) 100%), linear-gradient(to bottom, rgba(5,5,5,0.14) 0%, transparent 40%, rgba(5,5,5,0.44) 88%, #050505 100%)',
+            background: 'linear-gradient(to bottom, transparent 62%, rgba(5,5,5,0.5) 100%)',
           }}
         />
       </motion.div>
 
       {/* Copy */}
-      <motion.div style={{ opacity: contentOpacity, position: 'absolute', inset: 0, zIndex: 10, pointerEvents: contentEvents }}>
+      <motion.div style={{ opacity: contentOpacity, x: bgX, position: 'absolute', inset: 0, zIndex: 10, pointerEvents: contentEvents }}>
         <motion.div
           aria-hidden="true"
           style={{

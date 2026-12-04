@@ -1,13 +1,19 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
-import { GLYPHS } from '../experience/glyphs';
 import { prefersReducedMotion, startScroll, stopScroll } from '../experience/stage';
 
-gsap.registerPlugin(DrawSVGPlugin);
+const CRITICAL_IMAGES = ['/hero-bg.webp', '/v-icon.png', '/door.webp'];
+/** Fetched and decoded behind the hero so later scenes never pop in empty. */
+const WARM_IMAGES = ['/ace.webp', '/lego.webp', '/puzzle.webp', '/dice.webp', '/why-choose-us.webp', '/why-choose-us-car.webp', '/three-models.webp', '/meadow-dark.webp'];
 
-const CRITICAL_IMAGES = ['/hero-bg.webp', '/v-icon.png'];
-const MIN_MS = 1100;
+const warm = () =>
+  WARM_IMAGES.forEach((src) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    img.decode?.().catch(() => {});
+  });
+const MIN_MS = 1800;
 const MAX_MS = 4000;
 
 function preload(onProgress: (p: number) => void) {
@@ -24,10 +30,14 @@ function preload(onProgress: (p: number) => void) {
   ];
   let done = 0;
   jobs.forEach((j) => j.then(() => onProgress(++done / jobs.length)));
-  return Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, MAX_MS))]);
+  return Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, MAX_MS))]).then(warm);
 }
 
-/** Opening title: counts real asset loading, draws the V, then lifts like a curtain. */
+/**
+ * Opening: a boot screen. The V sits alone on black over a thin progress bar
+ * that fills as real assets load; when it is full the V and the bar fade
+ * together and the screen lifts onto the wordmark.
+ */
 export function Preloader({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -41,24 +51,23 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     }
     stopScroll();
     const q = gsap.utils.selector(el);
-    const count = { v: 0 };
-    const counter = q('.preloader__count')[0] as HTMLElement;
-    const render = () => (counter.textContent = String(Math.round(count.v)).padStart(3, '0'));
+    const fill = q('.boot__fill');
     const started = performance.now();
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(q('.preloader__v'), { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 1.1, ease: 'expo.inOut' });
-      preload((p) => gsap.to(count, { v: p * 100, duration: 0.5, ease: 'power2.out', onUpdate: render, overwrite: true })).then(() => {
+      gsap.fromTo(q('.boot__logo'), { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' });
+      gsap.fromTo(q('.boot__bar'), { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.5, ease: 'power2.out' });
+      preload((p) => gsap.to(fill, { scaleX: p, duration: 0.6, ease: 'power2.out', overwrite: true })).then(() => {
         const wait = Math.max(0, MIN_MS - (performance.now() - started)) / 1000;
         gsap
           .timeline({ delay: wait })
-          .to(count, { v: 100, duration: 0.35, ease: 'power2.out', onUpdate: render })
-          .to(q('.preloader__mark'), { yPercent: -40, opacity: 0, duration: 0.6, ease: 'expo.in' }, '+=0.05')
+          .to(fill, { scaleX: 1, duration: 0.45, ease: 'power2.inOut' })
+          .to(q('.boot'), { opacity: 0, duration: 0.5, ease: 'power2.in' }, '+=0.25')
+          .to(el, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, '-=0.1')
           .call(() => {
             startScroll();
             onDone();
-          })
-          .to(el, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.05, ease: 'expo.inOut' }, '<-0.1')
+          }, undefined, '-=0.35')
           .set(el, { display: 'none' });
       });
     }, el);
@@ -69,11 +78,11 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 
   return (
     <div ref={root} className="vryks-preloader" role="status" aria-label="Loading VRYKS">
-      <div className="preloader__mark">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path className="preloader__v" d={GLYPHS.mark} />
-        </svg>
-        <span className="preloader__count">000</span>
+      <div className="boot">
+        <img className="boot__logo" src="/v-icon.png" alt="" draggable={false} />
+        <span className="boot__bar" aria-hidden="true">
+          <span className="boot__fill" />
+        </span>
       </div>
     </div>
   );
