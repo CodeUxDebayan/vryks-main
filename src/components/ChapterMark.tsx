@@ -8,6 +8,9 @@ import { TRANSITIONS } from '../experience/transitions';
 
 gsap.registerPlugin(MorphSVGPlugin);
 
+/** The glyph's colour in each scene, in film order; it eases between them. */
+const SCENE_COLOURS = ['#eaff00', '#00f0ff', '#8a9099', '#2f6bff', '#ffd400', '#ff3b3b', '#ffffff', '#2ee86a', '#ff8a1f', '#eaff00', '#d9d9d9', '#ff3b3b', '#ffffff'];
+
 /** Where each scene's glyph morphs into the next: the transition window, or a beat around the boundary. */
 const MORPHS = SCENES.slice(0, -1).map((from, i) => {
   const to = SCENES[i + 1];
@@ -19,8 +22,8 @@ const MORPHS = SCENES.slice(0, -1).map((from, i) => {
 /**
  * The thread through the film: a small glyph on the left edge. Between scenes
  * it morphs from one chapter's symbol into the next, scrubbed by the scroll,
- * and its colour turns slowly round the wheel as the page goes by, so the
- * page reads as one journey rather than a run of sections.
+ * and takes each scene's colour, so the page reads as one journey rather than
+ * a run of sections.
  */
 export function ChapterMark() {
   const path = useRef<SVGPathElement>(null);
@@ -36,10 +39,9 @@ export function ChapterMark() {
       tl.set(el, { attr: { d: GLYPHS[SCENES[0].glyph] } }, 0);
       MORPHS.forEach((m) => tl.to(el, { morphSVG: { shape: GLYPHS[m.to.glyph], type: 'rotational' }, duration: m.end - m.start, ease: 'power2.inOut' }, m.start));
       tl.set({}, {}, 1);
-      // Lime at the top of the page, a full turn of hue by the end.
       const set = (g: number) => {
         tl.time(g);
-        el.style.stroke = `hsl(${((68 + g * 300) % 360).toFixed(1)} 92% 62%)`;
+        el.style.stroke = SCENE_COLOURS[SCENES.indexOf(sceneAt(g) as (typeof SCENES)[number])] ?? '#eaff00';
       };
       set(playhead.get());
       return playhead.on('change', set);

@@ -42,7 +42,6 @@ export const TRANSITIONS: TransitionDef[] = [
   { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.626] },
   { from: 'works', to: 'manifesto', kind: 'dissolve', pattern: 'liquid', window: [0.737, 0.762] },
   { from: 'manifesto', to: 'clients', kind: 'shutter', shutter: 'doors', title: true, window: [0.782, 0.81] },
-  { from: 'clients', to: 'testimonials', kind: 'dissolve', pattern: 'halftone', window: [0.837, 0.866] },
   { from: 'testimonials', to: 'faq', kind: 'crt', window: [0.892, 0.918] },
   { from: 'faq', to: 'contact', kind: 'morph', shape: 'vmark', window: [0.945, 0.972] },
 ];

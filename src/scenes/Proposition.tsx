@@ -153,9 +153,9 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
         opacity: sectionOpacity,
       }}
     >
-      {/* Full-bleed Work With Us Background (/three-models.webp) darkened for crisp cyan contrast */}
+      {/* A curve of blue light behind the glass, so the cards have something to refract. */}
       <img
-        src="/three-models.webp"
+        src="/pricing-bg.webp"
         alt=""
         aria-hidden="true"
         decoding="async"
@@ -168,8 +168,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           height: '100%',
           objectFit: 'cover',
           objectPosition: 'center',
-          opacity: 0.44,
-          filter: 'brightness(0.68) contrast(1.1) saturate(1.08)',
+          opacity: 1,
           pointerEvents: 'none',
           userSelect: 'none',
         }}
@@ -180,7 +179,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse at 50% 42%, rgba(8, 22, 42, 0.28) 0%, rgba(0, 0, 0, 0.78) 72%, rgba(0, 0, 0, 0.94) 100%)',
+            'radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%)',
           pointerEvents: 'none',
         }}
       />

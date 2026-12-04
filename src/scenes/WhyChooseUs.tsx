@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { FOUNDERS } from '../data/studio';
-import { JOURNAL_BACKDROPS, JOURNAL_PAPER, journalPage, mixHex } from './journal';
+import { JOURNAL_PAPER, JOURNAL_ROOM, journalPage, mixHex } from './journal';
 
 /* ─── Assets ──────────────────────────────────────────────────────────
    The plate and the car are separate exports of the same 16:9 frame, so
@@ -25,25 +25,25 @@ const REASONS = [
   {
     id: '01',
     title: 'Aggressive by design',
-    tone: 'linear-gradient(160deg, #eaff00 0%, #b8f36a 34%, #6ee7c8 72%, #93c5fd 100%)',
+    tone: 'linear-gradient(160deg, #b8cc00 0%, #7fb83e 34%, #3aa88f 72%, #4f7fb8 100%)',
     body: 'We build positioning that takes lanes, not seats.',
   },
   {
     id: '02',
     title: 'Film-grade craft',
-    tone: 'linear-gradient(170deg, #fde68a 0%, #fb923c 40%, #f472b6 100%)',
+    tone: 'linear-gradient(170deg, #d9a93c 0%, #d9661f 40%, #c2457f 100%)',
     body: 'Every frame art-directed. Every pixel accountable.',
   },
   {
     id: '03',
     title: 'Funnel-first',
-    tone: 'linear-gradient(160deg, #6ee7f9 0%, #9ae6b4 50%, #fef08a 100%)',
+    tone: 'linear-gradient(160deg, #2fb3c9 0%, #5fae7a 50%, #c9b23a 100%)',
     body: 'Beautiful is the baseline. Revenue is the brief.',
   },
   {
     id: '04',
     title: 'Founder-led crew',
-    tone: 'linear-gradient(160deg, #fdba74 0%, #fb7185 55%, #f9a8d4 100%)',
+    tone: 'linear-gradient(160deg, #d98a3e 0%, #d14a5c 55%, #b5578f 100%)',
     body: 'Three founders across strategy, creative and code. On every project.',
   },
 ];
@@ -126,7 +126,7 @@ function ReasonCard({ reason, compact = false }: { reason: (typeof REASONS)[numb
       <span className="wy-card__numeral" aria-hidden="true">
         {reason.id}
       </span>
-      <span className="wy-card__paper" aria-hidden="true" />
+      <span className="wy-card__paper" aria-hidden="true" style={{ background: JOURNAL_PAPER }} />
     </article>
   );
 }
@@ -203,8 +203,6 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
   const plateY = useTransform(sy, [-1, 1], [8, -8]);
   const carX = useTransform(sx, [-1, 1], [26, -26]);
   const carY = useTransform(sy, [-1, 1], [16, -16]);
-  const headX = useTransform(sx, [-1, 1], [38, -38]);
-  const headY = useTransform(sy, [-1, 1], [22, -22]);
   const cardX = useTransform(sx, [-1, 1], [8, -8]);
 
   /* The car's float: a slow sine on a clock, read twice, once as height and
@@ -243,7 +241,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
         width: '100%',
         height: '100%',
         overflow: 'hidden',
-        background: mixHex('#04040a', JOURNAL_BACKDROPS[0], room),
+        background: mixHex('#04040a', JOURNAL_ROOM, room),
         opacity: sceneIn,
       }}
     >
@@ -289,8 +287,6 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
             zIndex: 1,
             textAlign: 'center',
             opacity: headerIn,
-            x: headX,
-            y: headY,
             scale: headScale,
             transformOrigin: '66% 40%',
             pointerEvents: 'none',

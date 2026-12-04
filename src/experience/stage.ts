@@ -53,6 +53,19 @@ export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Boots smooth scrolling against the given track. Returns a teardown. */
+/**
+ * Resting points: when scrolling stops inside a zone, the page eases onto
+ * its point. Used for the call, so the incoming call and the call window each
+ * hold still instead of passing by mid-motion.
+ */
+const SNAPS: { zone: [number, number]; to: number }[] = [
+  // Session: the incoming call with its Join pill.
+  { zone: [0.537, 0.556], to: 0.5458 },
+  // Session: the call window, fully built.
+  { zone: [0.556, 0.577], to: 0.572 },
+];
+let snapping = false;
+
 export function startStage(el: HTMLElement) {
   track = el;
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
@@ -69,7 +82,25 @@ export function startStage(el: HTMLElement) {
   if (locked) lenis.stop();
 
   const sync = () => playhead.set(toAuthored(Math.min(1, Math.max(0, window.scrollY / Math.max(1, trackLength())))));
-  lenis.on('scroll', sync);
+  let idle = 0;
+  const settle = () => {
+    if (snapping || !lenis || reduced) return;
+    const g = playhead.get();
+    const snap = SNAPS.find((x) => g >= x.zone[0] && g <= x.zone[1]);
+    if (!snap || Math.abs(g - snap.to) < 0.0006) return;
+    snapping = true;
+    lenis.scrollTo(toScroll(snap.to) * trackLength(), {
+      duration: 0.9,
+      easing: (t) => 1 - (1 - t) ** 4,
+      onComplete: () => (snapping = false),
+    });
+    window.setTimeout(() => (snapping = false), 1200);
+  };
+  lenis.on('scroll', () => {
+    sync();
+    window.clearTimeout(idle);
+    idle = window.setTimeout(settle, 160);
+  });
   sync();
 
   const tick = (time: number) => lenis?.raf(time * 1000);
@@ -102,7 +133,10 @@ export function jumpToScene(progress: number) {
   const target = toScroll(Math.min(1, Math.max(0, progress))) * trackLength();
   const distance = Math.abs(progress - playhead.get());
 
-  if (distance > CUT_DISTANCE && cutHandler && !prefersReducedMotion()) {
+  // Any jump into another scene is a cut: the curtain closes here and opens
+  // there, so the page never fast-forwards through the scenes in between.
+  const crossesScenes = sceneAt(progress).id !== sceneAt(playhead.get()).id;
+  if ((distance > CUT_DISTANCE || crossesScenes) && cutHandler) {
     cutHandler(sceneAt(progress), () => lenis?.scrollTo(target, { immediate: true, force: true }));
     return;
   }

@@ -195,7 +195,6 @@ const AI_MODELS = ['Studio', 'Cinema', 'Brand', 'Funnel'] as const;
 
 export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   const [history, setHistory] = useState<{ cmd: string; meta?: string; out: string[]; unknown?: boolean }[]>([
-    { cmd: 'help', meta: 'Studio, Normal', out: FAQ_COMMANDS.help },
   ]);
   const [input, setInput] = useState('');
   const [hasEntered, setHasEntered] = useState(false);
@@ -345,14 +344,6 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
               </div>
             </div>
 
-            <div className="nf-cmds">
-              <span className="nf-cmds__prompt">$</span>
-              {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
-                <button key={cmd} type="button" onClick={() => runCmd(cmd)} data-clear={cmd === 'clear' || undefined}>
-                  {cmd}
-                </button>
-              ))}
-            </div>
 
             {/* Replies Inside Terminal Directly Below Creation of Adam (auto-scrolled to latest) */}
             <div
@@ -369,7 +360,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
             >
               {history.length === 0 ? (
                 <div style={{ color: 'rgba(148, 163, 184, 0.55)', fontSize: '12px' }}>
-                  Terminal cleared. Click a command beside the artwork or ask below…
+                  Pick a command below or ask anything.
                 </div>
               ) : (
                 history.map((entry, idx) => (
@@ -408,6 +399,14 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
               )}
             </div>
 
+            {/* The commands, as small buttons right above the input. */}
+            <div className="nf-cmds">
+              {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
+                <button key={cmd} type="button" onClick={() => runCmd(cmd)} data-clear={cmd === 'clear' || undefined}>
+                  {cmd}
+                </button>
+              ))}
+            </div>
             {/* AI GUI Input Panel Fusion powered by SpecularButton SDF: directional single-side edge hover + edge-sweeping typing animation */}
             <div style={{ position: 'relative', marginTop: '4px' }}>
               <SpecularFrame

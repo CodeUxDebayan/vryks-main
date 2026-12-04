@@ -86,7 +86,9 @@ export const STRETCH: { from: number; to: number; factor: number }[] = [
   // The diagnosis: five problems and five answers, a ledger written row by row.
   { from: 0.365, to: 0.448, factor: 3.2 },
   // The session: the Join pill grows into the call, then the call holds.
-  { from: 0.528, to: 0.586, factor: 1.3 },
+  { from: 0.528, to: 0.586, factor: 2.1 },
+  // Clients: the board holds, clears row by row and folds into a card.
+  { from: 0.79, to: 0.845, factor: 1.6 },
 ];
 
 /** Total scroll track height. Long enough that each scene breathes. */

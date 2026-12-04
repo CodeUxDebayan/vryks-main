@@ -2,11 +2,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import { KineticText } from '../components/KineticText';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { bezier, clamp01, phase, revealEase } from '../lib/math';
-import { JOURNAL_BACKDROPS, mixHex } from './journal';
+import { JOURNAL_BACKDROPS, JOURNAL_ROOM, mixHex, pageGradient } from './journal';
 
 /**
- * 05 · The diagnosis, kept as a journal. It opens on the white page the Why
- * cards became; the cover turns, and every turn of a page lays a spread open:
+ * 05 · The diagnosis, printed like an annual report: every page runs from
+ * near black through a band of its colour to a pale matte foot. It opens on
+ * the cover the Why cards became; the cover turns, and every turn of a page lays a spread open:
  * the problem on the left, its answer on the right, highlighted and stamped
  * with the studio's seal. The room behind the book takes each page's colour,
  * and each answered page pulls out its letter of the name as a bookmark.
@@ -37,7 +38,7 @@ const TURN = 0.034;
 const turnEase = bezier(0.7, 0, 0.25, 1);
 /** Stamps and stickers land with a touch of overshoot. */
 const pop = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2);
-const accent = (i: number) => ({ ['--accent' as string]: JOURNAL_BACKDROPS[i + 1] }) as CSSProperties;
+const accent = (i: number) => ({ ['--accent' as string]: JOURNAL_BACKDROPS[i + 1], background: pageGradient(JOURNAL_BACKDROPS[i + 1]) }) as CSSProperties;
 
 function Face({ side, shade, children }: { side: 'front' | 'back'; shade: number; children: ReactNode }) {
   return (
@@ -57,7 +58,6 @@ function ProblemPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: 
         <span>Problem {String(i + 1).padStart(2, '0')}</span>
         <span>of 05</span>
       </header>
-      <span className="jn__tape" style={{ opacity: rise, transform: `rotate(-4deg) scaleX(${0.6 + 0.4 * rise})` }} />
       <h3 className="jn__big jn__problem">
         <KineticText by="char" spread={0.45} progress={rise} parts={[{ text: row.problem }]} />
       </h3>
@@ -126,10 +126,7 @@ function AnswerPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: n
 function CoverPage({ t }: { t: number }) {
   const line = (a: number, b: number) => revealEase(phase(t, a, b));
   return (
-    <div className="jn__page jn__page--cover" style={{ ['--accent' as string]: JOURNAL_BACKDROPS[0] } as CSSProperties}>
-      <svg className="jn__clip" viewBox="0 0 30 80" aria-hidden="true">
-        <path d="M10,62 L10,14 C10,6 20,6 20,14 L20,66 C20,76 4,76 4,66 L4,20 C4,2 26,2 26,20 L26,58" />
-      </svg>
+    <div className="jn__page jn__page--cover" style={{ ['--accent' as string]: JOURNAL_BACKDROPS[0], background: pageGradient(JOURNAL_BACKDROPS[0]) } as CSSProperties}>
       <span className="jn__margin" style={{ opacity: line(0.5, 0.8) }}>
         Before we touch a single pixel
       </span>
@@ -189,8 +186,7 @@ export function DiagnosisScene({ scrollProgress = 1 }: { scrollProgress?: number
   };
 
   return (
-    <div className="jn" data-axis={mobile ? 'y' : 'x'} style={{ opacity: phase(p, 0, 0.04), background: backdrop }}>
-      <div className="jn__grain" aria-hidden="true" />
+    <div className="jn" data-axis={mobile ? 'y' : 'x'} style={{ opacity: phase(p, 0, 0.04), background: `color-mix(in srgb, ${backdrop} 12%, ${JOURNAL_ROOM})` }}>
 
       <ol className="sr-only">
         {ROWS.map((row) => (
@@ -232,7 +228,7 @@ export function DiagnosisScene({ scrollProgress = 1 }: { scrollProgress?: number
             {ROWS.map((row, j) => {
               const lit = revealEase(phase(spread(j), 0.86, 1));
               return (
-                <li key={row.letter} style={{ ['--lit' as string]: lit, ['--tab' as string]: JOURNAL_BACKDROPS[j + 1] } as CSSProperties}>
+                <li key={row.letter} style={{ ['--lit' as string]: lit, ['--tab' as string]: JOURNAL_BACKDROPS[j + 1], color: '#fff' } as CSSProperties}>
                   {row.letter}
                 </li>
               );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PlaneTakeoff, Plane, Clock, Briefcase } from 'lucide-react';
-import { clamp01, phase } from '../lib/math';
+import { bezier, clamp01, phase } from '../lib/math';
 import { IN_HOUSE, PROJECTS } from '../data/studio';
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
@@ -103,10 +103,39 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
     return () => clearInterval(id);
   }, [hoveredRow]);
 
+  // The board's place on screen, measured, so it can shrink from exactly there.
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [board, setBoard] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
+  const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
+  const cardW = Math.min(140, Math.max(96, vw * 0.1));
+  const card = { w: cardW, h: cardW / 0.721 };
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const measure = () => {
+      const b = el.getBoundingClientRect();
+      const host = el.closest('section')?.getBoundingClientRect();
+      setBoard({ x: b.left - (host?.left ?? 0), y: b.top - (host?.top ?? 0), w: b.width, h: b.height });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [isMobile]);
+
   const p = clamp01(scrollProgress);
   const sceneIn = phase(p, 0.0, 0.14);
   const headP = phase(p, 0.04, 0.28);
-  const tvScale = isMobile ? 1 : 1.06 - 0.06 * phase(p, 0.0, 0.45);
+  // The board stands large in the frame. At the end its rows clear one by
+  // one, then the empty board shrinks into a single playing card in the
+  // centre: the top card of the deck the testimonials deal from.
+  const tvScale = isMobile ? 1 : 1.22 - 0.04 * phase(p, 0.0, 0.45);
+  // Rows leave first; the board's own header and footer go under an empty
+  // panel; the stage around it fades to black; only then does it fold.
+  const emptied = phase(p, 0.71, 0.75);
+  const dark = bezier(0.33, 0, 0.67, 1)(phase(p, 0.74, 0.82));
+  const shrink = bezier(0.65, 0, 0.35, 1)(phase(p, 0.83, 0.95));
+  const backFace = phase(p, 0.88, 0.94);
   const visibleFlights = FLIGHTS.slice(page * FLIGHTS_PER_PAGE, page * FLIGHTS_PER_PAGE + FLIGHTS_PER_PAGE);
   const localClock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   const localDate = now.toLocaleDateString('en-US', {
@@ -286,6 +315,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             }}
           >
             {visibleFlights.map((f, rIdx) => {
+              const clear = bezier(0.5, 0, 0.75, 0)(phase(p, 0.5 + rIdx * 0.024, 0.58 + rIdx * 0.024));
               const statusColor = terminalStatusColor(f.status);
               const isRowHot = hoveredRow === f.client;
               return (
@@ -297,6 +327,8 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                   onMouseEnter={() => setHoveredRow(f.client)}
                   onMouseLeave={() => setHoveredRow(null)}
                   style={{
+                    opacity: 1 - clear,
+                    translate: `${(-clear * 160).toFixed(1)}px 0`,
                     display: 'grid',
                     gridTemplateColumns: gridCols,
                     gap: s(0.6, 8),
@@ -497,6 +529,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           height: '100%',
           objectFit: 'cover',
           filter: 'blur(14px) brightness(0.62) saturate(1.1)',
+          opacity: 1 - dark,
           transform: 'scale(1.06)',
           pointerEvents: 'none',
           userSelect: 'none',
@@ -513,6 +546,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           inset: 0,
           background: 'radial-gradient(ellipse at 50% 62%, rgba(223,183,87,0.18) 0%, transparent 65%)',
           pointerEvents: 'none',
+          visibility: dark >= 1 ? 'hidden' : 'visible',
           zIndex: 1,
         }}
       />
@@ -526,7 +560,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           right: '1rem',
           zIndex: 5,
           textAlign: 'center',
-          opacity: headP,
+          opacity: headP * (1 - dark),
           transform: `translateY(${(1 - headP) * 14}px)`,
           pointerEvents: 'none',
         }}
@@ -543,11 +577,6 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             color: '#dfb757',
           }}
         >
-          <motion.span
-            animate={{ opacity: [1, 0.25, 1], scale: [1, 1.3, 1] }}
-            transition={{ duration: 1.4, repeat: Infinity }}
-            style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#dfb757', display: 'inline-block' }}
-          />
           <span>Our clients</span>
         </div>
       </div>
@@ -581,10 +610,11 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             className="vryks-stage-img"
             decoding="async"
             draggable={false}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', userSelect: 'none' }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', userSelect: 'none', filter: 'blur(2.5px)', opacity: 1 - dark }}
           />
 
           <div
+            ref={boardRef}
             style={{
               position: 'absolute',
               left: '12.6%',
@@ -592,12 +622,31 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
               top: '26.1%',
               bottom: '22.3%',
               containerType: 'inline-size',
+              opacity: emptied >= 1 ? 0 : 1,
             }}
           >
             {renderTerminalBoard()}
           </div>
         </div>
       )}
+      {emptied > 0 && board && (
+        <div
+          aria-hidden="true"
+          className="cl-card"
+          style={{
+            left: lerpN(board.x, vw / 2 - card.w / 2, shrink),
+            top: lerpN(board.y, vh * 0.55 - card.h / 2, shrink),
+            width: lerpN(board.w, card.w, shrink),
+            height: lerpN(board.h, card.h, shrink),
+            borderRadius: lerpN(4, 10, shrink),
+            opacity: emptied,
+          }}
+        >
+          <img src="/cards/Back.webp" alt="" draggable={false} style={{ opacity: backFace }} />
+        </div>
+      )}
     </section>
   );
 }
+
+const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -70,8 +70,8 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
   const offsets = LETTERS.map((_, i) => (1 - rise(mark, i)) * 170);
   const dy = offsets.map((o, i) => (o - (i ? offsets[i - 1] : 0)).toFixed(1)).join(' ');
   const word = (show: (ch: string) => boolean) =>
-    LETTERS.map((ch) => (
-      <tspan key={ch} fillOpacity={show(ch) ? 1 : 0}>
+    LETTERS.map((ch, i) => (
+      <tspan key={ch} fillOpacity={show(ch) ? rise(mark, i) : 0}>
         {ch}
       </tspan>
     ));

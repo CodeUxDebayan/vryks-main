@@ -113,7 +113,7 @@ export function HeroScene() {
   const slide = useTransform(studio, [0, 0.18], [0, -100], { ease: cubicBezier(0.76, 0, 0.24, 1) });
   const bgX = useTransform(slide, (v) => `${v}vw`);
   const bgVisibility = useTransform(studio, (s) => (s > 0.2 ? 'hidden' : 'visible'));
-  const bgFade = useTransform(studio, [0.02, 0.17], [1, 0], { ease: cubicBezier(0.5, 0, 0.75, 0) });
+  const bgFade = useTransform(studio, [0, 0.14], [1, 0], { ease: cubicBezier(0.33, 0, 0.67, 1) });
 
   const contentOpacity = useTransform(progress, [0.06, 0.16], [0, 1]);
   const contentEvents = useTransform([progress, studio], ([p, st]: number[]) => (p > 0.06 && st < 0.05 ? 'auto' : 'none'));

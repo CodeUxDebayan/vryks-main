@@ -70,6 +70,30 @@ function sampleTunnelCenter(z: number): THREE.Vector3 {
   return new THREE.Vector3(x, y, z);
 }
 
+/** Work panels: the picture ripples like liquid out from the pointer while hovered. */
+const LIQUID_VERT = `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+const LIQUID_FRAG = `
+uniform sampler2D uMap;
+uniform float uHover;
+uniform float uTime;
+uniform vec2 uPoint;
+uniform float uLight;
+varying vec2 vUv;
+void main() {
+  vec2 d = vUv - uPoint;
+  float r = length(d * vec2(1.6, 1.0));
+  // Rings spread out from the pointer and die away with distance.
+  float wave = sin(r * 38.0 - uTime * 5.5) * exp(-r * 4.0);
+  vec2 flow = vec2(sin(vUv.y * 9.0 + uTime * 1.7), cos(vUv.x * 7.0 + uTime * 1.3));
+  vec2 uv = vUv + (normalize(d + 1e-4) * wave * 0.018 + flow * 0.006) * uHover;
+  vec4 c = texture2D(uMap, clamp(uv, 0.0, 1.0));
+  gl_FragColor = vec4(c.rgb * uLight, c.a);
+}
+`;
+
 function sampleTunnelFrame(z: number) {
   const pos = sampleTunnelCenter(z);
   const ahead = sampleTunnelCenter(z - 0.6);
@@ -355,7 +379,23 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       pGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       pGeo.setIndex(indices);
       panelGeos.push(pGeo);
-      const pMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, color: new THREE.Color(0.82, 0.82, 0.82), depthTest: false });
+      // Drawn in the transparent pass after the grid, with no depth test, so
+      // no tunnel line ever crosses a picture.
+      const pMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: tex },
+          uHover: { value: 0 },
+          uTime: { value: 0 },
+          uPoint: { value: new THREE.Vector2(0.5, 0.5) },
+          uLight: { value: 0.82 },
+        },
+        vertexShader: LIQUID_VERT,
+        fragmentShader: LIQUID_FRAG,
+        side: THREE.DoubleSide,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      });
       panelMats.push(pMat);
       const mesh = new THREE.Mesh(pGeo, pMat);
       mesh.renderOrder = 10;
@@ -379,8 +419,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
     let clockT = 0;
     let frame = 0;
     let lastT = performance.now();
-    const litColor = new THREE.Color(1, 1, 1);
-    const restColor = new THREE.Color(0.82, 0.82, 0.82);
     // Hover runs on a clock, not a lerp: each panel's tween advances toward its
     // target over HOVER_IN / HOVER_OUT seconds and is read through an in-out
     // curve, so the lift starts softly, travels, and settles.
@@ -458,6 +496,9 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         raycaster.setFromCamera(pointerNdc, camera);
         const hits = raycaster.intersectObjects(panelMeshes, false);
         const hitIdx = hits.length > 0 ? (hits[0].object.userData.workIdx as number) : -1;
+        if (hits.length > 0 && hits[0].uv) {
+          ((hits[0].object as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uPoint.value.copy(hits[0].uv);
+        }
         if (hitIdx !== currentHovered) {
           currentHovered = hitIdx;
           setHoveredWorkIdx(hitIdx >= 0 ? hitIdx : null);
@@ -467,7 +508,10 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         const on = i === currentHovered;
         hoverT[i] = Math.min(1, Math.max(0, hoverT[i] + (on ? dt / HOVER_IN : -dt / HOVER_OUT)));
         const e = easeInOutCubic(hoverT[i]);
-        (m.material as THREE.MeshBasicMaterial).color.copy(restColor).lerp(litColor, e);
+        const u = (m.material as THREE.ShaderMaterial).uniforms;
+        u.uHover.value = e;
+        u.uTime.value = clockT;
+        u.uLight.value = 0.82 + 0.18 * e;
         m.position.copy(m.userData.lift as THREE.Vector3).multiplyScalar(e);
       });
 
@@ -543,6 +587,8 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         }}
       />
 
+      {/* Overlays: they leave before the dive, so only the tunnel's mouth is left to fill the frame. */}
+      <div style={{ opacity: 1 - phase(scrollProgress, 0.97, 1.02) }}>
       {/* Top Centered Gallery Header HUD */}
       <div
         style={{
@@ -744,6 +790,8 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         >
           Start the story →
         </button>
+      </div>
+
       </div>
 
       {/* Exhibition Detail Modal — Dark Slate Folder-Glass Window UI inspired by Ref Img 2 */}
@@ -1034,8 +1082,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Diving out of the tunnel's end, the whole scene goes to black before the blue comes in. */}
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 80, background: '#000', opacity: phase(scrollProgress, 1.0, 1.07), pointerEvents: 'none' }} />
     </section>
   );
 }

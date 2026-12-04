@@ -4,7 +4,7 @@ import { startScroll, stopScroll } from '../experience/stage';
 
 const CRITICAL_IMAGES = ['/hero-bg.webp', '/v-icon.png', '/door.webp'];
 /** Fetched and decoded behind the hero so later scenes never pop in empty. */
-const WARM_IMAGES = ['/pillar-marketing.webp', '/pillar-technology.webp', '/pillar-design.webp', '/pillar-production.webp', '/why-choose-us.webp', '/why-choose-us-car.webp', '/three-models.webp', '/meadow-dark.webp'];
+const WARM_IMAGES = ['/pillar-marketing.webp', '/pillar-technology.webp', '/pillar-design.webp', '/pillar-production.webp', '/why-choose-us.webp', '/why-choose-us-car.webp', '/pricing-bg.webp', '/meadow-dark.webp'];
 
 const warm = () =>
   WARM_IMAGES.forEach((src) => {

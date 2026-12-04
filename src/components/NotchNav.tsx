@@ -8,6 +8,8 @@ import { ambient, formatTime, useAmbient } from '../experience/audio';
 import { SERVICES } from '../data/studio';
 
 const COVER = '/hero-bg.webp';
+/** Playhead at the middle of each pillar chapter (Marketing, Technology, Design, Production). */
+const PILLAR_JUMPS = [0.2087, 0.2215, 0.2343, 0.2472];
 /** The notch opens on a soft spring that overshoots a hair and settles, and
     closes on a quick in-out so it tucks away without a bounce. */
 const OPEN_SPRING = { type: 'spring', visualDuration: 0.55, bounce: 0.24 } as const;
@@ -29,7 +31,7 @@ function CalendarStrip() {
     <div className="vryks-notch-panel">
       <div className="nudge-cal__head">
         <span className="nudge-cal__month">
-          <CalendarDays size={12} color="#eaff00" />
+          <CalendarDays size={12} color="#b9d4ff" />
           {now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
         </span>
         <span className="nudge-cal__time">
@@ -236,7 +238,7 @@ export function NotchNav() {
                   <CalendarStrip />
                   <button type="button" className="vryks-notch-row" onClick={bookCall}>
                     <span className="nudge-row__label">
-                      <Clock size={12} color="#eaff00" /> 30-minute working session
+                      <Clock size={12} color="#b9d4ff" /> 30-minute working session
                     </span>
                     <ArrowUpRight size={12} className="nudge-arrow" />
                   </button>
@@ -254,7 +256,7 @@ export function NotchNav() {
               <div key={`services-${open}`} className="vryks-notch__drawer">
                 <div className="nudge-services">
                   {SERVICES.map((d, i) => (
-                    <button key={d.name} type="button" className="vryks-notch-service nudge-item" style={{ ['--i' as string]: i }} onClick={() => go(sceneById('pillars').jump)}>
+                    <button key={d.name} type="button" className="vryks-notch-service nudge-item" style={{ ['--i' as string]: i }} onClick={() => go(PILLAR_JUMPS[d.pillar])}>
                       <span className="nudge-service__head">
                         <span className="nudge-service__n">{String(i + 1).padStart(2, '0')}</span>
                         <span className="nudge-service__arrow" aria-hidden="true">
