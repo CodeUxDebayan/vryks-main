@@ -13,7 +13,7 @@ const warm = () =>
     img.src = src;
     img.decode?.().catch(() => {});
   });
-const MIN_MS = 1800;
+const MIN_MS = 2200;
 const MAX_MS = 4000;
 
 function preload(onProgress: (p: number) => void) {
@@ -49,15 +49,26 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     const q = gsap.utils.selector(el);
     const fill = q('.boot__fill');
     const started = performance.now();
+    let loaded = 0;
+    // The bar never runs ahead of the clock, so even a cached visit sees it
+    // travel across instead of snapping full.
+    const crawl = () => {
+      const clock = Math.min(1, (performance.now() - started) / MIN_MS);
+      const target = Math.min(loaded, clock * clock * (3 - 2 * clock));
+      gsap.set(fill, { scaleX: Math.max(Number(gsap.getProperty(fill[0], 'scaleX')) || 0, target) });
+    };
 
     const ctx = gsap.context(() => {
       gsap.fromTo(q('.boot__logo'), { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' });
       gsap.fromTo(q('.boot__bar'), { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.5, ease: 'power2.out' });
-      preload((p) => gsap.to(fill, { scaleX: p, duration: 0.6, ease: 'power2.out', overwrite: true })).then(() => {
+      gsap.ticker.add(crawl);
+      preload((p) => (loaded = p)).then(() => {
+        loaded = 1;
         const wait = Math.max(0, MIN_MS - (performance.now() - started)) / 1000;
         gsap
           .timeline({ delay: wait })
-          .to(fill, { scaleX: 1, duration: 0.45, ease: 'power2.inOut' })
+          .call(() => gsap.ticker.remove(crawl))
+          .to(fill, { scaleX: 1, duration: 0.35, ease: 'power2.out' })
           .to(q('.boot'), { opacity: 0, duration: 0.5, ease: 'power2.in' }, '+=0.25')
           .to(el, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, '-=0.1')
           .call(() => {
@@ -67,7 +78,10 @@ export function Preloader({ onDone }: { onDone: () => void }) {
           .set(el, { display: 'none' });
       });
     }, el);
-    return () => ctx.revert();
+    return () => {
+      gsap.ticker.remove(crawl);
+      ctx.revert();
+    };
     // onDone is stable for the lifetime of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

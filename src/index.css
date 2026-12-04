@@ -1065,8 +1065,8 @@ html.lenis, html.lenis body { height: auto; }
   justify-content: center;
 }
 .boot { display: grid; justify-items: center; gap: clamp(56px, 10vh, 104px); }
-/* Boot screen after a Mac's: the V alone in white, a long hairline bar under it. */
-.boot__logo { width: clamp(52px, 4.6vw, 76px); height: auto; filter: brightness(0) invert(1); opacity: 0; }
+/* Boot screen after a Mac's: the V alone, a long hairline bar under it. */
+.boot__logo { width: clamp(56px, 5vw, 84px); height: auto; opacity: 0; }
 .boot__bar { position: relative; width: clamp(180px, 13vw, 240px); height: 4px; overflow: hidden; border-radius: 999px; background: #1f1f21; opacity: 0; }
 .boot__fill { position: absolute; inset: 0; border-radius: inherit; background: #d9d9d9; transform: scaleX(0); transform-origin: 0 50%; }
 /* The wordmark writes itself in once the boot screen lifts. */
