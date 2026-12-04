@@ -133,9 +133,6 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
           </div>
         </nav>
 
-        <p className="ft__legal">
-          © {STUDIO.founded} {STUDIO.legal}. {STUDIO.city}, {STUDIO.country}.
-        </p>
       </div>
 
       {/* The name, the meadow, and the y in front of the meadow. */}
@@ -152,6 +149,9 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
           </text>
         </svg>
       </div>
+      <p className="ft__legal">
+        © {STUDIO.founded} {STUDIO.legal}. {STUDIO.city}, {STUDIO.country}.
+      </p>
       <span className="sr-only">vryks</span>
     </footer>
   );

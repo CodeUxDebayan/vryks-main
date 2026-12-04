@@ -17,10 +17,10 @@ const MORPHS = SCENES.slice(0, -1).map((from, i) => {
 });
 
 /**
- * The thread through the film: a small lime glyph on the left edge with the
- * chapter number and title. Between scenes the glyph morphs from one
- * chapter's symbol into the next, scrubbed by the scroll, so the page reads as
- * one journey rather than a run of sections.
+ * The thread through the film: a small glyph on the left edge. Between scenes
+ * it morphs from one chapter's symbol into the next, scrubbed by the scroll,
+ * and its colour turns slowly round the wheel as the page goes by, so the
+ * page reads as one journey rather than a run of sections.
  */
 export function ChapterMark() {
   const path = useRef<SVGPathElement>(null);
@@ -36,7 +36,11 @@ export function ChapterMark() {
       tl.set(el, { attr: { d: GLYPHS[SCENES[0].glyph] } }, 0);
       MORPHS.forEach((m) => tl.to(el, { morphSVG: { shape: GLYPHS[m.to.glyph], type: 'rotational' }, duration: m.end - m.start, ease: 'power2.inOut' }, m.start));
       tl.set({}, {}, 1);
-      const set = (g: number) => tl.time(g);
+      // Lime at the top of the page, a full turn of hue by the end.
+      const set = (g: number) => {
+        tl.time(g);
+        el.style.stroke = `hsl(${((68 + g * 300) % 360).toFixed(1)} 92% 62%)`;
+      };
       set(playhead.get());
       return playhead.on('change', set);
     });
@@ -58,10 +62,6 @@ export function ChapterMark() {
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <path ref={path} d={GLYPHS[SCENES[0].glyph]} />
       </svg>
-      <span key={scene.id} className="chapter-mark__text">
-        <span className="chapter-mark__n">{scene.index}</span>
-        <span className="chapter-mark__title">{scene.title}</span>
-      </span>
     </aside>
   );
 }

@@ -1034,6 +1034,8 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Diving out of the tunnel's end, the whole scene goes to black before the blue comes in. */}
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 80, background: '#000', opacity: phase(scrollProgress, 1.0, 1.07), pointerEvents: 'none' }} />
     </section>
   );
 }

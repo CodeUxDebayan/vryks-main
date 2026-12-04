@@ -12,10 +12,10 @@ import { MONO_FONT } from '../lib/fonts';
 const FAQ_COMMANDS: Record<string, string[]> = {
   help: ['Available commands: services, timeline, pricing, process, global, stack, contact, clear'],
   services: [
-    'Production → films, shoots, reels, scripts',
+    'Marketing → positioning, performance creative, social, growth',
     'Technology → web, WebGL, funnels, automation',
     'Design → UI/UX, art direction, motion, 3D',
-    'Branding → strategy, identity, voice, personal brands',
+    'Production → films, shoots, reels, scripts',
   ],
   timeline: ['Sprints ship in 4 to 8 weeks. Retainers start producing in week 2. Every enquiry gets a reply within 24 hours.'],
   pricing: ['Scoped per project after a working session. Sprints are fixed-fee. Retainers are monthly. No surprise invoices. Ever.'],
@@ -165,6 +165,31 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
 
 
 
+/** The art's colour bands, top to bottom, like neofetch's striped logo. */
+const ART_BANDS = ['#f5f5f0', '#a8adb6', '#ff5f56', '#5b8cff'];
+const SPEC_COLOURS = ['#ff5f56', '#5b8cff', '#f5f5f0', '#a8adb6'];
+const SWATCH = [
+  ['#3b3f46', '#ff5f56', '#3fb950', '#d29922', '#5b8cff', '#bc8cff', '#39c5cf', '#b1bac4'],
+  ['#6e7681', '#ffa198', '#56d364', '#e3b341', '#79c0ff', '#d2a8ff', '#56d4dd', '#ffffff'],
+];
+/** The studio, read out like a machine's spec sheet. Every value is a real fact. */
+const SPEC: [string, string][] = [
+  ['OS', 'VRYKS Studio 2026'],
+  ['Host', 'Kolkata, India'],
+  ['Kernel', 'Art, philosophy, science'],
+  ['Uptime', 'Since 2026'],
+  ['Packages', '4 pillars (marketing, technology, design, production)'],
+  ['Shell', 'Strategy first'],
+  ['DE', 'Production'],
+  ['WM', 'Technology'],
+  ['WM Theme', 'Design (Dark)'],
+  ['Terminal', 'vryks.com'],
+  ['CPU', '3 founders: Sagnik, Debayan, Ishan'],
+  ['GPU', 'Brand films and motion'],
+  ['Shipped', '5 client projects'],
+  ['Reply time', '24 hours'],
+];
+
 const AI_MODES = ['Normal', 'Creative', 'Strategist', 'Concise'] as const;
 const AI_MODELS = ['Studio', 'Cinema', 'Brand', 'Funnel'] as const;
 
@@ -260,9 +285,9 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'relative',
-            background: 'rgba(10, 11, 16, 0.88)',
-            border: '1px solid rgba(255,255,255,0.18)',
-            borderRadius: '18px',
+            background: '#0b0c0f',
+            border: '1px solid rgba(255,255,255,0.12)',
+            borderRadius: '12px',
             overflow: 'visible',
             fontFamily: MONO_FONT,
             boxShadow: '0 32px 95px rgba(0,0,0,0.88)',
@@ -270,128 +295,63 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
             transform: `translateY(${(1 - termP) * 32}px) scale(${0.94 + termP * 0.06})`,
           }}
         >
-          {/* macOS Chrome */}
-          <div
-            style={{
-              position: 'relative',
-              zIndex: 2,
-              padding: '12px 20px',
-              background: 'rgba(18, 19, 26, 0.94)',
-              borderBottom: '1px solid rgba(255,255,255,0.10)',
-              borderTopLeftRadius: '18px',
-              borderTopRightRadius: '18px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: '11.5px',
-              color: 'rgba(255,255,255,0.75)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#ff5f56' }} />
-              <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#ffbd2e' }} />
-              <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#27c93f' }} />
-              <span style={{ marginLeft: '12px', color: '#f8fafc', fontWeight: 600 }}>vryks@studio: ~/faq</span>
-            </div>
-            <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.6, repeat: Infinity }} style={{ color: '#22c55e', fontSize: '11px' }}>
-              TUI // GUI, {model}
-            </motion.span>
+          {/* Terminal chrome: traffic lights and one open tab. */}
+          <div className="nf-chrome">
+            <span className="nf-dots" aria-hidden="true">
+              <i style={{ background: '#ff5f56' }} />
+              <i style={{ background: '#ffbd2e' }} />
+              <i style={{ background: '#27c93f' }} />
+            </span>
+            <span className="nf-tab">~</span>
+            <span className="nf-plus" aria-hidden="true">+</span>
           </div>
 
-          <div style={{ position: 'relative', zIndex: 2, padding: 'clamp(12px, 1.8vw, 24px)', fontSize: '13px', lineHeight: 1.55 }}>
-            {/* Top TUI Split: Creation of Adam ASCII (Left) + Clickable ASCII Command Menu in Empty Space (Right) */}
-            <div
-              style={{
-                border: '1px solid rgba(255,255,255,0.14)',
-                borderRadius: '10px',
-                background: 'rgba(5, 6, 10, 0.85)',
-                marginBottom: '12px',
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '8px 12px',
-                  borderBottom: '1px solid rgba(255,255,255,0.09)',
-                  fontSize: '10.5px',
-                  background: 'rgba(255,255,255,0.025)',
-                }}
+          <div style={{ position: 'relative', zIndex: 2, padding: 'clamp(10px, 1.4vw, 20px)', fontSize: '13px', lineHeight: 1.55 }}>
+            {/* neofetch: the studio's logo in bands of colour, its spec sheet beside it. */}
+            <div className="nf" data-mobile={isMobile || undefined}>
+              <motion.pre
+                className="nf-art"
+                animate={{ clipPath: `inset(0 0 ${(1 - asciiScanP) * 100}% 0)` }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                aria-label="The Creation of Adam, in ASCII"
               >
-                <span style={{ color: '#eaff00', fontWeight: 600 }}>
-                  ┌─ VRYKS OS // WE ARE ART, PHILOSOPHY, SCIENCE ─┐
-                </span>
-                <span style={{ color: '#eaff00' }}>creation-of-adam.ascii</span>
-              </div>
+                {asciiLines.map((line, i) => (
+                  <span key={i} style={{ color: ART_BANDS[Math.min(ART_BANDS.length - 1, Math.floor((i / asciiLines.length) * ART_BANDS.length))] }}>
+                    {line}
+                    {'\n'}
+                  </span>
+                ))}
+              </motion.pre>
 
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) clamp(145px, 19%, 200px)', alignItems: 'center', gap: '8px', padding: '8px 12px' }}>
-                <motion.pre
-                  animate={{ clipPath: `inset(0 0 ${(1 - asciiScanP) * 100}% 0)` }}
-                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                  style={{
-                    margin: 0,
-                    padding: '4px 8px',
-                    fontFamily: MONO_FONT,
-                    fontSize: isMobile ? 'clamp(3.6px, 0.92vw, 5.4px)' : 'clamp(5.4px, min(1.05vw, 1.5vh), 13px)',
-                    lineHeight: 1.06,
-                    color: '#9aa3b2',
-                    overflowX: 'auto',
-                    whiteSpace: 'pre',
-                    userSelect: 'text',
-                  }}
-                >
-                  {asciiLines.join('\n')}
-                </motion.pre>
-
-                {/* In-Frame ASCII Interactive Command Menu placed beside hands */}
-                <div
-                  style={{
-                    borderLeft: isMobile ? 'none' : '1px dashed rgba(255,255,255,0.16)',
-                    borderTop: isMobile ? '1px dashed rgba(255,255,255,0.16)' : 'none',
-                    paddingLeft: isMobile ? '2px' : '10px',
-                    paddingTop: isMobile ? '6px' : 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '3px',
-                    fontFamily: MONO_FONT,
-                    fontSize: '11px',
-                  }}
-                >
-                  <div style={{ color: 'rgba(148,163,184,0.65)', fontSize: '9.5px', marginBottom: '2px' }}>
-                    ┌─ COMMANDS ─┐
+              <div className="nf-spec">
+                <div className="nf-spec__who">
+                  <span style={{ color: '#27c93f' }}>visitor</span>@<span style={{ color: '#27c93f' }}>vryks.com</span>
+                </div>
+                <div className="nf-spec__rule" aria-hidden="true" />
+                {SPEC.map(([k, v], i) => (
+                  <div key={k} className="nf-spec__row" style={{ opacity: phase(p, 0.16 + i * 0.015, 0.24 + i * 0.015) }}>
+                    <b style={{ color: SPEC_COLOURS[i % SPEC_COLOURS.length] }}>{k}:</b> {v}
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(4, 1fr)' : '1fr 1fr', gap: '3px 8px' }}>
-                    {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
-                      <button
-                        key={cmd}
-                        type="button"
-                        onClick={() => runCmd(cmd)}
-                        style={{
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          padding: '2px 0',
-                          color: cmd === 'clear' ? 'rgba(248, 113, 113, 0.85)' : '#eaff00',
-                          fontFamily: MONO_FONT,
-                          fontSize: '10.5px',
-                          cursor: 'pointer',
-                          whiteSpace: 'nowrap',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = '#eaff00';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color = cmd === 'clear' ? 'rgba(248, 113, 113, 0.85)' : '#eaff00';
-                        }}
-                      >
-                        [{cmd}]
-                      </button>
-                    ))}
-                  </div>
+                ))}
+                <div className="nf-swatch" aria-hidden="true">
+                  {SWATCH.map((row, r) => (
+                    <div key={r}>
+                      {row.map((c) => (
+                        <i key={c} style={{ background: c }} />
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
+            </div>
+
+            <div className="nf-cmds">
+              <span className="nf-cmds__prompt">$</span>
+              {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
+                <button key={cmd} type="button" onClick={() => runCmd(cmd)} data-clear={cmd === 'clear' || undefined}>
+                  {cmd}
+                </button>
+              ))}
             </div>
 
             {/* Replies Inside Terminal Directly Below Creation of Adam (auto-scrolled to latest) */}
@@ -402,7 +362,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                 flexDirection: 'column',
                 gap: '8px',
                 marginBottom: '16px',
-                height: 'clamp(140px, 24vh, 300px)',
+                height: 'clamp(90px, 13vh, 200px)',
                 overflowY: 'auto',
                 paddingRight: '8px',
               }}

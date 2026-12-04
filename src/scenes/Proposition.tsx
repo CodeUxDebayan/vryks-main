@@ -40,7 +40,7 @@ const TIERS: TierItem[] = [
     bestFor: '4 to 8 weeks',
     cta: 'Start a sprint',
     isFeatured: false,
-    tone: '#ff8a5c',
+    tone: '#ffb38a',
   },
   {
     step: '02',
@@ -58,7 +58,7 @@ const TIERS: TierItem[] = [
     bestFor: 'Monthly, 3-month minimum',
     cta: 'Start the engine',
     isFeatured: true,
-    tone: '#ffd166',
+    tone: '#ffe066',
   },
   {
     step: '03',
@@ -76,7 +76,7 @@ const TIERS: TierItem[] = [
     bestFor: 'Quarterly',
     cta: 'Talk partnership',
     isFeatured: false,
-    tone: '#7fd8b2',
+    tone: '#9cc9ff',
   },
 ];
 

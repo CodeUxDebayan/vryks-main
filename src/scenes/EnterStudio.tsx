@@ -71,8 +71,12 @@ export function EnterStudioScene() {
 
   const spot = expoOut(phase(p, 0.16, 0.34));
   const emerge = expoOut(phase(p, 0.2, 0.4));
-  const dolly = phase(p, 0.72, 0.93);
-  const whiteout = phase(p, 0.88, 0.93) * (1 - phase(p, 0.95, 1));
+  // The dive is quick, and the door itself fades as it grows so its pixels
+  // never show; the keyhole's light runs into a slit that opens into the frame.
+  const dolly = phase(p, 0.8, 0.9);
+  const doorFade = 1 - phase(dolly, 0.02, 0.35);
+  const neon = phase(p, 0.7, 0.8);
+  const whiteout = phase(p, 0.86, 0.91) * (1 - phase(p, 0.95, 1));
   const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.4 * 70);
   // The door settles a little lower as you read, then recentres for the dolly.
   const settle = phase(p, 0.3, 0.72);
@@ -92,10 +96,11 @@ export function EnterStudioScene() {
           opacity: Math.min(1, emerge * 1.3),
           transform: `translate(-50%, calc(-50% + ${(1 - emerge) * 5}vh + ${drift}vh)) scale(${doorScale})`,
           transformOrigin: KEYHOLE,
-          ['--amp' as string]: (1 - phase(p, 0.6, 0.72)).toFixed(3),
+          ['--amp' as string]: (1 - phase(p, 0.68, 0.8)).toFixed(3),
         }}
       >
-        <img src="/door.webp" alt="A carved white door" className="studio-door__img" decoding="async" fetchPriority="high" draggable={false} />
+        <img src="/door.webp" alt="A carved white door" className="studio-door__img" decoding="async" fetchPriority="high" draggable={false} style={{ opacity: doorFade }} />
+        <span className="studio-door__neon" style={{ opacity: neon, transform: `translate(-50%, -50%) scaleY(${(1 + neon * 22).toFixed(2)}) scaleX(${(1 + dolly ** 2 * 120).toFixed(2)})` }} />
       </div>
 
       <div className="studio-whiteout" style={{ opacity: whiteout }} />

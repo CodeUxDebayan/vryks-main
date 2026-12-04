@@ -12,7 +12,7 @@ import type { DissolvePattern } from '../gl/DissolveCurtain';
  *  shutter   letterbox or theatre doors close on a chapter title
  *  dip       fade to black on a chapter title
  *  crt       the screen collapses to a line and the next one boots up
- *  journey   a route draws across the dark and runs into the next scene's vanishing point
+ *  journey   the outgoing scene zooms into black, which holds, then opens on the next
  *
  * Hero → studio and studio → pillars are shot inside those scenes themselves.
  */

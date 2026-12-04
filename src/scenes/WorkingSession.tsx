@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Captions,
@@ -14,6 +14,7 @@ import {
   MoreVertical,
   Pencil,
   Phone,
+  PhoneCall,
   Smile,
   Video,
   VideoOff,
@@ -23,11 +24,13 @@ import { jumpToScene } from '../experience/stage';
 import { KineticText } from '../components/KineticText';
 
 /**
- * 07 · A working session. A "Join call" pill rises under the headline; as
- * you scroll it is pressed, a ripple runs out of it, and the pill itself
- * stretches into the call window: wide first on a long in-out, then tall on
- * a spring that overshoots and settles. Inside, the call builds itself the
- * way Meet does: the top line, the four tiles, the control bar, the chat.
+ * 07 · A working session. The founders ring in: an incoming-call card drops
+ * in and a slide-to-accept pill rises under the headline. Scrolling slides
+ * the green knob across to accept, a ripple runs out, and the pill stretches
+ * into the call window: wide first on a long in-out, then tall on a spring.
+ * Inside, the call builds itself the way Meet does. At the end Sagnik starts
+ * presenting a black screen, and the camera zooms into it until it is the
+ * whole frame, which is where the work tunnel begins.
  */
 type ChatOption = 'Brand' | 'Website' | 'Content' | 'Everything';
 
@@ -45,7 +48,8 @@ const widen = bezier(0.83, 0, 0.17, 1);
 const settle = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const PILL = { w: 220, h: 58 };
+const PILL = { w: 320, h: 76 };
+const easeIn = (t: number) => t * t * t;
 
 function useViewport() {
   const [vp, setVp] = useState(() => ({ w: typeof window === 'undefined' ? 1440 : window.innerWidth, h: typeof window === 'undefined' ? 900 : window.innerHeight }));
@@ -100,27 +104,52 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
   const p = clamp01(scrollProgress);
   // The first fifth sits under the chapter card, so everything starts after it.
   const head = revealEase(phase(p, 0.2, 0.3));
-  const pillIn = revealEase(phase(p, 0.23, 0.31));
-  const press = Math.sin(Math.PI * phase(p, 0.33, 0.37));
-  const ripple = phase(p, 0.35, 0.47);
-  const w = widen(phase(p, 0.36, 0.47));
-  const h = settle(phase(p, 0.43, 0.56));
-  const headOut = revealEase(phase(p, 0.37, 0.45));
+  const ring = revealEase(phase(p, 0.22, 0.3));
+  const pillIn = revealEase(phase(p, 0.25, 0.32));
+  const accept = bezier(0.65, 0, 0.35, 1)(phase(p, 0.32, 0.38));
+  const ripple = phase(p, 0.37, 0.49);
+  const w = widen(phase(p, 0.38, 0.48));
+  const h = settle(phase(p, 0.45, 0.58));
+  const headOut = revealEase(phase(p, 0.38, 0.46));
   const ui = (a: number, b: number) => revealEase(phase(p, a, b));
+  // Sagnik shares his screen, then the camera dives into it.
+  const present = revealEase(phase(p, 0.76, 0.84));
+  const zoom = easeIn(phase(p, 0.85, 0.95));
 
   // Geometry, in screen pixels: the pill sits under the headline, the call
   // window fills 85% of the frame in both directions.
   const frame = { w: vp.w * (mobile ? 0.94 : 0.85), h: vp.h * (mobile ? 0.8 : 0.85) };
   const frameTop = (vp.h - frame.h) / 2 + (mobile ? 18 : 22);
+  const frameLeft = (vp.w - frame.w) / 2;
   const pillTop = vp.h * 0.6;
-  const rw = lerp(PILL.w, frame.w, w);
+  const pillW = Math.min(PILL.w, vp.w * 0.82);
+  const rw = lerp(pillW, frame.w, w);
   const rh = lerp(PILL.h, frame.h, h);
   const rx = (vp.w - rw) / 2;
   const ry = lerp(pillTop, frameTop, h);
   const radius = lerp(PILL.h / 2, mobile ? 14 : 20, Math.max(w, h));
-  const pillScale = 1 - press * 0.05;
   const morphing = w > 0;
   const shell = mixColour(w);
+
+  // The zoom: the call window scales about the shared screen until it covers
+  // the frame, sliding so the screen ends up centred.
+  const grid = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ x: 0, y: 0, w: 1, h: 1 });
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const measure = () => setBox({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth || 1, h: el.offsetHeight || 1 });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cx = box.x + box.w / 2;
+  const cy = box.y + box.h / 2;
+  const fill = Math.max(vp.w / box.w, vp.h / box.h) * 1.12;
+  const zoomScale = 1 + (fill - 1) * zoom;
+  const zoomX = (vp.w / 2 - (frameLeft + cx)) * zoom;
+  const zoomY = (vp.h / 2 - (frameTop + cy)) * zoom;
 
   const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const people = [
@@ -163,28 +192,60 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
           height={rh}
           rx={radius}
           fill={shell}
-          style={{
-            opacity: pillIn,
-            transform: `translateY(${(1 - pillIn) * 30}px) scale(${pillScale})`,
-            transformOrigin: `${vp.w / 2}px ${ry + rh / 2}px`,
-          }}
+          style={{ opacity: morphing ? 1 : 0 }}
         />
       </svg>
+
+      {/* The founders ring in. */}
+      <div className="gm-ring" style={{ opacity: ring * (1 - headOut), transform: `translate(-50%, ${(1 - ring) * -24 - headOut * 30}px)` }}>
+        <span className="gm-ring__faces" aria-hidden="true">
+          {['S', 'I', 'D'].map((c) => (
+            <i key={c}>{c}</i>
+          ))}
+        </span>
+        <span className="gm-ring__text">
+          <b>Incoming call</b>
+          Sagnik, Ishan and Debayan
+        </span>
+        <span className="gm-ring__live" aria-hidden="true">
+          <PhoneCall size={16} />
+        </span>
+      </div>
 
       {!morphing && (
         <button
           type="button"
           className="gm-join"
-          style={{ top: pillTop, width: PILL.w, height: PILL.h, opacity: pillIn, transform: `translate(-50%, ${(1 - pillIn) * 30}px) scale(${pillScale})` }}
+          data-accepted={accept > 0.98 || undefined}
+          style={{ ['--accept' as string]: accept, top: pillTop, width: pillW, height: PILL.h, opacity: pillIn, transform: `translate(-50%, ${(1 - pillIn) * 30}px)` }}
           onClick={() => jumpToScene(0.565)}
+          aria-label="Join call"
         >
-          <Video size={18} />
-          Join call
+          <span className="gm-join__knob" aria-hidden="true">
+            <svg className="gm-join__dots" viewBox="0 0 24 24">
+              {[[7, 6], [10, 9], [13, 12], [10, 15], [7, 18], [4, 12]].slice(0, 5).map(([x, y], i) => (
+                <circle key={i} cx={x + 3} cy={y} r="1.6" style={{ animationDelay: `${i * 0.12}s` }} />
+              ))}
+            </svg>
+            <PhoneCall className="gm-join__phone" size={24} />
+          </span>
+          <span className="gm-join__label">Join call</span>
         </button>
       )}
 
       {/* The call itself, laid over the grown window. */}
-      <div className="gm" style={{ left: (vp.w - frame.w) / 2, top: frameTop, width: frame.w, height: frame.h, pointerEvents: h > 0.98 ? 'auto' : 'none' }}>
+      <div
+        className="gm"
+        style={{
+          left: frameLeft,
+          top: frameTop,
+          width: frame.w,
+          height: frame.h,
+          pointerEvents: h > 0.98 && zoom === 0 ? 'auto' : 'none',
+          transform: zoom > 0 ? `translate(${zoomX.toFixed(1)}px, ${zoomY.toFixed(1)}px) scale(${zoomScale.toFixed(4)})` : undefined,
+          transformOrigin: `${cx}px ${cy}px`,
+        }}
+      >
         <header className="gm-top" style={{ opacity: ui(0.55, 0.62), transform: `translateY(${(1 - ui(0.55, 0.62)) * -10}px)` }}>
           <span className="gm-top__meta">
             <b>{time}</b>
@@ -204,7 +265,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
         </header>
 
         <div className="gm-body">
-          <div className="gm-grid">
+          <div className="gm-grid" ref={grid}>
             {people.map((person, i) => {
               const t = ui(0.56 + i * 0.02, 0.64 + i * 0.02);
               return (
@@ -222,6 +283,22 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
                 </div>
               );
             })}
+            {present > 0 && (
+              <div
+                className="gm-share"
+                style={{
+                  left: `${lerp(50, 0, present)}%`,
+                  top: 0,
+                  width: `${lerp(50, 100, present)}%`,
+                  height: `${lerp(50, 100, present)}%`,
+                  borderRadius: lerp(14, 10, present) * (1 - zoom),
+                }}
+              >
+                <span className="gm-share__who" style={{ opacity: 1 - zoom * 3 }}>
+                  <MonitorUp size={14} /> Sagnik is presenting
+                </span>
+              </div>
+            )}
             <AnimatePresence>
               {floating.map((f, k) => (
                 <motion.span
@@ -349,9 +426,9 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
   );
 }
 
-/** The pill's Meet blue darkens into the call window's grey as it widens. */
+/** The accepted pill's green darkens into the call window's grey as it widens. */
 function mixColour(t: number): CSSProperties['fill'] & string {
-  const a = [168, 199, 250];
+  const a = [140, 255, 70];
   const b = [32, 33, 36];
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * Math.min(1, t * 1.4))).join(',')})`;
 }
