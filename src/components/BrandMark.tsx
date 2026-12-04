@@ -68,7 +68,6 @@ export function BrandMark({ ready }: { ready: boolean }) {
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 1.05 }}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}
             >
-              <i />
               Scroll to enter
             </motion.span>
           </motion.div>

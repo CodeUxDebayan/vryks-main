@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { prefersReducedMotion, startScroll, stopScroll } from '../experience/stage';
+import { startScroll, stopScroll } from '../experience/stage';
 
 const CRITICAL_IMAGES = ['/hero-bg.webp', '/v-icon.png', '/door.webp'];
 /** Fetched and decoded behind the hero so later scenes never pop in empty. */
@@ -36,7 +36,8 @@ function preload(onProgress: (p: number) => void) {
 /**
  * Opening: a boot screen. The V sits alone on black over a thin progress bar
  * that fills as real assets load; when it is full the V and the bar fade
- * together and the screen lifts onto the wordmark.
+ * together and the screen lifts onto the wordmark. It is only fades, so it
+ * plays even when the visitor prefers reduced motion.
  */
 export function Preloader({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -44,11 +45,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (prefersReducedMotion()) {
-      el.style.display = 'none';
-      onDone();
-      return;
-    }
     stopScroll();
     const q = gsap.utils.selector(el);
     const fill = q('.boot__fill');
