@@ -43,10 +43,13 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
   const applyClipPath = (r: number) => {
     const el = spotRef.current;
     if (!el) return;
+    // A closed lens draws nothing: skip painting the whole lime copy.
+    el.style.visibility = r < 0.5 ? 'hidden' : 'visible';
     el.style.clipPath = `circle(${r.toFixed(1)}px at ${spotPosRef.current.x.toFixed(1)}px ${spotPosRef.current.y.toFixed(1)}px)`;
   };
 
   useEffect(() => {
+    applyClipPath(spotRadiusMV.get());
     const unsub = spotRadiusMV.on('change', applyClipPath);
     return () => unsub();
   }, [spotRadiusMV]);
@@ -171,7 +174,6 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
                   fontFamily: w.italic ? '"Apple Garamond", Georgia, serif' : undefined,
                   fontStyle: w.italic ? 'italic' : undefined,
                   fontWeight: w.italic ? 400 : 700,
-                  transition: 'opacity 0.08s linear',
                 }}
               >
                 {w.text}

@@ -130,10 +130,10 @@ function Cta({ label, onClick }: { label: string; onClick: () => void }) {
 
 export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
   const sectionOpacity = scrollProgress < 0.10 ? scrollProgress / 0.10 : 1;
-  const headlineProgress = Math.min(1, Math.max(0, (scrollProgress - 0.04) / 0.12));
+  const headlineProgress = Math.min(1, Math.max(0, (scrollProgress - 0.2) / 0.12));
 
   const getCardProgress = (i: number) => {
-    const start = 0.08 + i * 0.08;
+    const start = 0.2 + i * 0.08;
     const end = start + 0.16;
     return Math.min(1, Math.max(0, (scrollProgress - start) / (end - start)));
   };
@@ -340,7 +340,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
         {/* Bottom Audit Note */}
         <div
           style={{
-            opacity: Math.min(1, Math.max(0, (scrollProgress - 0.35) / 0.14)),
+            opacity: Math.min(1, Math.max(0, (scrollProgress - 0.47) / 0.14)),
             fontFamily: 'var(--font-serif)',
             fontStyle: 'italic',
             fontSize: '14px',

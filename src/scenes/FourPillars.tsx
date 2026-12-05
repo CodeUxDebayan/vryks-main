@@ -77,6 +77,8 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
     };
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      // Settled: no write, so a still pointer costs no style recalculation.
+      if (Math.abs(tx - x) < 1e-4 && Math.abs(ty - y) < 1e-4) return;
       x += (tx - x) * 0.08;
       y += (ty - y) * 0.08;
       el.style.setProperty('--px', x.toFixed(4));

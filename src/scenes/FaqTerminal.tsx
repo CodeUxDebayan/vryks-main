@@ -133,7 +133,7 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
     return () => clearInterval(id);
   }, [trigger, replayTick, full]);
 
-  const headP = phase(progress, 0.04, 0.28);
+  const headP = phase(progress, 0.34, 0.5);
 
   return (
     <h2
@@ -227,7 +227,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   }, []);
 
   useEffect(() => {
-    if (p > 0.08 && !hasEntered) {
+    if (p > 0.34 && !hasEntered) {
       setHasEntered(true);
     }
   }, [p, hasEntered]);
@@ -255,8 +255,9 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   };
 
   const sceneIn = phase(p, 0.0, 0.14);
-  const termP = phase(p, 0.10, 0.42);
-  const asciiScanP = phase(p, 0.14, 0.46);
+  // The CRT boot opens the picture at ~0.32, so everything reveals after it and is done by ~0.62.
+  const termP = phase(p, 0.36, 0.54);
+  const asciiScanP = phase(p, 0.38, 0.58);
   const asciiLines = CREATION_OF_ADAM_ASCII.slice(2);
 
   return (
@@ -270,13 +271,14 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
         padding: 'clamp(4.1rem, 7vh, 5.2rem) clamp(0.75rem, 2.2vw, 2rem) clamp(1rem, 2.2vh, 1.6rem)',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
+        // Auto margins, not justify-content: center, so tall content never pushes the title under the nav.
+        justifyContent: 'flex-start',
         overflowX: 'hidden',
         overflowY: 'auto',
         opacity: sceneIn,
       }}
     >
-      <div style={{ position: 'relative', zIndex: 2, maxWidth: 'min(1440px, 100%)', width: '100%', margin: '0 auto' }}>
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: 'min(1440px, 100%)', width: '100%', margin: 'auto' }}>
         <ScrambleFaqTitle trigger={hasEntered} progress={p} />
 
         {/* TUI + GUI Fusion macOS Terminal Window */}
@@ -328,7 +330,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                 </div>
                 <div className="nf-spec__rule" aria-hidden="true" />
                 {SPEC.map(([k, v], i) => (
-                  <div key={k} className="nf-spec__row" style={{ opacity: phase(p, 0.16 + i * 0.015, 0.24 + i * 0.015) }}>
+                  <div key={k} className="nf-spec__row" style={{ opacity: phase(p, 0.42 + i * 0.011, 0.48 + i * 0.011) }}>
                     <b style={{ color: SPEC_COLOURS[i % SPEC_COLOURS.length] }}>{k}:</b> {v}
                   </div>
                 ))}

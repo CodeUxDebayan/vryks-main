@@ -159,6 +159,13 @@ export class DissolveCurtain {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  /** Fully transparent: nothing is drawn (uCover = 0 is not guaranteed clear in the liquid pattern). */
+  clear() {
+    const gl = this.gl;
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
   destroy() {
     window.removeEventListener('resize', this.onResize);
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();

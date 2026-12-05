@@ -41,9 +41,13 @@ function exitOpacity(scene: SceneDef, out: TransitionDef | undefined, g: number)
   return scene.exit ? 1 - phase(g, scene.exit[0], scene.exit[1]) : 1;
 }
 
+/** Unmount only this far before the mount point, so resting right on it never remounts the scene. */
+const HYSTERESIS = 0.003;
+const mountStart = (scene: SceneDef, into?: TransitionDef) => Math.min(scene.enter[0], into?.window[0] ?? scene.enter[0]) - PRELOAD;
+
 function measure(scene: SceneDef, g: number, into?: TransitionDef, out?: TransitionDef): SlotState | null {
   const [a, b] = scene.enter;
-  const start = Math.min(a, into?.window[0] ?? a) - PRELOAD;
+  const start = mountStart(scene, into);
   if (g < start || g >= exitEnd(scene, out) || exitOpacity(scene, out, g) <= 0.01) return null;
   const local = Math.round(phase(g, a, b) * (scene.localMax ?? 1) * STEPS) / STEPS;
   // A morph shows the incoming scene through its window before the scene's own clock starts.
@@ -126,8 +130,13 @@ export function SceneSlot({
   useEffect(
     () =>
       playhead.on('change', (g) => {
-        const next = measure(scene, g, into, out);
-        setState((prev) => (same(prev, next) ? prev : next));
+        const measured = measure(scene, g, into, out);
+        setState((prev) => {
+          // Already mounted and only just before the mount point: stay mounted, hidden.
+          const start = mountStart(scene, into);
+          const next = !measured && prev && g < start && g >= start - HYSTERESIS ? { local: 0, shown: false, interactive: false } : measured;
+          return same(prev, next) ? prev : next;
+        });
       }),
     [scene, into, out]
   );
@@ -142,6 +151,11 @@ export function SceneSlot({
     if (!still && into?.kind === 'journey') {
       const [w0, w1] = into.window;
       return leaving * easeInOut(phase(g, w0 + (w1 - w0) * 0.35, w0 + (w1 - w0) * 0.72));
+    }
+    if (!still && into?.kind === 'shutter') {
+      // Never show through the closing leaves: appear the instant they are shut (TitleCard's gate ends at 0.46).
+      const shut = into.window[0] + (into.window[1] - into.window[0]) * 0.46;
+      if (g < shut) return 0;
     }
     if (!still && into?.kind === 'fade') return leaving * easeInOut(phase(g, into.window[0], into.window[1]));
     if (!still && into?.kind === 'crt' && g < (into.window[0] + into.window[1]) / 2) return 0;

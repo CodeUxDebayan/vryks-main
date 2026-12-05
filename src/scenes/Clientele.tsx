@@ -124,8 +124,9 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
   }, [isMobile]);
 
   const p = clamp01(scrollProgress);
-  const sceneIn = phase(p, 0.0, 0.14);
-  const headP = phase(p, 0.04, 0.28);
+  // The doors are shut until ~0.24 of this scene, so the headline rises as they part.
+  const sceneIn = phase(p, 0.16, 0.2);
+  const headP = phase(p, 0.24, 0.42);
   // The board stands large in the frame. At the end its rows clear one by
   // one, then the empty board shrinks into a single playing card in the
   // centre: the top card of the deck the testimonials deal from.

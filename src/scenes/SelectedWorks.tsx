@@ -449,6 +449,9 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
     container.addEventListener('mousemove', handleMove, { passive: true });
     container.addEventListener('click', handleClick);
 
+    // Mounted early (under the session) so the shaders compile off-screen; once warm,
+    // the loop keeps its clock and camera smoothing but skips drawing until the scene starts.
+    let warm = 0;
     const animate = (now = performance.now()) => {
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastT) / 1000);
@@ -475,6 +478,8 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         lookFrame.pos.y + pointerY * 0.45,
         lookFrame.pos.z
       );
+
+      if (targetPRef.current <= 0 && smoothP < 0.001 && warm++ > 3) return;
 
       // Update closest active artwork HUD readout
       let closestIdx = 0;
@@ -541,6 +546,8 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       panelGeos.forEach((g) => g.dispose());
       panelMats.forEach((m) => m.dispose());
       panelTextures.forEach((t) => t.dispose());
+      // Release the context now rather than at GC, so passes back and forth never pile up contexts.
+      renderer.forceContextLoss();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

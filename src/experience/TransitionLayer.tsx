@@ -132,7 +132,8 @@ function Dissolve({ t }: { t: TransitionDef }) {
     }
     // Ease the scrub so the ink accelerates into the cover and lets go softly.
     const ease = gsap.parseEase('power2.inOut');
-    const draw = (g: number) => curtain.render(ease(phase(g, t.window[0], t.window[1])));
+    // Mounted a beat early so the context and shader are ready; draw nothing until the window opens.
+    const draw = (g: number) => (g <= t.window[0] ? curtain.clear() : curtain.render(ease(phase(g, t.window[0], t.window[1]))));
     draw(playhead.get());
     const off = playhead.on('change', draw);
     return () => {
@@ -236,7 +237,9 @@ function CrtLine({ t }: { t: TransitionDef }) {
         .fromTo(dot, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.05 }, 0.46)
         .to(dot, { opacity: 0, scale: 0.2, duration: 0.08 }, 0.52)
         .to(line, { scaleX: 1, duration: 0.12, ease: 'power3.out' }, 0.52)
-        .to(line, { opacity: 0, duration: 0.1 }, 0.66);
+        .to(line, { opacity: 0, duration: 0.1 }, 0.66)
+        // Pad to 1 so the keys above are true window fractions, in step with the camera in SceneSlot.
+        .to({}, { duration: 0 }, 1);
       return scrub(tl, t.window);
     }, el);
     return () => ctx.revert();
@@ -319,7 +322,8 @@ export function TransitionLayer() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const pick = (g: number) => {
-      const next = activeTransition(g);
+      // A dissolve builds a WebGL context, so it mounts just before its window rather than on its first frame.
+      const next = activeTransition(g) ?? TRANSITIONS.find((t) => t.kind === 'dissolve' && g > t.window[0] - 0.004 && g <= t.window[0]) ?? null;
       setActive((prev) => (prev === next ? prev : next));
     };
     pick(playhead.get());
