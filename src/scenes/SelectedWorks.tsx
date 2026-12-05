@@ -224,6 +224,10 @@ function createExhibitionArtworkCanvas(work: WorkItem, index: number): HTMLCanva
   return canvas;
 }
 
+/** "Personal brand · Personal brand and portfolio" says one thing twice; drop the sector when the scope already opens with it. */
+const workMeta = (w: WorkItem) =>
+  w.scope.toLowerCase().startsWith(w.sector.toLowerCase()) ? `${w.scope} · ${w.year}` : `${w.sector} · ${w.scope} · ${w.year}`;
+
 export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: number }) {
   const mountRef = useRef<HTMLDivElement>(null);
   // Past 1 the scene keeps running for one last push through the open end.
@@ -673,12 +677,12 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                 border: 'none',
                 padding: '2px 0',
                 cursor: 'pointer',
-                color: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.42)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '9.5px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                transition: 'color 0.2s ease',
+                color: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.45)',
+                fontFamily: 'var(--font-sans)',
+                fontWeight: isActive ? 600 : 400,
+                fontSize: '13px',
+                letterSpacing: '-0.005em',
+                transition: 'color 0.3s var(--ease-out-quart)',
               }}
             >
               <span>{w.client}</span>
@@ -695,11 +699,26 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         })}
       </div>
 
-      {/* Pinterest-Style Bottom-Left Live Piece Title & Micro Metadata Readout */}
+      {/* A low scrim so the readout sits on calm ground instead of the tunnel's lines. */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '42vh',
+          zIndex: 9,
+          pointerEvents: 'none',
+          background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.5) 45%, transparent 100%)',
+        }}
+      />
+
+      {/* Bottom-left readout: index, title, what it was, how to explore. */}
       <div
         style={{
           position: 'absolute',
-          bottom: 'clamp(4.4rem, 4vh, 2.5rem)',
+          bottom: 'clamp(2rem, 6vh, 4rem)',
           left: 'clamp(1rem, 3.4vw, 3rem)',
           right: 'clamp(1rem, 3.4vw, 3rem)',
           zIndex: 10,
@@ -713,7 +732,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             fontSize: '10.5px',
             letterSpacing: '0.16em',
             color: activeWork.accent,
-            marginBottom: '4px',
+            marginBottom: '10px',
           }}
         >
           0{activeWorkIdx + 1} / 0{SELECTED_WORKS.length}
@@ -738,7 +757,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
               lineHeight: 0.98,
               letterSpacing: '-0.03em',
               color: '#ffffff',
-              margin: '0 0 8px 0',
+              margin: '0 0 10px 0',
             }}
           >
             {activeWork.client}
@@ -746,22 +765,22 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         </button>
         <div
           style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: 'rgba(226, 232, 240, 0.72)',
+            fontFamily: 'var(--font-serif)',
+            fontStyle: 'italic',
+            fontSize: 'clamp(15px, 1.25vw, 19px)',
+            lineHeight: 1.3,
+            color: 'rgba(245, 245, 240, 0.82)',
           }}
         >
-          {activeWork.sector}, {activeWork.scope}, {activeWork.year}
+          {workMeta(activeWork)}
         </div>
         <div
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: '9px',
             letterSpacing: '0.16em',
-            color: 'rgba(255, 255, 255, 0.36)',
-            marginTop: '12px',
+            color: 'rgba(255, 255, 255, 0.4)',
+            marginTop: '18px',
             textTransform: 'uppercase',
           }}
         >
@@ -973,7 +992,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                       lineHeight: 1.35,
                     }}
                   >
-                    {inspectedWork.sector}, {inspectedWork.scope}, {inspectedWork.year}
+                    {workMeta(inspectedWork)}
                   </p>
                 </div>
               </div>

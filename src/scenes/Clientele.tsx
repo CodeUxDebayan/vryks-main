@@ -97,11 +97,13 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
     return () => clearInterval(id);
   }, []);
 
+  // The board holds its page while hovered and once its rows start clearing, so nothing swaps mid-clear.
+  const clearing = scrollProgress >= 0.46;
   useEffect(() => {
-    if (hoveredRow) return;
+    if (hoveredRow || clearing) return;
     const id = setInterval(() => setPage((pg) => (pg + 1) % TOTAL_FLIGHT_PAGES), 4800);
     return () => clearInterval(id);
-  }, [hoveredRow]);
+  }, [hoveredRow, clearing]);
 
   // The board's place on screen, measured, so it can shrink from exactly there.
   const boardRef = useRef<HTMLDivElement>(null);
@@ -316,20 +318,22 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             }}
           >
             {visibleFlights.map((f, rIdx) => {
-              const clear = bezier(0.5, 0, 0.75, 0)(phase(p, 0.5 + rIdx * 0.024, 0.58 + rIdx * 0.024));
+              // Rows clear like a departures board going dark: each fades in place with a small lift, top to bottom.
+              const clear = bezier(0.4, 0, 0.2, 1)(phase(p, 0.5 + rIdx * 0.024, 0.58 + rIdx * 0.024));
               const statusColor = terminalStatusColor(f.status);
               const isRowHot = hoveredRow === f.client;
               return (
                 <motion.div
                   key={f.flight}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  // Entrance animates only y: animating opacity here would own the value and the scroll clear could never fade it.
+                  initial={{ y: 4 }}
+                  animate={{ y: 0 }}
                   transition={{ duration: 0.28, delay: rIdx * 0.035, ease: [0.16, 1, 0.3, 1] }}
                   onMouseEnter={() => setHoveredRow(f.client)}
                   onMouseLeave={() => setHoveredRow(null)}
                   style={{
                     opacity: 1 - clear,
-                    translate: `${(-clear * 160).toFixed(1)}px 0`,
+                    translate: `0 ${(-clear * 10).toFixed(1)}px`,
                     display: 'grid',
                     gridTemplateColumns: gridCols,
                     gap: s(0.6, 8),
