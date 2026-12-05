@@ -85,6 +85,9 @@ export function startStage(el: HTMLElement) {
   let idle = 0;
   const settle = () => {
     if (snapping || !lenis || reduced) return;
+    // Only a reader who has really stopped gets eased onto a point; a pause
+    // mid-gesture (a trackpad's gaps, a slow device) must never grab the page.
+    if (Math.abs(lenis.velocity) > 0.2) return;
     const g = playhead.get();
     const snap = SNAPS.find((x) => g >= x.zone[0] && g <= x.zone[1]);
     if (!snap || Math.abs(g - snap.to) < 0.0006) return;
@@ -99,7 +102,7 @@ export function startStage(el: HTMLElement) {
   lenis.on('scroll', () => {
     sync();
     window.clearTimeout(idle);
-    idle = window.setTimeout(settle, 160);
+    idle = window.setTimeout(settle, 320);
   });
   sync();
 

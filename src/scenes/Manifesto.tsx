@@ -83,11 +83,14 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
 
   const p = clamp01(scrollProgress);
   const sceneIn = phase(p, 0.0, 0.12);
+  /* The liquid hand-over covers the first ~35% of this scene and the doors into
+     Clients close from ~75%, so the reading happens in between. That span gets
+     its own stretch of scroll (scenes.ts), so the words land at reading pace. */
 
   const renderBody = (isInverted: boolean) => {
     const fg = isInverted ? '#050505' : '#ffffff';
     const muted = isInverted ? 'rgba(5,5,5,0.75)' : 'rgba(255,255,255,0.75)';
-    const titleP = phase(p, 0.02, 0.16);
+    const titleP = phase(p, 0.3, 0.42);
 
     return (
       <div
@@ -154,8 +157,8 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
           }}
         >
           {MANIFESTO_WORDS.map((w, idx) => {
-            const wordStart = 0.08 + (idx / MANIFESTO_WORDS.length) * 0.58;
-            const wp = phase(p, wordStart, wordStart + 0.08);
+            const wordStart = 0.36 + (idx / MANIFESTO_WORDS.length) * 0.3;
+            const wp = phase(p, wordStart, wordStart + 0.05);
             return (
               <span
                 key={idx}
@@ -189,7 +192,7 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
               letterSpacing: '0.22em',
               color: muted,
               textTransform: 'uppercase',
-              opacity: phase(p, 0.55, 0.72),
+              opacity: phase(p, 0.62, 0.71),
               cursor: 'default',
             }}
           >

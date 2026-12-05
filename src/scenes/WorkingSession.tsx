@@ -49,6 +49,10 @@ const settle = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const PILL = { w: 320, h: 76 };
+/** Where accepting the call lands: the call window fully built (the session's resting point). */
+const CALL_READY = 0.572;
+/** The knob's slide across the pill on hover, in ms (matches .gm-join__knob's width transition). */
+const HOVER_SLIDE_MS = 700;
 const easeIn = (t: number) => t * t * t;
 
 function useViewport() {
@@ -90,6 +94,20 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
   const [speaker, setSpeaker] = useState(0);
   const reactionId = useRef(0);
   const vp = useViewport();
+
+  /* Slide to accept. A mouse slides the knob across by resting on the pill; a
+     finger drags it. Either way, a completed slide answers the call, and the
+     page glides into the call window instead of waiting for more scroll. */
+  const [drag, setDrag] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const gesture = useRef({ x: 0, span: 1, moved: false, suppressClick: false });
+  const hoverTimer = useRef(0);
+  const answer = () => {
+    window.clearTimeout(hoverTimer.current);
+    setDrag(1);
+    jumpToScene(CALL_READY);
+  };
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const mobile = vp.w < 768;
 
   useEffect(() => {
@@ -130,6 +148,9 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
   const radius = lerp(PILL.h / 2, mobile ? 14 : 20, Math.max(w, h));
   const morphing = w > 0;
   const shell = mixColour(w);
+  // Once the pill has become the window, scroll owns the knob again.
+  if (morphing && drag !== 0) setDrag(0);
+  const knob = Math.max(accept, drag);
 
   // The zoom: the call window scales about the shared screen until it covers
   // the frame, sliding so the screen ends up centred.
@@ -216,9 +237,47 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
         <button
           type="button"
           className="gm-join"
-          data-accepted={accept > 0.98 || undefined}
-          style={{ ['--accept' as string]: accept, top: pillTop, width: pillW, height: PILL.h, opacity: pillIn, transform: `translate(-50%, ${(1 - pillIn) * 30}px)` }}
-          onClick={() => jumpToScene(0.565)}
+          data-accepted={knob > 0.98 || undefined}
+          data-dragging={dragging || undefined}
+          style={{ ['--accept' as string]: knob, top: pillTop, width: pillW, height: PILL.h, opacity: pillIn, transform: `translate(-50%, ${(1 - pillIn) * 30}px)` }}
+          onPointerEnter={(e) => {
+            if (e.pointerType !== 'mouse' || pillIn < 0.9) return;
+            window.clearTimeout(hoverTimer.current);
+            hoverTimer.current = window.setTimeout(answer, HOVER_SLIDE_MS);
+          }}
+          onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'mouse') return;
+            const el = e.currentTarget;
+            el.setPointerCapture(e.pointerId);
+            gesture.current = { x: e.clientX, span: el.offsetWidth * 0.58, moved: false, suppressClick: true };
+            setDragging(true);
+          }}
+          onPointerMove={(e) => {
+            if (!dragging) return;
+            const dx = e.clientX - gesture.current.x;
+            if (Math.abs(dx) > 6) gesture.current.moved = true;
+            setDrag(clamp01(dx / Math.max(1, gesture.current.span)));
+          }}
+          onPointerUp={() => {
+            if (!dragging) return;
+            setDragging(false);
+            // A tap answers too; a drag answers once it is past halfway, else springs back.
+            if (!gesture.current.moved || drag > 0.5) answer();
+            else setDrag(0);
+          }}
+          onPointerCancel={() => {
+            setDragging(false);
+            setDrag(0);
+          }}
+          onClick={() => {
+            // Touch already answered on pointer up; this path is the mouse and the keyboard.
+            if (gesture.current.suppressClick) {
+              gesture.current.suppressClick = false;
+              return;
+            }
+            answer();
+          }}
           aria-label="Join call"
         >
           <span className="gm-join__knob" aria-hidden="true">

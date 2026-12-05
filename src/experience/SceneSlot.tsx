@@ -22,7 +22,7 @@ interface SlotState {
 }
 
 /** Kinds where the outgoing scene stays opaque until the change completes. */
-const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom', 'journey']);
+const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom', 'journey', 'fade']);
 
 function exitEnd(scene: SceneDef, out?: TransitionDef) {
   const fade = scene.exit?.[1] ?? Infinity;
@@ -33,7 +33,7 @@ function exitOpacity(scene: SceneDef, out: TransitionDef | undefined, g: number)
   if (out && HOLDS_OUTGOING.has(out.kind)) {
     const [w0, w1] = out.window;
     // A zoom fades as it reaches the lens; a journey's dark has covered it by a third;
-    // CRT and morph are hidden by the next scene.
+    // CRT, morph and fade are hidden by the next scene.
     if (out.kind === 'zoom') return 1 - phase(g, w0 + (w1 - w0) * 0.35, w1 - (w1 - w0) * 0.1);
     if (out.kind === 'journey') return 1 - phase(g, w0 + (w1 - w0) * 0.2, w0 + (w1 - w0) * 0.3);
     return g >= w1 ? 0 : 1;
@@ -86,7 +86,12 @@ function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: Tra
       return [s, s];
     }
     if (into.kind === 'journey') {
-      const s = 0.9 + 0.1 * expoOut(phase(g, w0 + (w1 - w0) * 0.6, w1));
+      const s = 0.9 + 0.1 * expoOut(phase(g, w0 + (w1 - w0) * 0.35, w1));
+      return [s, s];
+    }
+    if (into.kind === 'fade') {
+      // A breath of scale as it settles, nothing more.
+      const s = 1.03 - 0.03 * easeOut(phase(g, w0, w1));
       return [s, s];
     }
     if (into.kind === 'crt') {
@@ -136,8 +141,9 @@ export function SceneSlot({
     }
     if (!still && into?.kind === 'journey') {
       const [w0, w1] = into.window;
-      return leaving * phase(g, w0 + (w1 - w0) * 0.62, w0 + (w1 - w0) * 0.9);
+      return leaving * easeInOut(phase(g, w0 + (w1 - w0) * 0.35, w0 + (w1 - w0) * 0.72));
     }
+    if (!still && into?.kind === 'fade') return leaving * easeInOut(phase(g, into.window[0], into.window[1]));
     if (!still && into?.kind === 'crt' && g < (into.window[0] + into.window[1]) / 2) return 0;
     return leaving;
   });

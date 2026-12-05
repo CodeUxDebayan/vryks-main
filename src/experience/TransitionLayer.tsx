@@ -113,36 +113,6 @@ function TitleCard({ card, onReady }: { card: Card; onReady?: (tl: gsap.core.Tim
   );
 }
 
-/* ─── Tiles: the frame breaks apart and clears onto the next scene ───── */
-
-function TileDissolve({ t }: { t: TransitionDef }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [cols, rows] = useMemo(() => (window.innerWidth < 768 ? [7, 13] : [16, 9]), []);
-  // A few tiles print in the accent, seeded so the pattern is the same every pass.
-  const lime = useMemo(() => Array.from({ length: cols * rows }, (_, i) => ((Math.sin(i * 91.7 + 3.1) * 43758.5453) % 1 + 1) % 1 < 0.015), [cols, rows]);
-
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      const tiles = gsap.utils.toArray<HTMLElement>('.tile', el);
-      const tl = gsap.timeline({ paused: true });
-      tl.fromTo(tiles, { scale: 0 }, { scale: 1.02, duration: 0.3, ease: 'power3.out', stagger: { amount: 0.2, from: 'random' } }, 0)
-        .to(tiles, { scale: 0, duration: 0.3, ease: 'power3.in', stagger: { amount: 0.2, from: 'random' } }, 0.5);
-      return scrub(tl, t.window);
-    }, el);
-    return () => ctx.revert();
-  }, [t]);
-
-  return (
-    <div ref={root} className="vryks-cut vryks-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
-      {lime.map((accent, i) => (
-        <div key={i} className="tile" data-accent={accent || undefined} />
-      ))}
-    </div>
-  );
-}
-
 /* ─── Dissolve: halftone or burn, drawn in one shader ────────────────── */
 
 function Dissolve({ t }: { t: TransitionDef }) {
@@ -178,13 +148,11 @@ function Dissolve({ t }: { t: TransitionDef }) {
 
 /**
  * Window shapes. Each grows around `origin` (glyph units) until the part of it
- * within `reach` of that point covers the whole frame; the V grows from low in
- * its stem, because the middle of a V is empty.
+ * within `reach` of that point covers the whole frame.
  */
 const MORPH_SHAPES: Record<MorphShape, { d: string; origin: [number, number]; reach: number }> = {
   keycap: { d: GLYPHS.keycap, origin: [50, 50], reach: 22 },
   circle: { d: GLYPHS.call, origin: [50, 50], reach: 25 },
-  vmark: { d: 'M18,22 L36,22 L50,54 L64,22 L82,22 L50,84 Z', origin: [50, 72], reach: 6 },
 };
 const FULL_FRAME = 'M-0.04,-0.04 L1.04,-0.04 L1.04,1.04 L-0.04,1.04 Z';
 const SHAPE_SIZE = 0.2;
@@ -309,7 +277,8 @@ function JourneyDark({ t }: { t: TransitionDef }) {
     if (!el) return;
     const set = (g: number) => {
       const k = phase(g, t.window[0], t.window[1]);
-      el.style.opacity = String(Math.min(phase(k, 0, 0.2), 1 - phase(k, 0.6, 0.92)));
+      // Down quickly, a short hold while the tunnel mounts, then straight into the work.
+      el.style.opacity = String(Math.min(phase(k, 0, 0.2), 1 - phase(k, 0.38, 0.74)));
     };
     set(playhead.get());
     return playhead.on('change', set);
@@ -328,8 +297,8 @@ function Overlay({ t }: { t: TransitionDef }) {
           card={{ from: sceneById(t.from), to: sceneById(t.to), style: t.kind === 'dip' ? 'dip' : t.shutter ?? 'letterbox', window: t.window }}
         />
       );
-    case 'tiles':
-      return <TileDissolve t={t} />;
+    case 'fade':
+      return null;
     case 'dissolve':
       return <Dissolve t={t} />;
     case 'morph':

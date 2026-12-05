@@ -1081,9 +1081,6 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ─── Transition overlays ─────────────────────────────────────────────── */
 .cut-dip { position: absolute; inset: 0; background: #050505; opacity: 0; }
-.vryks-tiles { display: grid; }
-.vryks-tiles .tile { background: #070708; box-shadow: inset 0 0 0 1px rgba(245, 245, 240, 0.07); transform: scale(0); will-change: transform; }
-.vryks-tiles .tile[data-accent] { background: #eaff00; }
 .vryks-dissolve { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vryks-morph { width: 100%; height: 100%; overflow: visible; }
 .vryks-morph .morph-line {
@@ -1646,8 +1643,10 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Why us outro: the hand gathers, turns to paper and becomes the journal's cover. */
 .wy-card { border-radius: var(--radius, 30px); }
-.wy-slot[data-gather] .wy-card { transition: none; box-shadow: 0 2px 6px rgba(0, 0, 0, calc(0.4 - 0.32 * var(--paper, 0))); border-color: rgba(255, 255, 255, calc(0.6 + 0.4 * var(--paper, 0))); }
-.wy-card__paper { position: absolute !important; inset: 0; z-index: 5 !important; background: #fbfaf7; opacity: var(--paper, 0); pointer-events: none; }
+.wy-slot[data-gather] .wy-card { transition: none; box-shadow: 0 2px 6px rgba(0, 0, 0, calc(0.4 - 0.32 * var(--wy-paper, 0))); border-color: rgba(255, 255, 255, calc(0.6 + 0.4 * var(--wy-paper, 0))); }
+/* --wy-paper, not --paper: --paper is the site's paper colour, and a card that never set
+   its own value would inherit the colour, read it as an invalid opacity and paint fully over. */
+.wy-card__paper { position: absolute !important; inset: 0; z-index: 5 !important; background: #fbfaf7; opacity: var(--wy-paper, 0); pointer-events: none; }
 .wy-page { position: absolute; left: 50%; z-index: 7; border-radius: 4px; transform-origin: 50% 50%; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
 
 /* ─── 07 Session: a Join pill that grows into a Meet call ────────────── */
@@ -1699,6 +1698,9 @@ html.lenis, html.lenis body { height: auto; }
   transition: width 0.7s var(--ease-in-out-quint);
 }
 .gm-join:hover .gm-join__knob { width: 100%; }
+/* Touch drags the knob: pan-y keeps vertical scrolling, the drag follows the finger with no lag. */
+.gm-join { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.gm-join[data-dragging] .gm-join__knob { transition: none; }
 .gm-join__dots { position: absolute; width: 26px; height: 26px; opacity: calc(1 - var(--accept) * 2); transition: opacity 0.4s var(--ease-out-quart); }
 .gm-join__dots circle { fill: #0b0b0b; animation: gm-dots 1.4s var(--ease-in-out-cubic) infinite; }
 @keyframes gm-dots { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }

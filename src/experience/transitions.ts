@@ -8,7 +8,7 @@ import type { DissolvePattern } from '../gl/DissolveCurtain';
  *  zoom      the camera pushes through the outgoing scene into the next
  *  morph     the next scene appears through a shape that grows to fill the frame
  *  dissolve  ink spreads across the frame (halftone dots or a burning front)
- *  tiles     the frame breaks into tiles that clear onto the next scene
+ *  fade      a quiet cross-fade: the next scene settles in over the last
  *  shutter   letterbox or theatre doors close on a chapter title
  *  dip       fade to black on a chapter title
  *  crt       the screen collapses to a line and the next one boots up
@@ -16,9 +16,9 @@ import type { DissolvePattern } from '../gl/DissolveCurtain';
  *
  * Hero → studio and studio → pillars are shot inside those scenes themselves.
  */
-export type TransitionKind = 'zoom' | 'morph' | 'dissolve' | 'tiles' | 'shutter' | 'dip' | 'crt' | 'journey';
+export type TransitionKind = 'zoom' | 'morph' | 'dissolve' | 'fade' | 'shutter' | 'dip' | 'crt' | 'journey';
 
-export type MorphShape = 'keycap' | 'circle' | 'vmark';
+export type MorphShape = 'keycap' | 'circle';
 
 export interface TransitionDef {
   from: SceneId;
@@ -37,13 +37,13 @@ export interface TransitionDef {
 
 export const TRANSITIONS: TransitionDef[] = [
   { from: 'pillars', to: 'why', kind: 'morph', shape: 'keycap', window: [0.266, 0.3] },
-  { from: 'diagnosis', to: 'proposition', kind: 'tiles', window: [0.445, 0.474] },
+  { from: 'diagnosis', to: 'proposition', kind: 'fade', window: [0.444, 0.46] },
   { from: 'proposition', to: 'session', kind: 'shutter', shutter: 'letterbox', title: true, window: [0.522, 0.541] },
-  { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.626] },
+  { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.61] },
   { from: 'works', to: 'manifesto', kind: 'dissolve', pattern: 'liquid', window: [0.737, 0.762] },
   { from: 'manifesto', to: 'clients', kind: 'shutter', shutter: 'doors', title: true, window: [0.782, 0.81] },
   { from: 'testimonials', to: 'faq', kind: 'crt', window: [0.892, 0.918] },
-  { from: 'faq', to: 'contact', kind: 'morph', shape: 'vmark', window: [0.945, 0.972] },
+  { from: 'faq', to: 'contact', kind: 'fade', window: [0.947, 0.964] },
 ];
 
 export const transitionInto = (id: SceneId) => TRANSITIONS.find((t) => t.to === id);

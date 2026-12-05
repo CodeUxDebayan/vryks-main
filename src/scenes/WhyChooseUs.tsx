@@ -387,7 +387,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
                   ['--k' as string]: k,
                   ['--rot' as string]: `${k * 7 * (1 - gather)}deg`,
                   ['--drop' as string]: `${Math.abs(k) * Math.abs(k) * 14 * (1 - gather)}px`,
-                  ['--paper' as string]: paper,
+                  ['--wy-paper' as string]: paper,
                   ['--radius' as string]: `${30 - 22 * grow}px`,
                   zIndex: outro > 0 ? 10 + i : 10 - Math.round(Math.abs(k) * 2),
                   opacity: reveal,

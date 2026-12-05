@@ -549,8 +549,9 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
   }, []);
 
   const p = clamp01(scrollProgress);
-  const sceneIn = phase(p, 0.0, 0.12);
-  const headerP = phase(p, 0.02, 0.16);
+  // Arrive with the dark lifting, not after it: the journey releases at ~0.06.
+  const sceneIn = phase(p, 0.0, 0.05);
+  const headerP = phase(p, 0.03, 0.11);
   const activeWork = SELECTED_WORKS[activeWorkIdx] ?? SELECTED_WORKS[0];
   const inspectedWork = selectedWorkIdx !== null ? SELECTED_WORKS[selectedWorkIdx] : null;
 
