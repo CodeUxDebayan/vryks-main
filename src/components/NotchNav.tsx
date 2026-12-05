@@ -8,7 +8,7 @@ import { ambient, formatTime, useAmbient } from '../experience/audio';
 import { SERVICES } from '../data/studio';
 
 const COVER = '/hero-bg.webp';
-/** Playhead at the middle of each pillar chapter (Marketing, Technology, Design, Production). */
+/** Playhead at the middle of each pillar chapter (Branding, Technology, Design, Production). */
 const PILLAR_JUMPS = [0.2087, 0.2215, 0.2343, 0.2472];
 /** The notch opens on a soft spring that overshoots a hair and settles, and
     closes on a quick in-out so it tucks away without a bounce. */

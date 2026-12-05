@@ -1392,7 +1392,7 @@ html.lenis, html.lenis body { height: auto; }
   will-change: transform;
 }
 .px__object { position: absolute; z-index: 3; left: 50%; top: 60%; width: min(30vh, 26vw); perspective: 900px; will-change: transform, opacity; }
-.px__object img { width: 100%; height: auto; }
+.px__object img { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: contain; }
 .px__info {
   position: absolute;
   z-index: 4;
@@ -1406,7 +1406,7 @@ html.lenis, html.lenis body { height: auto; }
 .px__desc { margin: 0; font-weight: 300; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.4; }
 .px__tags { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(234, 255, 0, 0.8); }
 .px__outro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(1.5rem, 5vh, 3rem); }
-.px__row { display: flex; gap: clamp(1.5rem, 5vw, 4.5rem); }
+.px__row { --pick: clamp(52px, 7vw, 104px); display: grid; grid-template-columns: repeat(4, calc(var(--pick) + clamp(1.5rem, 5vw, 4.5rem))); justify-items: center; align-items: start; }
 .px__pick { display: grid; justify-items: center; gap: 12px; margin: 0; pointer-events: auto; }
 /* Fluted glass: thin vertical ribs over two soft pools of grey light. */
 .px__fluted {
@@ -1422,8 +1422,8 @@ html.lenis, html.lenis body { height: auto; }
     radial-gradient(ellipse 30% 26% at 72% 18%, rgba(120, 120, 120, 0.35), transparent 70%),
     #000;
 }
-.px__pick img { width: clamp(52px, 7vw, 104px); height: auto; transition: transform 0.6s var(--ease-spring); }
-.px__pick figcaption { font-size: 13px; letter-spacing: 0.01em; color: rgba(245, 245, 240, 0.6); transition: color 0.4s var(--ease-out-quart); }
+.px__pick img { display: block; width: var(--pick); height: var(--pick); object-fit: contain; object-position: 50% 100%; transition: transform 0.6s var(--ease-spring); }
+.px__pick figcaption { text-align: center; white-space: nowrap; font-size: 13px; letter-spacing: 0.01em; color: rgba(245, 245, 240, 0.6); transition: color 0.4s var(--ease-out-quart); }
 .px__pick:hover img { transform: translateY(-6px) rotate(-6deg) scale(1.08); }
 .px__pick:hover figcaption { color: var(--lime); }
 .px__silos { margin: 0; font-weight: 500; font-size: clamp(3rem, 9vw, 9rem); letter-spacing: -0.05em; line-height: 1; }
@@ -1954,6 +1954,34 @@ html.lenis, html.lenis body { height: auto; }
 .jn__under { background: #ecebee; }
 .jn__under--b { background: #e2e1e6; }
 .wy-card__paper { background: #1936ff; }
+
+/* Spread grid: both pages share one structure. The headline stands on the
+   horizon (44%), its supporting line hangs from it, same margins and sizes on
+   the problem and the answer, so the spread reads left to right as one row. */
+.jn__page > :is(.jn__problem, .jn__big--answer) {
+  position: absolute;
+  left: 8cqw;
+  right: 8cqw;
+  bottom: calc(56% + 3cqh);
+  margin: 0;
+  max-width: none;
+  font-size: min(10cqw, 11cqh);
+}
+.jn__page > :is(.jn__note, .jn__detail) {
+  position: absolute;
+  left: 8cqw;
+  top: calc(44% + 4cqh);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: 58%;
+  font-size: min(4cqw, 4.6cqh);
+  line-height: 1.35;
+}
+/* The bookmark letter sits beside the answer's line, clear of the headline and the seal. */
+.jn__page > .jn__sticker { top: calc(44% + 4cqh); right: 8cqw; width: 14cqw; font-size: 7.5cqw; }
+/* On a phone the page is too short for letter and seal; the tabs under the book carry the letter. */
+.jn[data-axis='y'] .jn__page > .jn__sticker { display: none; }
 
 /* Clients: the emptied board folding into the top card of the deck. */
 .cl-card { position: absolute; z-index: 6; overflow: hidden; background: #0b0c0e; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }

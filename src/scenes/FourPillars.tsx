@@ -14,10 +14,11 @@ import { clamp01, phase } from '../lib/math';
 const PILLARS = [
   {
     key: 'V',
-    title: 'Marketing',
-    object: '/pillar-marketing.webp',
-    description: 'Positioning, performance creative and social that turn attention into pipeline.',
-    tags: 'Positioning, performance creative, social, content calendars, growth reporting',
+    title: 'Branding',
+    // The knight: a brand's strategic move.
+    object: '/pillar-production.webp',
+    description: 'Positioning, identity and performance creative that turn attention into pipeline.',
+    tags: 'Positioning, identity, performance creative, social, growth reporting',
   },
   {
     key: 'R',
@@ -36,7 +37,8 @@ const PILLARS = [
   {
     key: 'K',
     title: 'Production',
-    object: '/pillar-production.webp',
+    // The spade: the hands-on dig of shoots and post.
+    object: '/pillar-marketing.webp',
     description: 'Films, shoots, reels and scripts that look expensive and move people.',
     tags: 'Brand films, photography, reels, scriptwriting, post and VFX',
   },

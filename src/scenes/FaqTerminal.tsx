@@ -12,7 +12,7 @@ import { MONO_FONT } from '../lib/fonts';
 const FAQ_COMMANDS: Record<string, string[]> = {
   help: ['Available commands: services, timeline, pricing, process, global, stack, contact, clear'],
   services: [
-    'Marketing → positioning, performance creative, social, growth',
+    'Branding → positioning, identity, performance creative, social',
     'Technology → web, WebGL, funnels, automation',
     'Design → UI/UX, art direction, motion, 3D',
     'Production → films, shoots, reels, scripts',

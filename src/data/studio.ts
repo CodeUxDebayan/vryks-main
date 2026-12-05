@@ -30,7 +30,7 @@ export const DISCIPLINES = [
   { name: 'Growth', short: 'Paid, SEO, email, creators' },
 ] as const;
 
-/** What the studio sells, as the nav's services drawer lists it; `pillar` is the pillar chapter it opens (0 Marketing, 1 Technology, 2 Design, 3 Production). */
+/** What the studio sells, as the nav's services drawer lists it; `pillar` is the pillar chapter it opens (0 Branding, 1 Technology, 2 Design, 3 Production). */
 export const SERVICES = [
   { name: 'Website', short: 'Sites, apps and funnels built to convert', pillar: 1 },
   { name: 'Marketing', short: 'Performance creative, social and growth', pillar: 0 },
