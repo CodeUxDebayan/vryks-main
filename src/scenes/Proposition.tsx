@@ -40,7 +40,7 @@ const TIERS: TierItem[] = [
     bestFor: '4 to 8 weeks',
     cta: 'Start a sprint',
     isFeatured: false,
-    tone: '#ffb38a',
+    tone: '#cbd5e1',
   },
   {
     step: '02',
@@ -58,7 +58,7 @@ const TIERS: TierItem[] = [
     bestFor: 'Monthly, 3-month minimum',
     cta: 'Start the engine',
     isFeatured: true,
-    tone: '#ffe066',
+    tone: '#7dd3fc',
   },
   {
     step: '03',
@@ -76,7 +76,7 @@ const TIERS: TierItem[] = [
     bestFor: 'Quarterly',
     cta: 'Talk partnership',
     isFeatured: false,
-    tone: '#9cc9ff',
+    tone: '#a5b4fc',
   },
 ];
 
@@ -168,7 +168,9 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           height: '100%',
           objectFit: 'cover',
           objectPosition: 'center',
-          opacity: 1,
+          filter: 'blur(12px)',
+          transform: 'scale(1.06)',
+          opacity: 0.45,
           pointerEvents: 'none',
           userSelect: 'none',
         }}
@@ -179,7 +181,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%)',
+            'radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.72) 100%)',
           pointerEvents: 'none',
         }}
       />
@@ -212,7 +214,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                 margin: 0,
               }}
             >
-              <KineticText by="char" progress={headlineProgress} parts={[{ text: 'Three ways to ' }, { text: 'work with us.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
+              <KineticText by="char" progress={headlineProgress} parts={[{ text: 'Three ways to ' }, { text: 'work with us.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
             </h2>
           </div>
 
@@ -341,11 +343,11 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
         <div
           style={{
             opacity: Math.min(1, Math.max(0, (scrollProgress - 0.47) / 0.14)),
-            fontFamily: 'var(--font-serif)',
-            fontStyle: 'italic',
-            fontSize: '14px',
-            letterSpacing: '0.04em',
-            color: 'rgba(226, 232, 240, 0.86)',
+            fontFamily: 'var(--font-sans)',
+            fontStyle: 'normal',
+            fontSize: 'clamp(13px, 1.02vw, 15px)',
+            letterSpacing: '0.01em',
+            color: 'rgba(226, 232, 240, 0.78)',
             textAlign: 'center',
             display: 'flex',
             alignItems: 'center',

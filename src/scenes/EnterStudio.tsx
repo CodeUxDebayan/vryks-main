@@ -31,26 +31,26 @@ const STATEMENTS: { lines: string[]; at: [number, number]; place: CSSProperties;
   {
     lines: ['You are not', 'hiring another agency.'],
     at: [0.4, 0.5],
-    place: { top: 'clamp(4.8rem, 14vh, 18vh)', left: 'clamp(1.25rem, 5.5vw, 5.5rem)' },
-    style: { fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 'clamp(28px, 3.4vw, 50px)', letterSpacing: '-0.035em', lineHeight: 1.04, color: '#fff' },
+    place: { top: 'clamp(5.5rem, 15vh, 17vh)', left: 'clamp(1.5rem, 5.5vw, 5.5rem)' },
+    style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400, fontSize: 'clamp(28px, 3vw, 44px)', letterSpacing: '-0.02em', lineHeight: 1.08, color: '#fff' },
   },
   {
     lines: ['You are entering a studio', 'where creativity meets strategy.'],
     at: [0.48, 0.58],
-    place: { top: 'clamp(11rem, 33vh, 36vh)', left: 'clamp(2.5rem, 11vw, 11rem)' },
-    style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 'clamp(16px, 1.6vw, 22px)', lineHeight: 1.45, color: 'rgba(245,245,240,0.82)' },
+    place: { top: 'clamp(12.5rem, 33vh, 36vh)', left: 'clamp(1.5rem, 5.5vw, 5.5rem)' },
+    style: { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 400, fontSize: 'clamp(18px, 1.65vw, 24px)', letterSpacing: '-0.02em', lineHeight: 1.38, color: 'rgba(245,245,240,0.84)' },
   },
   {
     lines: ['We design brand experiences that', 'leave a cinematic impression.'],
     at: [0.56, 0.66],
-    place: { top: 'clamp(15rem, 48vh, 52vh)', left: 'clamp(3.5rem, 17vw, 17rem)' },
-    style: { fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: 'clamp(14px, 1.3vw, 18px)', lineHeight: 1.5, color: 'rgba(245,245,240,0.6)' },
+    place: { top: 'clamp(18.5rem, 48vh, 52vh)', left: 'clamp(1.5rem, 5.5vw, 5.5rem)' },
+    style: { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 300, fontSize: 'clamp(15px, 1.3vw, 19px)', letterSpacing: '-0.01em', lineHeight: 1.45, color: 'rgba(245,245,240,0.66)' },
   },
   {
     lines: ['Every system is engineered', 'for high-impact results.'],
     at: [0.62, 0.72],
-    place: { bottom: 'clamp(3.6rem, 11vh, 14vh)', right: 'clamp(1.25rem, 5.5vw, 5.5rem)', textAlign: 'right' },
-    style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'clamp(24px, 2.6vw, 38px)', lineHeight: 1.25, color: '#fff' },
+    place: { bottom: 'clamp(3.6rem, 11vh, 14vh)', right: 'clamp(1.5rem, 5.5vw, 5.5rem)', textAlign: 'right' },
+    style: { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 500, fontSize: 'clamp(22px, 2.3vw, 34px)', letterSpacing: '-0.03em', lineHeight: 1.2, color: '#fff' },
   },
 ];
 
@@ -77,6 +77,7 @@ export function EnterStudioScene() {
   const doorFade = 1 - phase(dolly, 0.02, 0.35);
   const neon = phase(p, 0.7, 0.8);
   const whiteout = phase(p, 0.86, 0.91) * (1 - phase(p, 0.95, 1));
+  const textFade = 1 - phase(p, 0.72, 0.82);
   const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.4 * 70);
   // The door settles a little lower as you read, then recentres for the dolly.
   const settle = phase(p, 0.3, 0.72);
@@ -100,12 +101,12 @@ export function EnterStudioScene() {
         }}
       >
         <img src="/door.webp" alt="A carved white door" className="studio-door__img" decoding="async" fetchPriority="high" draggable={false} style={{ opacity: doorFade }} />
-        <span className="studio-door__neon" style={{ opacity: neon, transform: `translate(-50%, -50%) scaleY(${(1 + neon * 22).toFixed(2)}) scaleX(${(1 + dolly ** 2 * 120).toFixed(2)})` }} />
+        <span className="studio-door__neon" style={{ opacity: neon, transform: `translate(-50%, -50%) scale(${(1 + dolly ** 2 * 120).toFixed(2)})` }} />
       </div>
 
       <div className="studio-whiteout" style={{ opacity: whiteout }} />
 
-      <div style={{ position: 'absolute', inset: 0, zIndex: 20 }}>
+      <div style={{ position: 'absolute', inset: 0, zIndex: 20, opacity: textFade }}>
         {STATEMENTS.map((st, i) => {
           const local = phase(p, st.at[0], st.at[1]);
           return (

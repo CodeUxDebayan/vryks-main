@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { FOUNDERS } from '../data/studio';
 import { JOURNAL_PAPER, JOURNAL_ROOM, journalPage, mixHex } from './journal';
 
 /* ─── Assets ──────────────────────────────────────────────────────────
@@ -25,25 +24,29 @@ const REASONS = [
   {
     id: '01',
     title: 'Aggressive by design',
-    tone: 'linear-gradient(160deg, #b8cc00 0%, #7fb83e 34%, #3aa88f 72%, #4f7fb8 100%)',
+    tone: 'linear-gradient(170deg, #ef4444 0%, #b91c1c 44%, #691016 78%, #1c0608 100%)',
+    lightText: true,
     body: 'We build positioning that takes lanes, not seats.',
   },
   {
     id: '02',
     title: 'Film-grade craft',
-    tone: 'linear-gradient(170deg, #d9a93c 0%, #d9661f 40%, #c2457f 100%)',
+    tone: 'linear-gradient(170deg, #ffffff 0%, #e4e4e7 44%, #52525b 78%, #18181b 100%)',
+    lightText: false,
     body: 'Every frame art-directed. Every pixel accountable.',
   },
   {
     id: '03',
     title: 'Funnel-first',
-    tone: 'linear-gradient(160deg, #2fb3c9 0%, #5fae7a 50%, #c9b23a 100%)',
+    tone: 'linear-gradient(170deg, #27272a 0%, #141418 46%, #09090c 78%, #030305 100%)',
+    lightText: true,
     body: 'Beautiful is the baseline. Revenue is the brief.',
   },
   {
     id: '04',
     title: 'Founder-led crew',
-    tone: 'linear-gradient(160deg, #d98a3e 0%, #d14a5c 55%, #b5578f 100%)',
+    tone: JOURNAL_PAPER,
+    lightText: true,
     body: 'Three founders across strategy, creative and code. On every project.',
   },
 ];
@@ -54,17 +57,16 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /** Maps a raw progress value onto a [start, end] window, eased. */
 const phase = (p: number, start: number, end: number) => smooth(clamp01((p - start) / (end - start)));
 
-const SERIF = 'var(--font-serif)';
 const SANS = 'var(--font-sans)';
 
 /* Both stacked copies of line one must measure identically, so the metrics
    live in one place. */
 const HEADLINE_LINE: React.CSSProperties = {
-  fontFamily: SERIF,
+  fontFamily: SANS,
   fontSize: HEADLINE_SIZE,
   fontWeight: 500,
-  lineHeight: 1.04,
-  letterSpacing: '-0.02em',
+  lineHeight: 1.03,
+  letterSpacing: '-0.055em',
   color: '#ffffff',
   whiteSpace: 'nowrap',
 };
@@ -101,23 +103,18 @@ function Bands({ reveal }: { reveal: number }) {
 /* ─── Reason cards ──────────────────────────────────────────────────
    Tall glossy cards on soft gradients, fanned across the bottom of the
    frame. Hover lives in CSS so lift, tilt and shadow ease together. */
-const CREW = FOUNDERS.map((f) => f.name[0]);
-
 function ReasonCard({ reason, compact = false }: { reason: (typeof REASONS)[number]; compact?: boolean }) {
   return (
-    <article className={`wy-card${compact ? ' wy-card--compact' : ''}`} style={{ ['--tone' as string]: reason.tone }}>
+    <article
+      className={`wy-card${compact ? ' wy-card--compact' : ''}`}
+      data-light={reason.lightText || undefined}
+      style={{ ['--tone' as string]: reason.tone }}
+    >
       <header className="wy-card__top">
         <div>
           <h3 className="wy-card__title">{reason.title}</h3>
           <p className="wy-card__sub">{reason.body}</p>
         </div>
-        {!compact && (
-          <span className="wy-card__crew" aria-label="Founder-led">
-            {CREW.map((c) => (
-              <i key={c}>{c}</i>
-            ))}
-          </span>
-        )}
       </header>
       <div className="wy-card__meta">
         <span>Reason</span>
@@ -293,7 +290,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
           }}
         >
           <div style={HEADLINE_LINE}>{HEADLINE_LINE_1}</div>
-          <div style={HEADLINE_LINE}>Choose us!</div>
+          <div style={HEADLINE_LINE}>Choose us?</div>
 
           <div
             style={{

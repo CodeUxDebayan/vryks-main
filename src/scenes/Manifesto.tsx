@@ -7,28 +7,28 @@ import { KineticText } from '../components/KineticText';
 /* ═══════════════════════════════════════════════════════════════════════
    09 — MANIFESTO (100VH · "OUR MANIFESTO" AT TOP · SCROLL WORD-BY-WORD)
    ═══════════════════════════════════════════════════════════════════════ */
-function VictorianFlourish({ color, flip = false }: { color: string; flip?: boolean }) {
+function VictorianFlourish({ color, accentColor, flip = false }: { color: string; accentColor: string; flip?: boolean }) {
   return (
-    <svg width="340" height="28" viewBox="0 0 340 28" fill="none" style={{ transform: flip ? 'scaleY(-1)' : undefined, opacity: 0.78, maxWidth: '80vw' }}>
+    <svg width="340" height="28" viewBox="0 0 340 28" fill="none" style={{ transform: flip ? 'scaleY(-1)' : undefined, opacity: 0.85, maxWidth: '80vw' }}>
       <line x1="0" y1="14" x2="122" y2="14" stroke={color} strokeWidth="0.9" />
       <line x1="218" y1="14" x2="340" y2="14" stroke={color} strokeWidth="0.9" />
       <path d="M122 14 C132 14 134 4 144 4 C150 4 152 10 147 13 C143 15 138 11 142 8" stroke={color} strokeWidth="1.1" strokeLinecap="round" />
       <path d="M218 14 C208 14 206 4 196 4 C190 4 188 10 193 13 C197 15 202 11 198 8" stroke={color} strokeWidth="1.1" strokeLinecap="round" />
-      <polygon points="170,3 179,14 170,25 161,14" stroke={color} strokeWidth="1.1" fill="none" />
-      <circle cx="154" cy="14" r="2" fill={color} />
-      <circle cx="186" cy="14" r="2" fill={color} />
+      <polygon points="170,3 179,14 170,25 161,14" stroke={accentColor} strokeWidth="1.2" fill="none" />
+      <circle cx="154" cy="14" r="2" fill={accentColor} />
+      <circle cx="186" cy="14" r="2" fill={accentColor} />
     </svg>
   );
 }
 
-const MANIFESTO_WORDS: { text: string; italic?: boolean }[] = [
+const MANIFESTO_WORDS: { text: string; italic?: boolean; red?: boolean }[] = [
   { text: 'We' }, { text: 'believe' }, { text: 'a' }, { text: 'brand' }, { text: 'is' }, { text: 'a' },
-  { text: 'film', italic: true }, { text: 'people' }, { text: 'choose' }, { text: 'to' }, { text: 'keep' },
+  { text: 'film', italic: true, red: true }, { text: 'people' }, { text: 'choose' }, { text: 'to' }, { text: 'keep' },
   { text: 'watching.' }, { text: 'So' }, { text: 'we' }, { text: 'write' }, { text: 'it' }, { text: 'like' },
   { text: 'cinema,', italic: true }, { text: 'design' }, { text: 'it' }, { text: 'like' },
   { text: 'architecture,', italic: true }, { text: 'build' }, { text: 'it' }, { text: 'like' },
   { text: 'software', italic: true }, { text: 'and' }, { text: 'measure' }, { text: 'it' }, { text: 'like' },
-  { text: 'a' }, { text: 'funnel.', italic: true }, { text: 'Everything' }, { text: 'else' }, { text: 'is' },
+  { text: 'a' }, { text: 'funnel.', italic: true, red: true }, { text: 'Everything' }, { text: 'else' }, { text: 'is' },
   { text: 'decoration,' }, { text: 'and' }, { text: "we're" }, { text: 'very' }, { text: 'good' },
   { text: 'at' }, { text: 'decoration', italic: true }, { text: 'too.' },
 ];
@@ -85,14 +85,16 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
   };
 
   const p = clamp01(scrollProgress);
-  const sceneIn = phase(p, 0.0, 0.12);
+  const sceneIn = phase(p, 0.0, 0.08);
+  const bgMix = phase(p, 0.04, 0.36);
   /* The liquid hand-over covers the first ~35% of this scene and the doors into
      Clients close from ~75%, so the reading happens in between. That span gets
      its own stretch of scroll (scenes.ts), so the words land at reading pace. */
 
   const renderBody = (isInverted: boolean) => {
-    const fg = isInverted ? '#050505' : '#ffffff';
-    const muted = isInverted ? 'rgba(5,5,5,0.75)' : 'rgba(255,255,255,0.75)';
+    const fg = '#ffffff';
+    const muted = isInverted ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.75)';
+    const accentRed = isInverted ? '#ffffff' : '#ef4444';
     const titleP = phase(p, 0.3, 0.42);
 
     return (
@@ -125,9 +127,9 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
               cursor: 'default',
             }}
           >
-            <KineticText by="char" progress={titleP} parts={[{ text: 'Our ' }, { text: 'manifesto', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic' } }]} />
+            <KineticText by="char" progress={titleP} parts={[{ text: 'Our ' }, { text: 'manifesto', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal' } }]} />
           </h2>
-          <VictorianFlourish color={muted} />
+          <VictorianFlourish color={muted} accentColor={accentRed} />
         </div>
 
         {/* Word-by-Word Scroll Reveal Body — triggers big highlight strictly on text hover */}
@@ -171,9 +173,10 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
                   opacity: isInverted ? wp : 0.14 + wp * 0.86,
                   transform: wp < 1 ? `translateY(${(1 - wp) * 10}px)` : undefined,
                   filter: wp < 0.98 ? `blur(${((1 - wp) * 3).toFixed(2)}px)` : undefined,
-                  fontFamily: w.italic ? '"Apple Garamond", Georgia, serif' : undefined,
-                  fontStyle: w.italic ? 'italic' : undefined,
+                  fontFamily: w.italic ? 'var(--font-serif)' : undefined,
+                  fontStyle: 'normal',
                   fontWeight: w.italic ? 400 : 700,
+                  color: w.red ? (isInverted ? '#0a165e' : '#f87171') : undefined,
                 }}
               >
                 {w.text}
@@ -182,25 +185,9 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
           })}
         </div>
 
-        {/* Bottom Attribution + Bottom Victorian Ornament */}
+        {/* Bottom Victorian Ornament */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
-          <div
-            onMouseEnter={isInverted ? undefined : enterText}
-            onMouseMove={isInverted ? undefined : handleMove}
-            onMouseLeave={isInverted ? undefined : leaveText}
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '10px',
-              letterSpacing: '0.22em',
-              color: muted,
-              textTransform: 'uppercase',
-              opacity: phase(p, 0.62, 0.71),
-              cursor: 'default',
-            }}
-          >
-            The VRYKS studio, everywhere at once
-          </div>
-          <VictorianFlourish color={muted} flip />
+          <VictorianFlourish color={muted} accentColor={accentRed} flip />
         </div>
       </div>
     );
@@ -217,13 +204,27 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background: 'radial-gradient(ellipse at 50% 45%, #1936ff 0%, #0e2aff 60%, #0818b8 100%)',
+        backgroundColor: '#000000',
         padding: 'clamp(4.4rem, 6.5vh, 4.5rem) clamp(1.1rem, 4vw, 3rem) clamp(1.5rem, 4vh, 3rem)',
         overflow: 'hidden',
         opacity: sceneIn,
       }}
     >
-      {renderBody(false)}
+      {/* Dimmed hero blue + brand crimson red radial glow fading smoothly from black */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse at 78% 18%, rgba(220, 38, 38, 0.26) 0%, transparent 48%), radial-gradient(ellipse at 18% 82%, rgba(239, 68, 68, 0.16) 0%, transparent 46%), radial-gradient(ellipse at 54% 48%, #10269c 0%, #091868 58%, #040926 100%)',
+          opacity: bgMix,
+          pointerEvents: 'none',
+        }}
+      />
+      <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {renderBody(false)}
+      </div>
 
       <div
         ref={spotRef}
@@ -235,7 +236,7 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: 'radial-gradient(ellipse at 50% 45%, #f4ff52 0%, #eaff00 70%, #d4eb00 100%)',
+          background: 'radial-gradient(ellipse at 50% 45%, #ef4444 0%, #dc2626 68%, #991b1b 100%)',
           padding: 'clamp(4.4rem, 6.5vh, 4.5rem) clamp(1.1rem, 4vw, 3rem) clamp(1.5rem, 4vh, 3rem)',
           pointerEvents: 'none',
           clipPath: 'circle(0px at 50% 50%)',

@@ -15,18 +15,18 @@ const HEADLINE: { word: string; tone?: 'muted' | 'lime'; face: 'sans' | 'serif' 
   { word: 'to', face: 'sans' },
   { word: 'look', face: 'sans' },
   { word: 'like', face: 'sans', tone: 'muted' },
-  { word: 'a', face: 'serif', tone: 'lime' },
+  { word: 'a', face: 'sans', tone: 'muted' },
   { word: 'FILM', face: 'serif', tone: 'lime' },
   { word: 'and', face: 'sans', tone: 'muted' },
   { word: 'sell', face: 'sans' },
   { word: 'like', face: 'sans' },
   { word: 'a', face: 'sans', tone: 'muted' },
-  { word: 'FUNNEL', face: 'sans' },
+  { word: 'Funnel', face: 'sans' },
 ];
 
 const FACES = {
-  sans: { fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '-0.035em' },
-  serif: { fontFamily: 'var(--font-serif)', fontWeight: 400, letterSpacing: '0.02em', fontStyle: 'italic' },
+  sans: { fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '-0.055em' },
+  serif: { fontFamily: 'var(--font-serif)', fontWeight: 400, letterSpacing: '0em', fontStyle: 'italic' },
 } as const;
 
 /** One headline word, rising out of its own mask as the playhead passes it. */
@@ -45,7 +45,7 @@ function HeadlineWord({
   const y = useTransform(progress, [start, start + 0.05], ['108%', '0%'], { ease: expoOut });
   const rotate = useTransform(progress, [start, start + 0.05], [6, 0], { ease: expoOut });
   const isFilm = item.word === 'FILM';
-  const isFunnel = item.word === 'FUNNEL';
+  const isFunnel = item.word === 'Funnel';
   // The lens finds focus on FILM a beat after the rest of the line lands.
   const blur = useTransform(progress, [0.06, 0.12, 0.18], ['blur(12px)', 'blur(8px)', 'blur(0px)']);
 
@@ -206,7 +206,7 @@ export function HeroScene() {
                   columnGap: '0.26em',
                   rowGap: '0.05em',
                   fontSize: 'clamp(2.1rem, 4.8vw, 5.8rem)',
-                  lineHeight: 0.95,
+                  lineHeight: 1.03,
                   color: '#f5f5f0',
                   margin: 0,
                 }}
@@ -218,25 +218,25 @@ export function HeroScene() {
                 </HeaderHoverContext.Provider>
               </h2>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}>
                 <motion.p
                   style={{
                     width: 'min(560px, calc(100vw - 2.2rem))',
                     opacity: subOpacity,
                     y: subY,
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 'clamp(17px, 1.8vw, 22px)',
-                    letterSpacing: '0.01em',
+                    fontSize: 'clamp(16px, 1.45vw, 20px)',
+                    letterSpacing: '0.03em',
                     color: subColor,
-                    lineHeight: 1.55,
+                    lineHeight: 1.47,
                     margin: 0,
                   }}
                 >
                   VRYKS builds brands that look like cinema, communicate like strategy, and sell like engineered systems.
-                  <motion.span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.6em', marginTop: '1rem', color: subSpanColor, fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}>
-                    <span style={{ fontSize: '1.05em' }}>One studio.</span>
-                    <span style={{ fontSize: '1.2em' }}>Every discipline.</span>
-                    <span style={{ fontSize: '1.4em' }}>Own your results.</span>
+                  <motion.span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '12px', marginTop: '16px', color: subSpanColor, fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontSize: '1em', letterSpacing: '0.01em' }}>
+                    <span>One studio.</span>
+                    <span>Every discipline.</span>
+                    <span>Own your results.</span>
                   </motion.span>
                 </motion.p>
 

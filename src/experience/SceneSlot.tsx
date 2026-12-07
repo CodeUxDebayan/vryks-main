@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import gsap from 'gsap';
 import { motion, useTransform } from 'motion/react';
 import { playhead, prefersReducedMotion } from './stage';
 import type { SceneDef, SceneId } from './scenes';
@@ -14,6 +15,8 @@ const easeIn = (t: number) => t * t * t;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const power2InOut = gsap.parseEase('power2.inOut');
+const elasticInOut = gsap.parseEase('elastic.inOut(1, 0.75)');
 
 interface SlotState {
   local: number;
@@ -22,7 +25,7 @@ interface SlotState {
 }
 
 /** Kinds where the outgoing scene stays opaque until the change completes. */
-const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom', 'journey', 'fade']);
+const HOLDS_OUTGOING = new Set(['crt', 'morph', 'zoom', 'journey', 'fade', 'vertical', 'elastic']);
 
 function exitEnd(scene: SceneDef, out?: TransitionDef) {
   const fade = scene.exit?.[1] ?? Infinity;
@@ -33,9 +36,11 @@ function exitOpacity(scene: SceneDef, out: TransitionDef | undefined, g: number)
   if (out && HOLDS_OUTGOING.has(out.kind)) {
     const [w0, w1] = out.window;
     // A zoom fades as it reaches the lens; a journey's dark has covered it by a third;
-    // CRT, morph and fade are hidden by the next scene.
+    // vertical scrolls out without fading; CRT, morph, elastic and fade are hidden by the next scene.
     if (out.kind === 'zoom') return 1 - phase(g, w0 + (w1 - w0) * 0.35, w1 - (w1 - w0) * 0.1);
     if (out.kind === 'journey') return 1 - phase(g, w0 + (w1 - w0) * 0.2, w0 + (w1 - w0) * 0.3);
+    if (out.kind === 'vertical') return g >= w1 ? 0 : 1;
+    if (out.kind === 'elastic') return g >= w0 + (w1 - w0) * 0.45 ? 0 : 1;
     return g >= w1 ? 0 : 1;
   }
   return scene.exit ? 1 - phase(g, scene.exit[0], scene.exit[1]) : 1;
@@ -64,8 +69,10 @@ const same = (x: SlotState | null, y: SlotState | null) =>
 
 /** [scaleX, scaleY] for a scene at playhead g, given the changes into and out of it. */
 function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: TransitionDef): [number, number] {
+  if (scene.id === 'faq' || scene.id === 'contact') return [1, 1];
   if (out && g > out.window[0]) {
     const [w0, w1] = out.window;
+    if (out.kind === 'vertical' || out.kind === 'elastic') return [1, 1];
     if (out.kind === 'zoom') {
       const s = 1 + easeIn(phase(g, w0, w1)) * 2.4;
       return [s, s];
@@ -85,6 +92,7 @@ function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: Tra
   }
   if (into && g < into.window[1] + 0.002) {
     const [w0, w1] = into.window;
+    if (into.kind === 'vertical' || into.kind === 'elastic') return [1, 1];
     if (into.kind === 'zoom') {
       const s = 0.78 + 0.22 * expoOut(phase(g, w0 + (w1 - w0) * 0.4, w1));
       return [s, s];
@@ -112,6 +120,18 @@ function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: Tra
   const leave = scene.exit ? phase(g, scene.exit[0], scene.exit[1]) : 0;
   const s = 1 + arrive * arrive * 0.045 + leave * leave * 0.06;
   return [s, s];
+}
+
+function verticalOffset(g: number, into?: TransitionDef, out?: TransitionDef): string {
+  if (out?.kind === 'vertical' && g > out.window[0]) {
+    const e = power2InOut(phase(g, out.window[0], out.window[1]));
+    return `${(-e * 100).toFixed(3)}vh`;
+  }
+  if (into?.kind === 'elastic' && g < into.window[1] + 0.002) {
+    const e = elasticInOut(phase(g, into.window[0], into.window[1]));
+    return `${((1 - e) * 100).toFixed(3)}vh`;
+  }
+  return '0vh';
 }
 
 export function SceneSlot({
@@ -158,14 +178,19 @@ export function SceneSlot({
       if (g < shut) return 0;
     }
     if (!still && into?.kind === 'fade') return leaving * easeInOut(phase(g, into.window[0], into.window[1]));
+    if (!still && into?.kind === 'vertical') return leaving * power2InOut(phase(g, into.window[0], into.window[1]));
+    if (!still && into?.kind === 'elastic') return leaving * phase(g, into.window[0], into.window[0] + (into.window[1] - into.window[0]) * 0.25);
     if (!still && into?.kind === 'crt' && g < (into.window[0] + into.window[1]) / 2) return 0;
     return leaving;
   });
+  const y = useTransform(playhead, (g) => (still ? '0vh' : verticalOffset(g, into, out)));
   const scaleX = useTransform(playhead, (g) => (still ? 1 : cameraScale(scene, g, into, out)[0]));
   const scaleY = useTransform(playhead, (g) => (still ? 1 : cameraScale(scene, g, into, out)[1]));
   const clipPath = useTransform(playhead, (g) =>
     !still && into?.kind === 'morph' && g > into.window[0] && g < into.window[1] ? `url(#${MORPH_CLIP_ID})` : 'none'
   );
+
+  const slotZ = useTransform(playhead, (g) => (out?.kind === 'vertical' && g > out.window[0] && g < out.window[1] ? z + 2 : z));
 
   if (!state) return null;
 
@@ -176,8 +201,9 @@ export function SceneSlot({
       style={{
         position: 'absolute',
         inset: 0,
-        zIndex: z,
+        zIndex: slotZ,
         opacity,
+        y,
         scaleX,
         scaleY,
         clipPath,

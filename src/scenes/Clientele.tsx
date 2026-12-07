@@ -74,7 +74,7 @@ function terminalStatusColor(status: ClientFlight['status']): string {
     case 'Launched':
       return '#4ade80';
     case 'Gate Open':
-      return '#dfb757';
+      return '#f5d344';
     default:
       return '#a1a1aa';
   }
@@ -93,7 +93,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
   }, []);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 10000);
+    const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -105,42 +105,21 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
     return () => clearInterval(id);
   }, [hoveredRow, clearing]);
 
-  // The board's place on screen, measured, so it can shrink from exactly there.
-  const boardRef = useRef<HTMLDivElement>(null);
-  const [board, setBoard] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
-  const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
   const cardW = Math.min(140, Math.max(96, vw * 0.1));
   const card = { w: cardW, h: cardW / 0.721 };
-  useEffect(() => {
-    const el = boardRef.current;
-    if (!el) return;
-    const measure = () => {
-      const b = el.getBoundingClientRect();
-      const host = el.closest('section')?.getBoundingClientRect();
-      setBoard({ x: b.left - (host?.left ?? 0), y: b.top - (host?.top ?? 0), w: b.width, h: b.height });
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [isMobile]);
-
   const p = clamp01(scrollProgress);
   // The doors are shut until ~0.24 of this scene, so the headline rises as they part.
   const sceneIn = phase(p, 0.16, 0.2);
   const headP = phase(p, 0.24, 0.42);
-  // The board stands large in the frame. At the end its rows clear one by
-  // one, then the empty board shrinks into a single playing card in the
-  // centre: the top card of the deck the testimonials deal from.
-  const tvScale = isMobile ? 1 : 1.22 - 0.04 * phase(p, 0.0, 0.45);
-  // Rows leave first; the board's own header and footer go under an empty
-  // panel; the stage around it fades to black; only then does it fold.
-  const emptied = phase(p, 0.71, 0.75);
-  const dark = bezier(0.33, 0, 0.67, 1)(phase(p, 0.74, 0.82));
-  const shrink = bezier(0.65, 0, 0.35, 1)(phase(p, 0.83, 0.95));
-  const backFace = phase(p, 0.88, 0.94);
+  // Subtle settling scale; never jumps large before turning into the card.
+  const tvScale = isMobile ? 1 : 1.04 - 0.04 * phase(p, 0.0, 0.45);
+  // Fade everything to black first, then fade in the playing card on black before Testimonials deals.
+  const fadeToBlack = bezier(0.4, 0, 0.2, 1)(phase(p, 0.64, 0.78));
+  const cardFadeIn = bezier(0.33, 0, 0.67, 1)(phase(p, 0.78, 0.90));
   const visibleFlights = FLIGHTS.slice(page * FLIGHTS_PER_PAGE, page * FLIGHTS_PER_PAGE + FLIGHTS_PER_PAGE);
-  const localClock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const pulseOn = now.getSeconds() % 2 === 0;
+  const localClock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const localDate = now.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
@@ -189,13 +168,13 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
               width: s(3.45, 34),
               height: s(3.45, 34),
               borderRadius: s(0.58, 8),
-              background: '#dfb757',
+              background: '#f5d344',
               color: '#111317',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 16px rgba(223,183,87,0.22)',
+              boxShadow: '0 4px 16px rgba(245, 211, 68, 0.28)',
             }}
           >
             <PlaneTakeoff style={{ width: s(1.9, 18), height: s(1.9, 18), strokeWidth: 2.1 }} />
@@ -203,7 +182,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           <div style={{ minWidth: 0 }}>
             <div
               style={{
-                fontSize: s(1.82, 12),
+                fontSize: s(1.75, 13),
                 fontWeight: 600,
                 letterSpacing: '0.03em',
                 color: '#f4f4f5',
@@ -215,8 +194,8 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             </div>
             <div
               style={{
-                marginTop: s(0.24, 3),
-                fontSize: s(0.82, 8.5),
+                marginTop: s(0.42, 6),
+                fontSize: s(0.74, 8),
                 letterSpacing: '0.16em',
                 color: 'rgba(255,255,255,0.46)',
                 textTransform: 'uppercase',
@@ -374,13 +353,13 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                     style={{
                       display: 'inline-flex',
                       alignItems: 'baseline',
-                      gap: s(0.55, 6),
+                      gap: s(0.8, 10),
                       minWidth: 0,
                     }}
                   >
                     <span
                       style={{
-                        fontSize: s(1.24, 12.5),
+                        fontSize: s(1.3, 13),
                         fontWeight: 500,
                         color: '#f4f4f5',
                         whiteSpace: 'nowrap',
@@ -392,9 +371,9 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                     </span>
                     <span
                       style={{
-                        fontSize: s(0.92, 9.5),
-                        color: 'rgba(255,255,255,0.38)',
-                        letterSpacing: '0.05em',
+                        fontSize: s(0.76, 8.5),
+                        color: 'rgba(255,255,255,0.4)',
+                        letterSpacing: '0.06em',
                         flexShrink: 0,
                       }}
                     >
@@ -407,7 +386,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                       fontVariantNumeric: 'tabular-nums',
                       fontSize: s(1.18, 11.5),
                       fontWeight: 600,
-                      color: '#dfb757',
+                      color: '#f5d344',
                     }}
                   >
                     <Flap text={f.gate} delay={rIdx * 0.07 + 0.12} />
@@ -432,9 +411,14 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                         borderRadius: '50%',
                         background: statusColor,
                         flexShrink: 0,
+                        opacity: pulseOn ? 1 : 0.25,
+                        boxShadow: pulseOn ? `0 0 8px ${statusColor}` : 'none',
+                        transition: 'opacity 0.25s ease, box-shadow 0.25s ease',
                       }}
                     />
-                    <Flap text={f.status} delay={rIdx * 0.07 + 0.16} />
+                    <span style={{ opacity: pulseOn ? 1 : 0.72, transition: 'opacity 0.25s ease' }}>
+                      <Flap text={f.status} delay={rIdx * 0.07 + 0.16} />
+                    </span>
                   </span>
                 </motion.div>
               );
@@ -460,7 +444,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           <Clock style={{ width: s(0.95, 11), height: s(0.95, 11), opacity: 0.72, flexShrink: 0 }} />
           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             Launches stay{' '}
-            <span style={{ color: '#dfb757', fontWeight: 500 }}>on schedule</span>
+            <span style={{ color: '#f5d344', fontWeight: 500 }}>on schedule</span>
             {!isMobile && ' across timezones'}
           </span>
         </div>
@@ -514,7 +498,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
       style={{
         position: 'absolute',
         inset: 0,
-        backgroundColor: '#050406',
+        backgroundColor: '#000000',
         color: '#f5f5f0',
         overflow: 'hidden',
         opacity: sceneIn,
@@ -534,7 +518,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           height: '100%',
           objectFit: 'cover',
           filter: 'blur(14px) brightness(0.62) saturate(1.1)',
-          opacity: 1 - dark,
+          opacity: 1 - fadeToBlack,
           transform: 'scale(1.06)',
           pointerEvents: 'none',
           userSelect: 'none',
@@ -549,9 +533,10 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(ellipse at 50% 62%, rgba(223,183,87,0.18) 0%, transparent 65%)',
+          background: 'radial-gradient(ellipse at 50% 62%, rgba(245, 211, 68, 0.18) 0%, transparent 65%)',
           pointerEvents: 'none',
-          visibility: dark >= 1 ? 'hidden' : 'visible',
+          visibility: fadeToBlack >= 0.98 ? 'hidden' : 'visible',
+          opacity: 1 - fadeToBlack,
           zIndex: 1,
         }}
       />
@@ -565,7 +550,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           right: '1rem',
           zIndex: 5,
           textAlign: 'center',
-          opacity: headP * (1 - dark),
+          opacity: headP * (1 - fadeToBlack),
           transform: `translateY(${(1 - headP) * 14}px)`,
           pointerEvents: 'none',
         }}
@@ -579,79 +564,94 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             fontSize: '11px',
             letterSpacing: '0.28em',
             textTransform: 'uppercase',
-            color: '#dfb757',
+            color: '#f5d344',
           }}
         >
           <span>Our clients</span>
         </div>
       </div>
 
-      {isMobile ? (
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 2,
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 'clamp(96px, 14vh, 120px) 12px 24px',
-          }}
-        >
-          <div style={{ width: '100%', maxWidth: '420px' }}>{renderTerminalBoard()}</div>
-        </div>
-      ) : (
-        /* Synchronized Full-Bleed 100vh Stage + Flat LED Terminal Overlay */
-        <div
-          className="vryks-stage-cover"
-          style={{
-            transform: `translate(-50%, -50%) scale(${tvScale.toFixed(4)})`,
-            zIndex: 2,
-          }}
-        >
-          <img
-            src="/stage-screen.webp"
-            alt="Stage LED Display"
-            className="vryks-stage-img"
-            decoding="async"
-            draggable={false}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', userSelect: 'none', filter: 'blur(2.5px)', opacity: 1 - dark }}
-          />
-
+      {/* Stage + terminal board fade cleanly out to pure black */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 2,
+          opacity: 1 - fadeToBlack,
+          overflow: 'hidden',
+        }}
+      >
+        {isMobile ? (
           <div
-            ref={boardRef}
             style={{
-              position: 'absolute',
-              left: '12.6%',
-              right: '12.6%',
-              top: '26.1%',
-              bottom: '22.3%',
-              containerType: 'inline-size',
-              opacity: emptied >= 1 ? 0 : 1,
+              position: 'relative',
+              zIndex: 2,
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 'clamp(96px, 14vh, 120px) 12px 24px',
             }}
           >
-            {renderTerminalBoard()}
+            <div style={{ width: '100%', maxWidth: '420px' }}>{renderTerminalBoard()}</div>
           </div>
-        </div>
-      )}
-      {emptied > 0 && board && (
-        <div
+        ) : (
+          /* Synchronized Full-Bleed 100vh Stage + Flat LED Terminal Overlay */
+          <div
+            className="vryks-stage-cover"
+            style={{
+              transform: `translate(-50%, -50%) scale(${tvScale.toFixed(4)})`,
+              zIndex: 2,
+            }}
+          >
+            <img
+              src="/stage-screen.webp"
+              alt="Stage LED Display"
+              className="vryks-stage-img"
+              decoding="async"
+              draggable={false}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', userSelect: 'none', filter: 'blur(2.5px)' }}
+            />
+
+            <div
+              style={{
+                position: 'absolute',
+                left: '12.6%',
+                right: '12.6%',
+                top: '26.1%',
+                bottom: '22.3%',
+                containerType: 'inline-size',
+              }}
+            >
+              {renderTerminalBoard()}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Playing card fades in on the black screen before Testimonials changes the bg and deals */}
+      {cardFadeIn > 0 && (
+        <img
+          src="/cards/Back.webp"
+          alt=""
           aria-hidden="true"
-          className="cl-card"
+          draggable={false}
           style={{
-            left: lerpN(board.x, vw / 2 - card.w / 2, shrink),
-            top: lerpN(board.y, vh * 0.55 - card.h / 2, shrink),
-            width: lerpN(board.w, card.w, shrink),
-            height: lerpN(board.h, card.h, shrink),
-            borderRadius: lerpN(4, 10, shrink),
-            opacity: emptied,
+            position: 'absolute',
+            left: '50%',
+            top: '55%',
+            width: card.w,
+            height: card.h,
+            transform: 'translate(-50%, -50%)',
+            objectFit: 'cover',
+            borderRadius: '10px',
+            opacity: cardFadeIn,
+            zIndex: 6,
+            pointerEvents: 'none',
+            boxShadow: '0 18px 40px rgba(0, 0, 0, 0.7)',
           }}
-        >
-          <img src="/cards/Back.webp" alt="" draggable={false} style={{ opacity: backFace }} />
-        </div>
+        />
       )}
     </section>
   );
 }
-
-const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;

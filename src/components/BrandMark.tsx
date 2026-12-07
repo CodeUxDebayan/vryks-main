@@ -44,7 +44,7 @@ export function BrandMark({ ready }: { ready: boolean }) {
               onClick={() => docked && jumpToScene(0)}
             >
               {/* Each glyph rises out of its own mask, the V first. */}
-              {['v', 'r', 'y', 'k', 's'].map((ch, i) => (
+              {['V', 'R', 'Y', 'K', 'S'].map((ch, i) => (
                 <span key={ch} className="wm-ch" aria-hidden="true">
                   <motion.span
                     initial={{ y: '115%', rotate: 10 }}
@@ -52,7 +52,7 @@ export function BrandMark({ ready }: { ready: boolean }) {
                     transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.15 + i * 0.09 }}
                     style={{ transformOrigin: '0% 100%' }}
                   >
-                    {ch === 'v' ? <img src="/v-icon.png" alt="" draggable={false} className="vryks-wordmark__v" /> : ch}
+                    {ch}
                   </motion.span>
                 </span>
               ))}

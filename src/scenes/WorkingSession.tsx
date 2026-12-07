@@ -130,7 +130,11 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
   const h = settle(phase(p, 0.45, 0.58));
   const headOut = revealEase(phase(p, 0.38, 0.46));
   const ui = (a: number, b: number) => revealEase(phase(p, a, b));
-  // Sagnik shares his screen, then the camera dives into it.
+  // Sagnik types in chat, then shares his screen, then the camera dives into it.
+  const SAGNIK_SHARE_MSG = "Wait, I'll be sharing my screen";
+  const typeP = phase(p, 0.68, 0.75);
+  const typedText = SAGNIK_SHARE_MSG.slice(0, Math.round(typeP * SAGNIK_SHARE_MSG.length));
+  const shareMsgSent = p >= 0.75;
   const present = revealEase(phase(p, 0.76, 0.84));
   const zoom = easeIn(phase(p, 0.85, 0.95));
 
@@ -195,7 +199,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
       {/* Headline and the pill that becomes the call. */}
       <div className="gm-intro" style={{ opacity: 1 - headOut, transform: `translateY(${-headOut * 40}px)` }}>
         <h2 className="gm-intro__title">
-          <KineticText by="char" progress={head} parts={[{ text: 'Join a working ' }, { text: 'session.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
+          <KineticText by="char" progress={head} parts={[{ text: 'Join a working ' }, { text: 'session.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
         </h2>
         <p className="gm-intro__sub" style={{ opacity: head }}>
           30 minutes with the founders. Real strategy on your real problem.
@@ -402,7 +406,32 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
                     </motion.div>
                   </>
                 )}
+                {shareMsgSent && (
+                  <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                    <b>Sagnik</b>
+                    {SAGNIK_SHARE_MSG}
+                  </motion.div>
+                )}
               </div>
+              {typeP > 0 && !shareMsgSent && (
+                <div
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '10px',
+                    background: '#f1f3f4',
+                    border: '1px solid #dadce0',
+                    fontSize: '12.5px',
+                    color: '#1f1f1f',
+                    lineHeight: 1.35,
+                  }}
+                >
+                  <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#5f6368', marginBottom: '2px' }}>
+                    Sagnik is typing...
+                  </div>
+                  <span>{typedText}</span>
+                  <span style={{ opacity: 0.6 }}>|</span>
+                </div>
+              )}
               <div className="gm-chat__options">
                 {(['Brand', 'Website', 'Content', 'Everything'] as ChatOption[]).map((opt) => (
                   <button key={opt} type="button" aria-pressed={selectedOption === opt} onClick={() => setSelectedOption(opt)}>

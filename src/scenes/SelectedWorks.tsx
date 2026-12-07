@@ -28,11 +28,11 @@ interface WorkItem {
 /** Each tunnel bay's mount, palette and generated artwork, in hanging order. */
 const BAYS: Pick<WorkItem, 'mount' | 'accent' | 'accentSecondary' | 'artStyle'>[] = [
   { mount: 'right', accent: '#ff8a00', accentSecondary: '#f43f5e', artStyle: 'afterglow' },
-  { mount: 'left', accent: '#eaff00', accentSecondary: '#a855f7', artStyle: 'pixel' },
+  { mount: 'left', accent: '#93c5fd', accentSecondary: '#a855f7', artStyle: 'pixel' },
   { mount: 'ceiling', accent: '#22d3ee', accentSecondary: '#10b981', artStyle: 'topo' },
-  { mount: 'right', accent: '#eaff00', accentSecondary: '#eaff00', artStyle: 'prism' },
+  { mount: 'right', accent: '#60a5fa', accentSecondary: '#e2e8f0', artStyle: 'prism' },
   { mount: 'left', accent: '#ff3b5c', accentSecondary: '#fb923c', artStyle: 'pulse' },
-  { mount: 'ceiling', accent: '#e2e8f0', accentSecondary: '#eaff00', artStyle: 'cloud' },
+  { mount: 'ceiling', accent: '#e2e8f0', accentSecondary: '#93c5fd', artStyle: 'cloud' },
 ];
 
 const portal = IN_HOUSE[0];
@@ -469,7 +469,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       // then carries the camera through it into the black beyond.
       const glide = Math.min(1, smoothP);
       const dive = Math.max(0, smoothP - 1) / (DIVE_MAX - 1);
-      const camZ = TUNNEL_Z_START + (TUNNEL_Z_END + 6.5 - TUNNEL_Z_START) * glide - 15 * dive * dive * (3 - 2 * dive);
+      const camZ = TUNNEL_Z_START + (TUNNEL_Z_END + 6.5 - TUNNEL_Z_START) * glide - 28 * dive * dive * (3 - 2 * dive);
       const curFrame = sampleTunnelFrame(camZ);
       const lookFrame = sampleTunnelFrame(camZ - 11.5);
 
@@ -563,6 +563,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
   // Arrive with the dark lifting, not after it: the journey releases at ~0.06.
   const sceneIn = phase(p, 0.0, 0.05);
   const headerP = phase(p, 0.03, 0.11);
+  const diveBlack = phase(scrollProgress, 0.99, 1.07);
   const activeWork = SELECTED_WORKS[activeWorkIdx] ?? SELECTED_WORKS[0];
   const inspectedWork = selectedWorkIdx !== null ? SELECTED_WORKS[selectedWorkIdx] : null;
 
@@ -633,15 +634,22 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         </div>
         <h2
           style={{
-            fontFamily: 'var(--font-serif)',
-            fontWeight: 500,
+            fontFamily: 'var(--font-sans)',
+            fontWeight: 600,
             fontSize: 'clamp(2.1rem, 4.1vw, 3.6rem)',
             lineHeight: 1.02,
-            letterSpacing: '-0.025em',
+            letterSpacing: '-0.03em',
             margin: 0,
           }}
         >
-          <KineticText by="char" progress={headerP} parts={[{ text: 'Proof, ' }, { text: 'curated.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic' } }]} />
+          <KineticText
+            by="char"
+            progress={headerP}
+            parts={[
+              { text: 'Proof, ', style: { fontFamily: 'var(--font-sans)', fontWeight: 600, letterSpacing: '-0.03em' } },
+              { text: 'curated.', style: { fontFamily: 'var(--font-code)', fontStyle: 'normal', fontWeight: 400, letterSpacing: '-0.02em' } },
+            ]}
+          />
         </h2>
       </div>
 
@@ -690,7 +698,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                 style={{
                   width: isActive ? '26px' : '12px',
                   height: '1.5px',
-                  background: isActive ? '#eaff00' : 'rgba(255, 255, 255, 0.28)',
+                  background: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.28)',
                   transition: 'width 0.25s ease, background 0.25s ease',
                 }}
               />
@@ -714,7 +722,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         }}
       />
 
-      {/* Bottom-left readout: index, title, what it was, how to explore. */}
+      {/* Bottom-left readout: title and project bio. */}
       <div
         style={{
           position: 'absolute',
@@ -726,17 +734,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
           pointerEvents: 'none',
         }}
       >
-        <div
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10.5px',
-            letterSpacing: '0.16em',
-            color: activeWork.accent,
-            marginBottom: '10px',
-          }}
-        >
-          0{activeWorkIdx + 1} / 0{SELECTED_WORKS.length}
-        </div>
         <button
           type="button"
           onClick={() => setSelectedWorkIdx(activeWorkIdx)}
@@ -757,7 +754,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
               lineHeight: 0.98,
               letterSpacing: '-0.03em',
               color: '#ffffff',
-              margin: '0 0 10px 0',
+              margin: '0 0 12px 0',
             }}
           >
             {activeWork.client}
@@ -766,25 +763,13 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
         <div
           style={{
             fontFamily: 'var(--font-serif)',
-            fontStyle: 'italic',
-            fontSize: 'clamp(15px, 1.25vw, 19px)',
-            lineHeight: 1.3,
+            fontStyle: 'normal',
+            fontSize: 'clamp(16px, 1.3vw, 20px)',
+            lineHeight: 1.35,
             color: 'rgba(245, 245, 240, 0.82)',
           }}
         >
           {workMeta(activeWork)}
-        </div>
-        <div
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '9px',
-            letterSpacing: '0.16em',
-            color: 'rgba(255, 255, 255, 0.4)',
-            marginTop: '18px',
-            textTransform: 'uppercase',
-          }}
-        >
-          Scroll to glide the tunnel. Click a piece to open it.
         </div>
       </div>
 
@@ -807,7 +792,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             textTransform: 'uppercase',
             padding: '12px 24px',
             borderRadius: '999px',
-            background: '#eaff00',
+            background: '#f5f5f0',
             color: '#050505',
             fontWeight: 700,
             border: 'none',
@@ -820,6 +805,24 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       </div>
 
       </div>
+
+      {/* Black rectangle expanding at the end of the tunnel grid until it fills 100% of the screen */}
+      {diveBlack > 0 && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            width: `${(diveBlack * 104).toFixed(2)}vw`,
+            height: `${(diveBlack * 104).toFixed(2)}vh`,
+            transform: 'translate(-50%, -50%)',
+            backgroundColor: '#000000',
+            zIndex: 18,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       {/* Exhibition Detail Modal — Dark Slate Folder-Glass Window UI inspired by Ref Img 2 */}
       <AnimatePresence>
@@ -1052,11 +1055,11 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                       {inspectedWork.url ? 'LIVE AT' : 'STATUS'}
                     </div>
                     {inspectedWork.url ? (
-                      <a href={inspectedWork.url} target="_blank" rel="noreferrer" style={{ color: '#eaff00', fontWeight: 700, textDecoration: 'none' }}>
+                      <a href={inspectedWork.url} target="_blank" rel="noreferrer" style={{ color: '#93c5fd', fontWeight: 700, textDecoration: 'none' }}>
                         {inspectedWork.metric} ↗
                       </a>
                     ) : (
-                      <div style={{ color: '#eaff00', fontWeight: 700 }}>{inspectedWork.metric}</div>
+                      <div style={{ color: '#93c5fd', fontWeight: 700 }}>{inspectedWork.metric}</div>
                     )}
                   </div>
                 </div>

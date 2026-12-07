@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { KineticText } from '../components/KineticText';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { bezier, clamp01, phase, revealEase } from '../lib/math';
-import { JOURNAL_BACKDROPS, JOURNAL_ROOM, mixHex, pageGradient } from './journal';
+import { JOURNAL_BACKDROPS, mixHex, pageGradient } from './journal';
 
 /**
  * 05 · The diagnosis, printed like an annual report: every page runs from
@@ -58,12 +58,14 @@ function ProblemPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: 
         <span>Problem {String(i + 1).padStart(2, '0')}</span>
         <span>of 05</span>
       </header>
-      <h3 className="jn__big jn__problem">
-        <KineticText by="char" spread={0.45} progress={rise} parts={[{ text: row.problem }]} />
-      </h3>
-      <p className="jn__note" style={{ opacity: note, transform: `translateY(${(1 - note) * 10}px)` }}>
-        {row.symptom}
-      </p>
+      <div className="jn__stack jn__stack--problem">
+        <h3 className="jn__big jn__problem">
+          <KineticText by="char" spread={0.45} progress={rise} parts={[{ text: row.problem }]} />
+        </h3>
+        <p className="jn__note" style={{ opacity: note, transform: `translateY(${(1 - note) * 10}px)` }}>
+          {row.symptom}
+        </p>
+      </div>
       <span className="jn__folio">{row.letter}</span>
     </div>
   );
@@ -95,7 +97,6 @@ function Seal({ n }: { n: number }) {
 function AnswerPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: number }) {
   const sticker = pop(phase(t, 0.5, 0.66));
   const rise = revealEase(phase(t, 0.52, 0.76));
-  const mark = revealEase(phase(t, 0.62, 0.84));
   const detail = revealEase(phase(t, 0.7, 0.88));
   const stamp = phase(t, 0.8, 0.94);
   const slam = revealEase(stamp);
@@ -108,14 +109,14 @@ function AnswerPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: n
       <span className="jn__sticker" style={{ opacity: Math.min(1, sticker * 2), transform: `rotate(${-10 + (1 - sticker) * 30}deg) scale(${sticker})` }}>
         {row.letter}
       </span>
-      <h3 className="jn__big jn__big--answer">
-        <span className="jn__hl" style={{ ['--hl' as string]: mark } as CSSProperties}>
+      <div className="jn__stack jn__stack--answer">
+        <h3 className="jn__big jn__big--answer">
           <KineticText by="char" spread={0.45} progress={rise} parts={[{ text: row.answer }]} />
-        </span>
-      </h3>
-      <p className="jn__detail" style={{ opacity: detail, transform: `translateY(${(1 - detail) * 10}px)` }}>
-        {row.detail}
-      </p>
+        </h3>
+        <p className="jn__detail" style={{ opacity: detail, transform: `translateY(${(1 - detail) * 10}px)` }}>
+          {row.detail}
+        </p>
+      </div>
       <span className="jn__stamp" style={{ opacity: Math.min(0.9, stamp * 3), transform: `rotate(-14deg) scale(${1.9 - 0.9 * slam})` }}>
         <Seal n={i + 1} />
       </span>
@@ -132,9 +133,7 @@ function CoverPage({ t }: { t: number }) {
       </span>
       <h2 className="jn__cover-title">
         <span className="jn__cover-line">
-          <span className="jn__hl" style={{ ['--hl' as string]: line(0.35, 0.6) } as CSSProperties}>
-            <KineticText by="char" progress={line(0, 0.4)} parts={[{ text: 'Five problems' }]} />
-          </span>
+          <KineticText by="char" progress={line(0, 0.4)} parts={[{ text: 'Five problems' }]} />
         </span>
         <span className="jn__cover-line">
           <KineticText by="char" progress={line(0.12, 0.5)} parts={[{ text: 'most brands' }]} />
@@ -186,7 +185,7 @@ export function DiagnosisScene({ scrollProgress = 1 }: { scrollProgress?: number
   };
 
   return (
-    <div className="jn" data-axis={mobile ? 'y' : 'x'} style={{ opacity: phase(p, 0, 0.04), background: `color-mix(in srgb, ${backdrop} 12%, ${JOURNAL_ROOM})` }}>
+    <div className="jn" data-axis={mobile ? 'y' : 'x'} style={{ opacity: phase(p, 0, 0.04), background: `color-mix(in srgb, ${backdrop} 5%, #050508)` }}>
 
       <ol className="sr-only">
         {ROWS.map((row) => (

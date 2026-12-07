@@ -47,7 +47,7 @@ const COLUMNS: { title: string; links: { label: string; go?: () => void; href?: 
   },
 ];
 
-const LETTERS = ['v', 'r', 'y', 'k', 's'];
+const LETTERS = ['V', 'R', 'Y', 'K', 'S'];
 /** Each letter rises out of the meadow in turn and lands on one shared baseline. */
 const rise = (p: number, i: number) => revealEase(clamp01((p - i * 0.08) / 0.5));
 
@@ -69,9 +69,9 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
   // per glyph, so absolute offsets become steps.
   const offsets = LETTERS.map((_, i) => (1 - rise(mark, i)) * 170);
   const dy = offsets.map((o, i) => (o - (i ? offsets[i - 1] : 0)).toFixed(1)).join(' ');
-  const word = (show: (ch: string) => boolean) =>
+  const word = () =>
     LETTERS.map((ch, i) => (
-      <tspan key={ch} fillOpacity={show(ch) ? rise(mark, i) : 0}>
+      <tspan key={ch} fillOpacity={rise(mark, i)}>
         {ch}
       </tspan>
     ));
@@ -80,10 +80,7 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
     <footer id="contact-footer" className="ft" style={{ opacity: phase(p, 0, 0.1) }}>
       <div className="ft__top" style={{ opacity: top, transform: `translateY(${(1 - top) * 20}px)` }}>
         <div className="ft__brand">
-          <span className="ft__logo">
-            <img src="/v-icon.png" alt="" draggable={false} />
-            ryks
-          </span>
+          <span className="ft__logo">VRYKS</span>
           <p>An independent digital and cinema studio for brands that move.</p>
           <span className="ft__social">
             <a href={STUDIO.linkedin} target="_blank" rel="noopener noreferrer" aria-label="VRYKS on LinkedIn">
@@ -135,17 +132,19 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
 
       </div>
 
-      {/* The name, the meadow, and the y in front of the meadow. */}
+      {/* The meadow background (reduced opacity) and the whole VRYKS wordmark layered over it. */}
       <div className="ft__land" aria-hidden="true">
-        <svg className="ft__word" viewBox="0 0 1000 300">
-          <text x="500" y="205" textAnchor="middle" dy={dy}>
-            {word((ch) => ch !== 'y')}
-          </text>
-        </svg>
         <img className="ft__meadow" src="/meadow-dark.webp" alt="" draggable={false} style={{ transform: `translateY(${(1 - meadow) * 12}%)` }} />
-        <svg className="ft__word ft__word--front" viewBox="0 0 1000 300">
-          <text x="500" y="205" textAnchor="middle" dy={dy}>
-            {word((ch) => ch === 'y')}
+        <svg className="ft__word ft__word--front" viewBox="0 0 1000 220">
+          <defs>
+            <linearGradient id="ft-vryks-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#9ca3af" />
+              <stop offset="55%" stopColor="#4b5563" />
+              <stop offset="100%" stopColor="#18181b" />
+            </linearGradient>
+          </defs>
+          <text x="500" y="214" textAnchor="middle" dy={dy} fill="url(#ft-vryks-grad)">
+            {word()}
           </text>
         </svg>
       </div>

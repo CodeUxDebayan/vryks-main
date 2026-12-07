@@ -16,7 +16,7 @@ import type { DissolvePattern } from '../gl/DissolveCurtain';
  *
  * Hero → studio and studio → pillars are shot inside those scenes themselves.
  */
-export type TransitionKind = 'zoom' | 'morph' | 'dissolve' | 'fade' | 'shutter' | 'dip' | 'crt' | 'journey';
+export type TransitionKind = 'zoom' | 'morph' | 'dissolve' | 'fade' | 'shutter' | 'dip' | 'crt' | 'journey' | 'vertical' | 'elastic';
 
 export type MorphShape = 'keycap' | 'circle';
 
@@ -36,13 +36,14 @@ export interface TransitionDef {
 }
 
 export const TRANSITIONS: TransitionDef[] = [
-  { from: 'pillars', to: 'why', kind: 'morph', shape: 'keycap', window: [0.266, 0.3] },
+  { from: 'pillars', to: 'why', kind: 'vertical', window: [0.266, 0.3] },
   { from: 'diagnosis', to: 'proposition', kind: 'fade', window: [0.444, 0.46] },
   { from: 'proposition', to: 'session', kind: 'shutter', shutter: 'letterbox', title: true, window: [0.522, 0.541] },
   { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.61] },
-  { from: 'works', to: 'manifesto', kind: 'dissolve', pattern: 'liquid', window: [0.737, 0.762] },
+  { from: 'works', to: 'manifesto', kind: 'elastic', window: [0.742, 0.768] },
   { from: 'manifesto', to: 'clients', kind: 'shutter', shutter: 'doors', title: true, window: [0.782, 0.81] },
-  { from: 'testimonials', to: 'faq', kind: 'crt', window: [0.892, 0.918] },
+  { from: 'clients', to: 'testimonials', kind: 'fade', window: [0.835, 0.86] },
+  { from: 'testimonials', to: 'faq', kind: 'fade', window: [0.892, 0.918] },
   { from: 'faq', to: 'contact', kind: 'fade', window: [0.947, 0.964] },
 ];
 

@@ -133,7 +133,7 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
     return () => clearInterval(id);
   }, [trigger, replayTick, full]);
 
-  const headP = phase(progress, 0.34, 0.5);
+  const headP = phase(progress, 0.08, 0.24);
 
   return (
     <h2
@@ -141,13 +141,14 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
       style={{
         fontFamily: 'var(--font-serif)',
         fontWeight: 500,
-        fontSize: 'clamp(2.2rem, 4.5vw, 4.2rem)',
+        fontSize: 'clamp(1.8rem, 3.5vw, 3.2rem)',
         lineHeight: 1.05,
         letterSpacing: '-0.025em',
-        margin: '0 0 1.1rem 0',
+        margin: '0 0 0.75rem 0',
         opacity: headP,
         transform: `translateY(${(1 - headP) * 24}px)`,
         cursor: 'default',
+        flexShrink: 0,
       }}
     >
       <span>{display.slice(0, prefix.length)}</span>
@@ -227,15 +228,15 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   }, []);
 
   useEffect(() => {
-    if (p > 0.34 && !hasEntered) {
+    if (p > 0.08 && !hasEntered) {
       setHasEntered(true);
     }
   }, [p, hasEntered]);
 
-  // Always auto-scroll terminal output to bottom when new answers arrive
+  // Smoothly scroll terminal viewport down so the hand ASCII scrolls up as outputs print below it.
   useEffect(() => {
-    if (outputRef.current) {
-      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    if (outputRef.current && history.length > 0) {
+      outputRef.current.scrollTo({ top: outputRef.current.scrollHeight, behavior: 'smooth' });
     }
   }, [history]);
 
@@ -255,9 +256,11 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   };
 
   const sceneIn = phase(p, 0.0, 0.14);
-  // The CRT boot opens the picture at ~0.32, so everything reveals after it and is done by ~0.62.
-  const termP = phase(p, 0.36, 0.54);
-  const asciiScanP = phase(p, 0.38, 0.58);
+  // Slowly fade elements in one by one without zooming.
+  const termP = phase(p, 0.16, 0.32);
+  const asciiScanP = phase(p, 0.26, 0.44);
+  const cmdsP = phase(p, 0.48, 0.60);
+  const promptP = phase(p, 0.56, 0.70);
   const asciiLines = CREATION_OF_ADAM_ASCII.slice(2);
 
   return (
@@ -268,17 +271,27 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
         inset: 0,
         backgroundColor: '#040407',
         color: '#f5f5f0',
-        padding: 'clamp(4.1rem, 7vh, 5.2rem) clamp(0.75rem, 2.2vw, 2rem) clamp(1rem, 2.2vh, 1.6rem)',
+        padding: 'clamp(4.1rem, 6.8vh, 5rem) clamp(0.75rem, 2.2vw, 2rem) clamp(0.9rem, 2vh, 1.4rem)',
         display: 'flex',
         flexDirection: 'column',
-        // Auto margins, not justify-content: center, so tall content never pushes the title under the nav.
-        justifyContent: 'flex-start',
-        overflowX: 'hidden',
-        overflowY: 'auto',
+        justifyContent: 'center',
+        overflow: 'hidden',
         opacity: sceneIn,
       }}
     >
-      <div style={{ position: 'relative', zIndex: 2, maxWidth: 'min(1440px, 100%)', width: '100%', margin: 'auto' }}>
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          maxWidth: 'min(1440px, 100%)',
+          width: '100%',
+          height: '100%',
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
+        }}
+      >
         <ScrambleFaqTitle trigger={hasEntered} progress={p} />
 
         {/* TUI + GUI Fusion macOS Terminal Window */}
@@ -286,18 +299,22 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'relative',
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
             background: '#0b0c0f',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '12px',
-            overflow: 'visible',
+            overflow: 'hidden',
             fontFamily: MONO_FONT,
             boxShadow: '0 32px 95px rgba(0,0,0,0.88)',
             opacity: termP,
-            transform: `translateY(${(1 - termP) * 32}px) scale(${0.94 + termP * 0.06})`,
+            transform: `translateY(${(1 - termP) * 20}px)`,
           }}
         >
           {/* Terminal chrome: traffic lights and one open tab. */}
-          <div className="nf-chrome">
+          <div className="nf-chrome" style={{ flexShrink: 0 }}>
             <span className="nf-dots" aria-hidden="true">
               <i style={{ background: '#ff5f56' }} />
               <i style={{ background: '#ffbd2e' }} />
@@ -307,117 +324,144 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
             <span className="nf-plus" aria-hidden="true">+</span>
           </div>
 
-          <div style={{ position: 'relative', zIndex: 2, padding: 'clamp(10px, 1.4vw, 20px)', fontSize: '13px', lineHeight: 1.55 }}>
-            {/* neofetch: the studio's logo in bands of colour, its spec sheet beside it. */}
-            <div className="nf" data-mobile={isMobile || undefined}>
-              <motion.pre
-                className="nf-art"
-                animate={{ clipPath: `inset(0 0 ${(1 - asciiScanP) * 100}% 0)` }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                aria-label="The Creation of Adam, in ASCII"
-              >
-                {asciiLines.map((line, i) => (
-                  <span key={i} style={{ color: ART_BANDS[Math.min(ART_BANDS.length - 1, Math.floor((i / asciiLines.length) * ART_BANDS.length))] }}>
-                    {line}
-                    {'\n'}
-                  </span>
-                ))}
-              </motion.pre>
-
-              <div className="nf-spec">
-                <div className="nf-spec__who">
-                  <span style={{ color: '#27c93f' }}>visitor</span>@<span style={{ color: '#27c93f' }}>vryks.com</span>
-                </div>
-                <div className="nf-spec__rule" aria-hidden="true" />
-                {SPEC.map(([k, v], i) => (
-                  <div key={k} className="nf-spec__row" style={{ opacity: phase(p, 0.42 + i * 0.011, 0.48 + i * 0.011) }}>
-                    <b style={{ color: SPEC_COLOURS[i % SPEC_COLOURS.length] }}>{k}:</b> {v}
-                  </div>
-                ))}
-                <div className="nf-swatch" aria-hidden="true">
-                  {SWATCH.map((row, r) => (
-                    <div key={r}>
-                      {row.map((c) => (
-                        <i key={c} style={{ background: c }} />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-
-            {/* Replies Inside Terminal Directly Below Creation of Adam (auto-scrolled to latest) */}
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 2,
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              padding: 'clamp(10px, 1.2vw, 16px)',
+              gap: '10px',
+              fontSize: '13px',
+              lineHeight: 1.5,
+            }}
+          >
+            {/* Unified scrollable terminal screen: hand ASCII + spec sit at top and scroll up as command outputs print underneath */}
             <div
               ref={outputRef}
               style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                paddingRight: '6px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '8px',
-                marginBottom: '16px',
-                height: 'clamp(90px, 13vh, 200px)',
-                overflowY: 'auto',
-                paddingRight: '8px',
+                gap: '12px',
               }}
             >
-              {history.length === 0 ? (
-                <div style={{ color: 'rgba(148, 163, 184, 0.55)', fontSize: '12px' }}>
-                  Pick a command below or ask anything.
-                </div>
-              ) : (
-                history.map((entry, idx) => (
-                  <div key={idx}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#22c55e', fontSize: '12px' }}>
-                      <span>
-                        <span style={{ color: 'rgba(255,255,255,0.45)' }}>$</span> {entry.cmd}
-                      </span>
-                      {entry.meta && <span style={{ fontSize: '9.5px', color: 'rgba(148,163,184,0.6)' }}>{entry.meta}</span>}
-                    </div>
-                    {entry.unknown ? (
-                      <div style={{ color: '#f87171', paddingLeft: '16px', fontSize: '12px' }}>
-                        command not found: {entry.cmd} …but we&apos;d still love to hear it →{' '}
-                        <a href="mailto:contact@vryks.com" style={{ color: '#eaff00', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer' }}>
-                          contact@vryks.com
-                        </a>
-                      </div>
-                    ) : (
-                      entry.out.map((line, lIdx) => (
-                        <div key={lIdx} style={{ color: 'rgba(241,245,249,0.92)', paddingLeft: '16px', fontSize: '12px' }}>
-                          {line === '__CONTACT__' ? (
-                            <>
-                              <a href="mailto:contact@vryks.com" style={{ color: '#eaff00', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer' }}>
-                                contact@vryks.com
-                              </a>{' '}
-                              or jump back and book a working session.
-                            </>
-                          ) : (
-                            line
-                          )}
-                        </div>
-                      ))
-                    )}
+              {/* neofetch: the studio's logo in bands of colour, its spec sheet beside it. */}
+              <div className="nf" data-mobile={isMobile || undefined}>
+                <motion.pre
+                  className="nf-art"
+                  animate={{ clipPath: `inset(0 0 ${(1 - asciiScanP) * 100}% 0)` }}
+                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  aria-label="The Creation of Adam, in ASCII"
+                >
+                  {asciiLines.map((line, i) => (
+                    <span key={i} style={{ color: ART_BANDS[Math.min(ART_BANDS.length - 1, Math.floor((i / asciiLines.length) * ART_BANDS.length))] }}>
+                      {line}
+                      {'\n'}
+                    </span>
+                  ))}
+                </motion.pre>
+
+                <div className="nf-spec">
+                  <div className="nf-spec__who" style={{ opacity: phase(p, 0.30, 0.40) }}>
+                    <span style={{ color: '#93c5fd' }}>visitor</span>@<span style={{ color: '#93c5fd' }}>vryks.com</span>
                   </div>
-                ))
-              )}
+                  <div className="nf-spec__rule" aria-hidden="true" style={{ opacity: phase(p, 0.32, 0.42) }} />
+                  {SPEC.map(([k, v], i) => (
+                    <div key={k} className="nf-spec__row" style={{ opacity: phase(p, 0.34 + i * 0.012, 0.42 + i * 0.012) }}>
+                      <b style={{ color: SPEC_COLOURS[i % SPEC_COLOURS.length] }}>{k}:</b> {v}
+                    </div>
+                  ))}
+                  <div className="nf-swatch" aria-hidden="true" style={{ opacity: phase(p, 0.48, 0.58) }}>
+                    {SWATCH.map((row, r) => (
+                      <div key={r}>
+                        {row.map((c) => (
+                          <i key={c} style={{ background: c }} />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Replies printed directly under the hand ASCII image */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  paddingTop: '4px',
+                  borderTop: history.length > 0 ? '1px solid rgba(255,255,255,0.06)' : 'none',
+                  opacity: cmdsP,
+                }}
+              >
+                {history.length === 0 ? (
+                  <div style={{ color: 'rgba(148, 163, 184, 0.55)', fontSize: '12px' }}>
+                    Pick a command below or ask anything.
+                  </div>
+                ) : (
+                  history.map((entry, idx) => (
+                    <div key={idx}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#93c5fd', fontSize: '12px' }}>
+                        <span>
+                          <span style={{ color: 'rgba(255,255,255,0.45)' }}>$</span> {entry.cmd}
+                        </span>
+                        {entry.meta && <span style={{ fontSize: '9.5px', color: 'rgba(148,163,184,0.6)' }}>{entry.meta}</span>}
+                      </div>
+                      {entry.unknown ? (
+                        <div style={{ color: '#f87171', paddingLeft: '16px', fontSize: '12px' }}>
+                          command not found: {entry.cmd} …but we&apos;d still love to hear it →{' '}
+                          <a href="mailto:contact@vryks.com" style={{ color: '#93c5fd', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer' }}>
+                            contact@vryks.com
+                          </a>
+                        </div>
+                      ) : (
+                        entry.out.map((line, lIdx) => (
+                          <div key={lIdx} style={{ color: 'rgba(241,245,249,0.92)', paddingLeft: '16px', fontSize: '12px' }}>
+                            {line === '__CONTACT__' ? (
+                              <>
+                                <a href="mailto:contact@vryks.com" style={{ color: '#93c5fd', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer' }}>
+                                  contact@vryks.com
+                                </a>{' '}
+                                or jump back and book a working session.
+                              </>
+                            ) : (
+                              line
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
 
-            {/* The commands, as small buttons right above the input. */}
-            <div className="nf-cmds">
-              {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
-                <button key={cmd} type="button" onClick={() => runCmd(cmd)} data-clear={cmd === 'clear' || undefined}>
-                  {cmd}
-                </button>
-              ))}
-            </div>
-            {/* AI GUI Input Panel Fusion powered by SpecularButton SDF: directional single-side edge hover + edge-sweeping typing animation */}
-            <div style={{ position: 'relative', marginTop: '4px' }}>
+            {/* Pinned bottom controls: command chips + prompt input */}
+            <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {/* The commands, as small buttons right above the input. */}
+              <div className="nf-cmds" style={{ opacity: cmdsP, marginBottom: 0 }}>
+                {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
+                  <button key={cmd} type="button" onClick={() => runCmd(cmd)} data-clear={cmd === 'clear' || undefined}>
+                    {cmd}
+                  </button>
+                ))}
+              </div>
+              {/* AI GUI Input Panel Fusion powered by SpecularButton SDF: directional single-side edge hover + edge-sweeping typing animation */}
+              <div style={{ position: 'relative', opacity: promptP }}>
               <SpecularFrame
                 radius={18}
                 tint="#0d0e14"
                 tintOpacity={0.94}
                 baseColor="#334155"
                 chromatic
-                gradientColors={['#eaff00', '#c084fc', '#fb923c', '#22d3ee']}
+                gradientColors={['#93c5fd', '#c084fc', '#60a5fa', '#22d3ee']}
                 singleSided={!(isPromptFocused || isTyping || input.trim().length > 0)}
                 followEdgeExact
                 followMouse
@@ -481,9 +525,9 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                         style={{
                           fontFamily: MONO_FONT,
                           fontSize: '10px',
-                          color: '#eaff00',
-                          background: 'rgba(234, 255, 0, 0.12)',
-                          border: '1px solid rgba(234, 255, 0, 0.35)',
+                          color: '#93c5fd',
+                          background: 'rgba(147, 197, 253, 0.14)',
+                          border: '1px solid rgba(147, 197, 253, 0.4)',
                           padding: '2px 8px',
                           borderRadius: '999px',
                         }}
@@ -504,8 +548,8 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                           width: '30px',
                           height: '30px',
                           borderRadius: '50%',
-                          background: attachedFile ? 'rgba(234, 255, 0, 0.18)' : 'rgba(255, 255, 255, 0.06)',
-                          border: attachedFile ? '1px solid rgba(234, 255, 0, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+                          background: attachedFile ? 'rgba(147, 197, 253, 0.18)' : 'rgba(255, 255, 255, 0.06)',
+                          border: attachedFile ? '1px solid rgba(147, 197, 253, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
                           color: '#e2e8f0',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -571,8 +615,8 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                                   padding: '8px 12px',
                                   borderRadius: '6px',
                                   border: 'none',
-                                  background: mode === m ? 'rgba(234, 255, 0, 0.12)' : 'transparent',
-                                  color: mode === m ? '#eaff00' : '#e2e8f0',
+                                  background: mode === m ? 'rgba(147, 197, 253, 0.14)' : 'transparent',
+                                  color: mode === m ? '#93c5fd' : '#e2e8f0',
                                   fontFamily: MONO_FONT,
                                   fontSize: '11px',
                                   cursor: 'pointer',
@@ -607,7 +651,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <Lightbulb size={12} color="#eaff00" />
+                          <Lightbulb size={12} color="#93c5fd" />
                           <span>{model}</span>
                           <ChevronDown size={12} color="#94a3b8" />
                         </button>
@@ -640,8 +684,8 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                                   padding: '8px 12px',
                                   borderRadius: '6px',
                                   border: 'none',
-                                  background: model === mdl ? 'rgba(234, 255, 0, 0.12)' : 'transparent',
-                                  color: model === mdl ? '#eaff00' : '#e2e8f0',
+                                  background: model === mdl ? 'rgba(147, 197, 253, 0.14)' : 'transparent',
+                                  color: model === mdl ? '#93c5fd' : '#e2e8f0',
                                   fontFamily: MONO_FONT,
                                   fontSize: '11px',
                                   cursor: 'pointer',
@@ -663,9 +707,9 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                           height: '30px',
                           padding: '0 12px',
                           borderRadius: '999px',
-                          background: voiceActive ? 'rgba(234, 255, 0, 0.12)' : 'rgba(255, 255, 255, 0.05)',
-                          border: voiceActive ? '1px solid rgba(234, 255, 0, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
-                          color: voiceActive ? '#eaff00' : '#e2e8f0',
+                          background: voiceActive ? 'rgba(147, 197, 253, 0.14)' : 'rgba(255, 255, 255, 0.05)',
+                          border: voiceActive ? '1px solid rgba(147, 197, 253, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+                          color: voiceActive ? '#93c5fd' : '#e2e8f0',
                           fontFamily: MONO_FONT,
                           fontSize: '11px',
                           display: 'inline-flex',
@@ -686,7 +730,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                           height: '32px',
                           borderRadius: '50%',
                           border: 'none',
-                          background: '#eaff00',
+                          background: '#f5f5f0',
                           color: '#050505',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -701,6 +745,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                 </div>
               </form>
               </SpecularFrame>
+              </div>
             </div>
           </div>
         </div>

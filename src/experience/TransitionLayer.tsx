@@ -65,24 +65,9 @@ function TitleCard({ card, onReady }: { card: Card; onReady?: (tl: gsap.core.Tim
         tl.fromTo(q('.cut-leaf'), { [axis]: 0 }, { [axis]: 1, ...gate }, 0).to(q('.cut-leaf'), { [axis]: 0, ...reopen }, 0.58);
       }
 
-      const path = q('.cut-glyph path')[0];
-      tl.fromTo(path, { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 0.3, ease: 'power3.out' }, 0.16)
-        .to(path, { morphSVG: GLYPHS[card.to.glyph], duration: 0.3, ease: 'vryks.morph' }, 0.4)
-        .to(q('.cut-glyph'), { scale: 1.6, opacity: 0, duration: 0.26, ease: 'power2.in' }, 0.7);
-
       const split = SplitText.create(q('.cut-title')[0], { type: 'chars,words', mask: 'chars' });
       tl.fromTo(split.chars, { yPercent: 115, rotate: 7 }, { yPercent: 0, rotate: 0, stagger: 0.009, duration: 0.2, ease: 'expo.out' }, 0.3)
         .to(split.chars, { yPercent: -115, rotate: -5, stagger: 0.006, duration: 0.16, ease: 'expo.in' }, 0.66);
-      tl.fromTo(q('.cut-index'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out' }, 0.32).to(
-        q('.cut-index'),
-        { opacity: 0, y: -10, duration: 0.12 },
-        0.68
-      );
-      tl.fromTo(q('.cut-hairline'), { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'expo.out' }, 0.34).to(
-        q('.cut-hairline'),
-        { scaleX: 0, transformOrigin: '100% 50%', duration: 0.18, ease: 'expo.in' },
-        0.66
-      );
 
       if (timed) ready.current?.(tl);
       else return scrub(tl, card.window);
@@ -91,6 +76,7 @@ function TitleCard({ card, onReady }: { card: Card; onReady?: (tl: gsap.core.Tim
   }, [card, timed]);
 
   const leaf = card.style === 'doors' ? 'doors' : 'letterbox';
+  const isSansTitle = card.to.id === 'clients';
   return (
     <div ref={root} className="vryks-cut" aria-hidden="true">
       {card.style === 'iris' && <div className="cut-iris" />}
@@ -102,12 +88,16 @@ function TitleCard({ card, onReady }: { card: Card; onReady?: (tl: gsap.core.Tim
         </>
       )}
       <div className="vryks-cut__card">
-        <svg className="cut-glyph" viewBox="0 0 100 100">
-          <path d={GLYPHS[card.from.glyph]} />
-        </svg>
-        <div className="cut-index">CH. {card.to.index}</div>
-        <div className="cut-title">{card.to.title}</div>
-        <div className="cut-hairline" />
+        <div
+          className="cut-title"
+          style={
+            isSansTitle
+              ? { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 500, letterSpacing: '0.045em' }
+              : { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 }
+          }
+        >
+          {card.to.title}
+        </div>
       </div>
     </div>
   );
@@ -301,6 +291,8 @@ function Overlay({ t }: { t: TransitionDef }) {
         />
       );
     case 'fade':
+    case 'vertical':
+    case 'elastic':
       return null;
     case 'dissolve':
       return <Dissolve t={t} />;

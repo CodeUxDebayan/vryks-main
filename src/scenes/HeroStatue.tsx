@@ -50,7 +50,7 @@ export function StatueReveal({ mobile }: { mobile: boolean }) {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true });
       tl.fromTo('.statue-whole', { scale: 1.16, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'expo.out' }, 0)
-        .fromTo('.statue-dark', { opacity: 0.85 }, { opacity: 0, duration: 0.8, ease: 'power2.out' }, 0.1)
+        .fromTo('.statue-dark', { opacity: 1 }, { opacity: 0, duration: 0.8, ease: 'power2.out' }, 0.1)
         .fromTo('.statue-light', { xPercent: -140, opacity: 0 }, { xPercent: 160, opacity: 1, duration: 0.7, ease: 'power2.inOut' }, 0.15)
         .to('.statue-light', { opacity: 0, duration: 0.15 }, 0.75);
       const set = (g: number) => tl.progress(phase(g, REVEAL[0], REVEAL[1]));

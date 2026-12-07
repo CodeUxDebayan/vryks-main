@@ -70,7 +70,7 @@ export function ScrollCounter() {
               cx="24"
               cy="24"
               r={RADIUS}
-              stroke="#eaff00"
+              stroke="#ffffff"
               strokeWidth="2.4"
               fill="none"
               strokeDasharray={CIRCUMFERENCE}

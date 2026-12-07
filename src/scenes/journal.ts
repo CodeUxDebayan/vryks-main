@@ -18,7 +18,7 @@ export const JOURNAL_ROOM = '#0b0b10';
  * its colour through the middle, settling to a pale matte at the foot.
  */
 export const pageGradient = (accent: string) =>
-  `linear-gradient(180deg, #08080c 0%, #0d0d14 16%, color-mix(in srgb, ${accent} 62%, #05050a) 44%, color-mix(in srgb, ${accent} 46%, #e8e4ea) 74%, #e9e4e3 100%)`;
+  `linear-gradient(180deg, #08080c 0%, #0d0d14 18%, color-mix(in srgb, ${accent} 58%, #06060b) 48%, color-mix(in srgb, ${accent} 30%, #1c1a22) 78%, #18161e 100%)`;
 /** The cover's face: the gradient the Why cards turn into. */
 export const JOURNAL_PAPER = pageGradient('#1936ff');
 
