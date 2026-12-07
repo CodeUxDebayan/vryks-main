@@ -169,7 +169,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
   const pageScale = 1 + (page.h / cardH - 1) * grow;
 
   const sceneIn = phase(p, 0.0, 0.16);
-  const headerIn = phase(p, 0.08, 0.32);
+  const headerShown = p >= 0.06;
 
   /* ── Dolly ────────────────────────────────────────────────────────
      Entering the section is a push into the frame: every layer starts
@@ -283,7 +283,9 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
             top: HEADER_TOP,
             zIndex: 1,
             textAlign: 'center',
-            opacity: headerIn,
+            opacity: headerShown ? 1 : 0,
+            transform: headerShown ? 'translateY(0)' : 'translateY(16px)',
+            transition: 'opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.78s cubic-bezier(0.16, 1, 0.3, 1)',
             scale: headScale,
             transformOrigin: '66% 40%',
             pointerEvents: 'none',

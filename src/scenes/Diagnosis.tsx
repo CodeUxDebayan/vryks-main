@@ -50,8 +50,7 @@ function Face({ side, shade, children }: { side: 'front' | 'back'; shade: number
 }
 
 function ProblemPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: number }) {
-  const rise = revealEase(phase(t, 0, 0.32));
-  const note = revealEase(phase(t, 0.3, 0.52));
+  const shown = t > 0.04;
   return (
     <div className="jn__page jn__page--problem" style={accent(i)}>
       <header className="jn__head">
@@ -60,9 +59,16 @@ function ProblemPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: 
       </header>
       <div className="jn__stack jn__stack--problem">
         <h3 className="jn__big jn__problem">
-          <KineticText by="char" spread={0.45} progress={rise} parts={[{ text: row.problem }]} />
+          <KineticText by="char" progress={shown ? 1 : 0} parts={[{ text: row.problem }]} />
         </h3>
-        <p className="jn__note" style={{ opacity: note, transform: `translateY(${(1 - note) * 10}px)` }}>
+        <p
+          className="jn__note"
+          style={{
+            opacity: shown ? 1 : 0,
+            transform: `translateY(${shown ? 0 : 10}px)`,
+            transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 180ms',
+          }}
+        >
           {row.symptom}
         </p>
       </div>
@@ -96,24 +102,38 @@ function Seal({ n }: { n: number }) {
 
 function AnswerPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: number }) {
   const sticker = pop(phase(t, 0.5, 0.66));
-  const rise = revealEase(phase(t, 0.52, 0.76));
-  const detail = revealEase(phase(t, 0.7, 0.88));
+  const answerShown = t > 0.5;
   const stamp = phase(t, 0.8, 0.94);
   const slam = revealEase(stamp);
   return (
     <div className="jn__page jn__page--answer" style={accent(i)}>
       <header className="jn__head">
         <span>Answer</span>
-        <span className="jn__word" style={{ opacity: rise }}>{row.word}</span>
+        <span
+          className="jn__word"
+          style={{
+            opacity: answerShown ? 1 : 0,
+            transition: 'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        >
+          {row.word}
+        </span>
       </header>
       <span className="jn__sticker" style={{ opacity: Math.min(1, sticker * 2), transform: `rotate(${-10 + (1 - sticker) * 30}deg) scale(${sticker})` }}>
         {row.letter}
       </span>
       <div className="jn__stack jn__stack--answer">
         <h3 className="jn__big jn__big--answer">
-          <KineticText by="char" spread={0.45} progress={rise} parts={[{ text: row.answer }]} />
+          <KineticText by="char" progress={answerShown ? 1 : 0} parts={[{ text: row.answer }]} />
         </h3>
-        <p className="jn__detail" style={{ opacity: detail, transform: `translateY(${(1 - detail) * 10}px)` }}>
+        <p
+          className="jn__detail"
+          style={{
+            opacity: answerShown ? 1 : 0,
+            transform: `translateY(${answerShown ? 0 : 10}px)`,
+            transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 180ms',
+          }}
+        >
           {row.detail}
         </p>
       </div>
@@ -125,27 +145,46 @@ function AnswerPage({ row, i, t }: { row: (typeof ROWS)[number]; i: number; t: n
 }
 
 function CoverPage({ t }: { t: number }) {
-  const line = (a: number, b: number) => revealEase(phase(t, a, b));
+  const shown = t > 0.04;
   return (
     <div className="jn__page jn__page--cover" style={{ ['--accent' as string]: JOURNAL_BACKDROPS[0], background: pageGradient(JOURNAL_BACKDROPS[0]) } as CSSProperties}>
-      <span className="jn__margin" style={{ opacity: line(0.5, 0.8) }}>
+      <span
+        className="jn__margin"
+        style={{
+          opacity: shown ? 1 : 0,
+          transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 240ms',
+        }}
+      >
         Before we touch a single pixel
       </span>
       <h2 className="jn__cover-title">
         <span className="jn__cover-line">
-          <KineticText by="char" progress={line(0, 0.4)} parts={[{ text: 'Five problems' }]} />
+          <KineticText by="char" progress={shown ? 1 : 0} parts={[{ text: 'Five problems' }]} />
         </span>
         <span className="jn__cover-line">
-          <KineticText by="char" progress={line(0.12, 0.5)} parts={[{ text: 'most brands' }]} />
+          <KineticText by="char" progress={shown ? 1 : 0} parts={[{ text: 'most brands' }]} />
         </span>
         <span className="jn__cover-line">
-          <KineticText by="char" progress={line(0.22, 0.6)} parts={[{ text: 'quietly have.' }]} />
+          <KineticText by="char" progress={shown ? 1 : 0} parts={[{ text: 'quietly have.' }]} />
         </span>
       </h2>
-      <p className="jn__cover-sub" style={{ opacity: line(0.55, 0.85) }}>
+      <p
+        className="jn__cover-sub"
+        style={{
+          opacity: shown ? 1 : 0,
+          transform: `translateY(${shown ? 0 : 10}px)`,
+          transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 320ms, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 320ms',
+        }}
+      >
         Five diagnoses, five answers. Turn the page.
       </p>
-      <span className="jn__tape jn__tape--note" style={{ opacity: line(0.65, 0.95) }}>
+      <span
+        className="jn__tape jn__tape--note"
+        style={{
+          opacity: shown ? 1 : 0,
+          transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 420ms',
+        }}
+      >
         Scroll to turn each page
       </span>
     </div>
@@ -227,7 +266,14 @@ export function DiagnosisScene({ scrollProgress = 1 }: { scrollProgress?: number
             {ROWS.map((row, j) => {
               const lit = revealEase(phase(spread(j), 0.86, 1));
               return (
-                <li key={row.letter} style={{ ['--lit' as string]: lit, ['--tab' as string]: JOURNAL_BACKDROPS[j + 1], color: '#fff' } as CSSProperties}>
+                <li
+                  key={row.letter}
+                  style={{
+                    ['--lit' as string]: lit,
+                    ['--tab' as string]: `color-mix(in srgb, ${JOURNAL_BACKDROPS[j + 1]} 36%, #1b1a20)`,
+                    color: 'rgba(245, 245, 240, 0.88)',
+                  } as CSSProperties}
+                >
                   {row.letter}
                 </li>
               );

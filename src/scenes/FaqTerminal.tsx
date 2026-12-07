@@ -103,7 +103,7 @@ function resolveAiPrompt(
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+';
 
-function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: number }) {
+function ScrambleFaqTitle({ trigger }: { trigger: boolean; progress: number }) {
   const prefix = 'Ask the machine ';
   const suffix = 'FAQs.';
   const full = prefix + suffix;
@@ -133,8 +133,6 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
     return () => clearInterval(id);
   }, [trigger, replayTick, full]);
 
-  const headP = phase(progress, 0.08, 0.24);
-
   return (
     <h2
       onMouseEnter={() => setReplayTick((t) => t + 1)}
@@ -145,8 +143,9 @@ function ScrambleFaqTitle({ trigger, progress }: { trigger: boolean; progress: n
         lineHeight: 1.05,
         letterSpacing: '-0.025em',
         margin: '0 0 0.75rem 0',
-        opacity: headP,
-        transform: `translateY(${(1 - headP) * 24}px)`,
+        opacity: trigger ? 1 : 0,
+        transform: trigger ? 'translateY(0)' : 'translateY(18px)',
+        transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)',
         cursor: 'default',
         flexShrink: 0,
       }}

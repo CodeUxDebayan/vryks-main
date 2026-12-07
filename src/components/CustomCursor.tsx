@@ -1,31 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 type CursorState = 'default' | 'hover' | 'explore' | 'view' | 'enter';
 
 interface CursorContext {
   state: CursorState;
-  label: string;
 }
 
 // Global cursor state singleton
 let _setCursorContext: ((ctx: CursorContext) => void) | null = null;
 
-export const setCursor = (state: CursorState, label?: string) => {
-  const labels: Record<CursorState, string> = {
-    default: '',
-    hover: '',
-    explore: '',
-    view: '[view]',
-    enter: '[enter ↗]',
-  };
-  _setCursorContext?.({ state, label: label ?? labels[state] });
+export const setCursor = (state: CursorState, _label?: string) => {
+  _setCursorContext?.({ state });
 };
 
 export function CustomCursor() {
   const reduced = useReducedMotion();
-  const [ctx, setCtx] = useState<CursorContext>({ state: 'default', label: '' });
+  const [ctx, setCtx] = useState<CursorContext>({ state: 'default' });
 
   // Zero-rerender pointer tracking via refs
   const targetPos = useRef({ x: -100, y: -100, moved: false });
@@ -68,11 +59,11 @@ export function CustomCursor() {
       const tx = targetPos.current.x;
       const ty = targetPos.current.y;
 
-      dotX.current += (tx - dotX.current) * 0.36;
-      dotY.current += (ty - dotY.current) * 0.36;
+      dotX.current += (tx - dotX.current) * 0.42;
+      dotY.current += (ty - dotY.current) * 0.42;
 
-      ringX.current += (tx - ringX.current) * 0.14;
-      ringY.current += (ty - ringY.current) * 0.14;
+      ringX.current += (tx - ringX.current) * 0.16;
+      ringY.current += (ty - ringY.current) * 0.16;
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${dotX.current}px, ${dotY.current}px, 0) translate(-50%, -50%)`;
@@ -91,13 +82,12 @@ export function CustomCursor() {
 
   if (reduced) return null;
 
-  const isExpanded = ctx.state !== 'default';
-  const hasLabel = ctx.label.length > 0;
-  const ringSize = hasLabel ? 92 : isExpanded ? 48 : 28;
+  const isExpanded = ctx.state === 'hover' || ctx.state === 'enter' || ctx.state === 'view';
+  const ringSize = isExpanded ? 38 : 22;
 
   return (
     <>
-      {/* Outer ring */}
+      {/* Outer precision ring */}
       <div
         id="custom-cursor-ring"
         ref={ringRef}
@@ -108,41 +98,17 @@ export function CustomCursor() {
           width: ringSize,
           height: ringSize,
           borderRadius: '50%',
-          background: 'transparent',
+          border: `1.25px solid ${isExpanded ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.55)'}`,
+          background: isExpanded ? 'rgba(255, 255, 255, 0.14)' : 'transparent',
+          mixBlendMode: 'difference',
           pointerEvents: 'none',
           zIndex: 99999,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1)',
+          transition:
+            'width 0.32s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease, background 0.24s ease',
         }}
-      >
-        <AnimatePresence mode="wait">
-          {hasLabel && (
-            <motion.span
-              key={ctx.label}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              style={{
-                fontSize: '12px',
-                fontWeight: 400,
-                color: '#eaff00',
-                fontFamily: 'var(--font-sans)',
-                pointerEvents: 'none',
-                userSelect: 'none',
-                position: 'absolute',
-                textAlign: 'center',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {ctx.label}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </div>
+      />
 
-      {/* Inner dot */}
+      {/* Inner precision dot */}
       <div
         id="custom-cursor-dot"
         ref={dotRef}
@@ -150,15 +116,15 @@ export function CustomCursor() {
           position: 'fixed',
           top: 0,
           left: 0,
-          width: isExpanded ? 7 : 4,
-          height: isExpanded ? 7 : 4,
+          width: isExpanded ? 4 : 5,
+          height: isExpanded ? 4 : 5,
           borderRadius: '50%',
-          background: '#eaff00',
-          boxShadow: isExpanded ? '0 0 12px #eaff00' : '0 0 6px #eaff00',
+          background: '#ffffff',
+          mixBlendMode: 'difference',
           pointerEvents: 'none',
           zIndex: 100000,
           opacity: 1,
-          transition: 'width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease',
+          transition: 'width 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       />
     </>

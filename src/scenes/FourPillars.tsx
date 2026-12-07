@@ -47,9 +47,9 @@ const KEYS = ['V', 'R', 'Y', 'K', 'S'];
 
 /** Local progress at which the morph into the next scene begins (playhead 0.266); the scene finishes by then. */
 const END = 0.93;
-const INTRO: [number, number] = [0.1, 0.26];
-const CHAPTER0 = 0.26;
-const CHAPTER = 0.15;
+const INTRO: [number, number] = [0.06, 0.32];
+const CHAPTER0 = 0.32;
+const CHAPTER = 0.135;
 const OUTRO: [number, number] = [0.86, 1];
 
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -99,7 +99,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
   // After the intro the keys shrink into a small progress row at the top of the frame.
   const dock = smooth(phase(q, INTRO[1] - 0.03, INTRO[1] + 0.03));
   const pressedCount = PILLARS.filter((_, i) => q >= CHAPTER0 + i * CHAPTER + 0.02).length + (outro > 0.3 ? 1 : 0);
-  const headline = smooth(phase(q, INTRO[0] + 0.05, INTRO[1] - 0.02)) * (1 - smooth(phase(q, INTRO[1] - 0.02, INTRO[1] + 0.02)));
+  const headline = smooth(phase(q, INTRO[0] + 0.03, INTRO[0] + 0.08)) * (1 - smooth(phase(q, INTRO[1] - 0.03, INTRO[1] + 0.02)));
 
   return (
     <div ref={root} className="px" style={{ opacity: phase(scrollProgress, 0.02, 0.12) }}>
@@ -127,7 +127,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
       </div>
 
       <h2 className="px__intro" style={{ opacity: headline }}>
-        <KineticText by="char" progress={smooth(phase(intro, 0.35, 0.95))} parts={[{ text: 'Four pillars. ' }, { text: 'One studio.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
+        <KineticText by="char" slow progress={intro >= 0.15 ? 1 : 0} parts={[{ text: 'Four pillars. ' }, { text: 'One studio.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
       </h2>
 
       {PILLARS.map((pillar, i) => {
@@ -136,7 +136,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
         if (c <= 0 || c >= 1) return null;
         const exit = easeIn(phase(c, 0.8, 0.98));
         const objIn = easeOut(phase(c, 0.08, 0.36));
-        const copy = smooth(phase(c, 0.22, 0.42)) * (1 - smooth(phase(c, 0.74, 0.86)));
+        const copyShown = c >= 0.2 && c <= 0.86;
         return (
           <section key={pillar.title} className="px__chapter" aria-label={pillar.title}>
             {/* Letters arrive one after another and peel off the same way, so the word stretches and gathers as it sweeps. */}
@@ -161,7 +161,14 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
             >
               <img src={pillar.object} alt={pillar.title} draggable={false} />
             </div>
-            <div className="px__info" style={{ opacity: copy, transform: `translateY(${(1 - copy) * 24}px)` }}>
+            <div
+              className="px__info"
+              style={{
+                opacity: copyShown ? 1 : 0,
+                transform: `translateY(${copyShown ? 0 : 20}px)`,
+                transition: 'opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
+            >
               <span className="px__index">{String(i + 1).padStart(2, '0')} of 04</span>
               <p className="px__desc">{pillar.description}</p>
               <p className="px__tags">{pillar.tags}</p>
@@ -184,7 +191,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
             })}
           </div>
           <h3 className="px__silos">
-            <KineticText by="char" progress={smooth(phase(outro, 0.25, 0.75))} parts={[{ text: 'Zero ' }, { text: 'silos.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
+            <KineticText by="char" progress={outro >= 0.2 ? 1 : 0} parts={[{ text: 'Zero ' }, { text: 'silos.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
           </h3>
         </section>
       )}

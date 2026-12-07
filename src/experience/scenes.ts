@@ -83,18 +83,18 @@ const MOBILE = typeof window !== 'undefined' && window.matchMedia('(max-width: 7
 
 export const STRETCH: { from: number; to: number; factor: number }[] = [
   // The four pillars: keys, word, object and info need time for the eye.
-  { from: 0.185, to: 0.28, factor: 1.9 },
+  { from: 0.185, to: 0.28, factor: 2.2 },
   // Why us hands over: the cards gather into one white page.
   { from: 0.348, to: 0.365, factor: 2.4 },
   // The diagnosis: five problems and five answers, a ledger written row by row.
   // On a phone each page gets more travel, so a flick turns one page, not three.
   { from: 0.365, to: 0.448, factor: MOBILE ? 5.4 : 3.2 },
   // The session: the Join pill grows into the call, then the call holds.
-  { from: 0.528, to: 0.586, factor: 2.1 },
+  { from: 0.528, to: 0.586, factor: 2.8 },
   // The manifesto: from the moment the ink clears to the doors, the words are read at reading pace.
   { from: 0.762, to: 0.786, factor: 3.4 },
   // Clients: the board holds, clears row by row and folds into a card.
-  { from: 0.79, to: 0.845, factor: 1.6 },
+  { from: 0.79, to: 0.845, factor: 2.1 },
 ];
 
 /** Total scroll track height. Long enough that each scene breathes. */

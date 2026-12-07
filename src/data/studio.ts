@@ -61,7 +61,6 @@ export const PROJECTS: Project[] = [
 /** In-house products, listed on vryks.com as "Beyond client work, we build." */
 export const IN_HOUSE = [
   { name: 'VRYKS Client Portal', status: 'In development', scope: 'Project management, handoff and messaging for clients', services: ['Next.js', 'Supabase', 'TypeScript'] },
-  { name: 'Agency OS', status: 'In development', scope: 'Briefs, timelines and assets, AI-assisted throughout', services: ['Internal tool', 'AI'] },
 ] as const;
 
 /**

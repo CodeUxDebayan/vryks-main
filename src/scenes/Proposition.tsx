@@ -128,15 +128,12 @@ function Cta({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
+const CARD_STAMPS = [0.2, 0.28, 0.36] as const;
+
 export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
   const sectionOpacity = scrollProgress < 0.10 ? scrollProgress / 0.10 : 1;
-  const headlineProgress = Math.min(1, Math.max(0, (scrollProgress - 0.2) / 0.12));
-
-  const getCardProgress = (i: number) => {
-    const start = 0.2 + i * 0.08;
-    const end = start + 0.16;
-    return Math.min(1, Math.max(0, (scrollProgress - start) / (end - start)));
-  };
+  const headlineShown = scrollProgress >= 0.14;
+  const auditShown = scrollProgress >= 0.44;
 
   return (
     <div
@@ -214,7 +211,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                 margin: 0,
               }}
             >
-              <KineticText by="char" progress={headlineProgress} parts={[{ text: 'Three ways to ' }, { text: 'work with us.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
+              <KineticText by="char" progress={headlineShown ? 1 : 0} parts={[{ text: 'Three ways to ' }, { text: 'work with us.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
             </h2>
           </div>
 
@@ -227,8 +224,9 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
               margin: 0,
               maxWidth: '640px',
               alignSelf: 'center',
-              opacity: headlineProgress,
-              transform: `translateY(${(1 - headlineProgress) * 14}px)`,
+              opacity: headlineShown ? 1 : 0,
+              transform: `translateY(${headlineShown ? 0 : 14}px)`,
+              transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 180ms',
             }}
           >
             Pick a gear. Switch anytime. Every model gets the founder, the full studio and the same obsession.
@@ -254,7 +252,8 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
               pointerEvents: 'none',
               userSelect: 'none',
               zIndex: 0,
-              opacity: headlineProgress,
+              opacity: headlineShown ? 1 : 0,
+              transition: 'opacity 0.75s ease 220ms',
             }}
           >
             Work With Us
@@ -269,14 +268,15 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
             }}
           >
             {TIERS.map((tier, i) => {
-              const cp = getCardProgress(i);
+              const cardShown = scrollProgress >= CARD_STAMPS[i];
 
               return (
                 <div
                   key={tier.headline}
                   style={{
-                    opacity: cp,
-                    transform: `translateY(${(1 - cp) * 28}px)`,
+                    opacity: cardShown ? 1 : 0,
+                    transform: `translateY(${cardShown ? 0 : 28}px)`,
+                    transition: 'opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1), transform 0.78s cubic-bezier(0.16, 1, 0.3, 1)',
                     display: 'flex',
                   }}
                 >
@@ -342,7 +342,9 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
         {/* Bottom Audit Note */}
         <div
           style={{
-            opacity: Math.min(1, Math.max(0, (scrollProgress - 0.47) / 0.14)),
+            opacity: auditShown ? 1 : 0,
+            transform: `translateY(${auditShown ? 0 : 10}px)`,
+            transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
             fontFamily: 'var(--font-sans)',
             fontStyle: 'normal',
             fontSize: 'clamp(13px, 1.02vw, 15px)',

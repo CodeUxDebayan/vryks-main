@@ -65,7 +65,7 @@ const FLIGHTS: ClientFlight[] = [
   })),
 ];
 
-const FLIGHTS_PER_PAGE = 6;
+const FLIGHTS_PER_PAGE = 3;
 const TOTAL_FLIGHT_PAGES = Math.ceil(FLIGHTS.length / FLIGHTS_PER_PAGE);
 
 function terminalStatusColor(status: ClientFlight['status']): string {
@@ -82,7 +82,7 @@ function terminalStatusColor(status: ClientFlight['status']): string {
 
 export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
   const [now, setNow] = useState(() => new Date());
-  const [page, setPage] = useState(0);
+  const [manualPage, setManualPage] = useState<number | null>(null);
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
 
@@ -97,26 +97,20 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
     return () => clearInterval(id);
   }, []);
 
-  // The board holds its page while hovered and once its rows start clearing, so nothing swaps mid-clear.
-  const clearing = scrollProgress >= 0.46;
-  useEffect(() => {
-    if (hoveredRow || clearing) return;
-    const id = setInterval(() => setPage((pg) => (pg + 1) % TOTAL_FLIGHT_PAGES), 4800);
-    return () => clearInterval(id);
-  }, [hoveredRow, clearing]);
-
   const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
   const cardW = Math.min(140, Math.max(96, vw * 0.1));
   const card = { w: cardW, h: cardW / 0.721 };
   const p = clamp01(scrollProgress);
+  const scrollPage = p >= 0.45 ? Math.min(1, TOTAL_FLIGHT_PAGES - 1) : 0;
+  const page = p >= 0.64 ? scrollPage : (manualPage ?? scrollPage);
   // The doors are shut until ~0.24 of this scene, so the headline rises as they part.
   const sceneIn = phase(p, 0.16, 0.2);
-  const headP = phase(p, 0.24, 0.42);
+  const headP = phase(p, 0.22, 0.36);
   // Subtle settling scale; never jumps large before turning into the card.
   const tvScale = isMobile ? 1 : 1.04 - 0.04 * phase(p, 0.0, 0.45);
-  // Fade everything to black first, then fade in the playing card on black before Testimonials deals.
-  const fadeToBlack = bezier(0.4, 0, 0.2, 1)(phase(p, 0.64, 0.78));
-  const cardFadeIn = bezier(0.33, 0, 0.67, 1)(phase(p, 0.78, 0.90));
+  // Show Page 1 then Page 2 via scroll, clear rows, fade to black, then fade in the playing card.
+  const fadeToBlack = bezier(0.4, 0, 0.2, 1)(phase(p, 0.72, 0.82));
+  const cardFadeIn = bezier(0.33, 0, 0.67, 1)(phase(p, 0.82, 0.93));
   const visibleFlights = FLIGHTS.slice(page * FLIGHTS_PER_PAGE, page * FLIGHTS_PER_PAGE + FLIGHTS_PER_PAGE);
   const pulseOn = now.getSeconds() % 2 === 0;
   const localClock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -297,8 +291,8 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             }}
           >
             {visibleFlights.map((f, rIdx) => {
-              // Rows clear like a departures board going dark: each fades in place with a small lift, top to bottom.
-              const clear = bezier(0.4, 0, 0.2, 1)(phase(p, 0.5 + rIdx * 0.024, 0.58 + rIdx * 0.024));
+              // Rows clear like a departures board going dark after Page 2 has been read.
+              const clear = bezier(0.4, 0, 0.2, 1)(phase(p, 0.64 + rIdx * 0.024, 0.71 + rIdx * 0.024));
               const statusColor = terminalStatusColor(f.status);
               const isRowHot = hoveredRow === f.client;
               return (
@@ -457,7 +451,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
             <button
               key={pgIdx}
               type="button"
-              onClick={() => setPage(pgIdx)}
+              onClick={() => setManualPage(pgIdx)}
               style={{
                 background: 'none',
                 border: 'none',

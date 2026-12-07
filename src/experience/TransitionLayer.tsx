@@ -76,7 +76,7 @@ function TitleCard({ card, onReady }: { card: Card; onReady?: (tl: gsap.core.Tim
   }, [card, timed]);
 
   const leaf = card.style === 'doors' ? 'doors' : 'letterbox';
-  const isSansTitle = card.to.id === 'clients';
+  const isSansTitle = card.to.id === 'clients' || card.to.id === 'session';
   return (
     <div ref={root} className="vryks-cut" aria-hidden="true">
       {card.style === 'iris' && <div className="cut-iris" />}

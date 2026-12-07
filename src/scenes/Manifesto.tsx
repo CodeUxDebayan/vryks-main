@@ -21,14 +21,14 @@ function VictorianFlourish({ color, accentColor, flip = false }: { color: string
   );
 }
 
-const MANIFESTO_WORDS: { text: string; italic?: boolean; red?: boolean }[] = [
+const MANIFESTO_WORDS: { text: string; italic?: boolean; accent?: boolean }[] = [
   { text: 'We' }, { text: 'believe' }, { text: 'a' }, { text: 'brand' }, { text: 'is' }, { text: 'a' },
-  { text: 'film', italic: true, red: true }, { text: 'people' }, { text: 'choose' }, { text: 'to' }, { text: 'keep' },
+  { text: 'film', italic: true, accent: true }, { text: 'people' }, { text: 'choose' }, { text: 'to' }, { text: 'keep' },
   { text: 'watching.' }, { text: 'So' }, { text: 'we' }, { text: 'write' }, { text: 'it' }, { text: 'like' },
   { text: 'cinema,', italic: true }, { text: 'design' }, { text: 'it' }, { text: 'like' },
   { text: 'architecture,', italic: true }, { text: 'build' }, { text: 'it' }, { text: 'like' },
   { text: 'software', italic: true }, { text: 'and' }, { text: 'measure' }, { text: 'it' }, { text: 'like' },
-  { text: 'a' }, { text: 'funnel.', italic: true, red: true }, { text: 'Everything' }, { text: 'else' }, { text: 'is' },
+  { text: 'a' }, { text: 'funnel.', italic: true, accent: true }, { text: 'Everything' }, { text: 'else' }, { text: 'is' },
   { text: 'decoration,' }, { text: 'and' }, { text: "we're" }, { text: 'very' }, { text: 'good' },
   { text: 'at' }, { text: 'decoration', italic: true }, { text: 'too.' },
 ];
@@ -92,9 +92,9 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
      its own stretch of scroll (scenes.ts), so the words land at reading pace. */
 
   const renderBody = (isInverted: boolean) => {
-    const fg = '#ffffff';
-    const muted = isInverted ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.75)';
-    const accentRed = isInverted ? '#ffffff' : '#ef4444';
+    const fg = isInverted ? '#050505' : '#ffffff';
+    const muted = isInverted ? 'rgba(5,5,5,0.75)' : 'rgba(255,255,255,0.75)';
+    const accentYellow = isInverted ? '#050505' : '#facc15';
     const titleP = phase(p, 0.3, 0.42);
 
     return (
@@ -127,9 +127,9 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
               cursor: 'default',
             }}
           >
-            <KineticText by="char" progress={titleP} parts={[{ text: 'Our ' }, { text: 'manifesto', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal' } }]} />
+            <KineticText by="char" mode="scrub" progress={titleP} parts={[{ text: 'Our ' }, { text: 'manifesto', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal' } }]} />
           </h2>
-          <VictorianFlourish color={muted} accentColor={accentRed} />
+          <VictorianFlourish color={muted} accentColor={accentYellow} />
         </div>
 
         {/* Word-by-Word Scroll Reveal Body — triggers big highlight strictly on text hover */}
@@ -176,7 +176,7 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
                   fontFamily: w.italic ? 'var(--font-serif)' : undefined,
                   fontStyle: 'normal',
                   fontWeight: w.italic ? 400 : 700,
-                  color: w.red ? (isInverted ? '#0a165e' : '#f87171') : undefined,
+                  color: w.accent ? (isInverted ? '#050505' : '#fde047') : undefined,
                 }}
               >
                 {w.text}
@@ -187,7 +187,7 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
 
         {/* Bottom Victorian Ornament */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
-          <VictorianFlourish color={muted} accentColor={accentRed} flip />
+          <VictorianFlourish color={muted} accentColor={accentYellow} flip />
         </div>
       </div>
     );
@@ -210,14 +210,14 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
         opacity: sceneIn,
       }}
     >
-      {/* Dimmed hero blue + brand crimson red radial glow fading smoothly from black */}
+      {/* Deep brand blue + subtle warm yellow highlight glow fading smoothly from black */}
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(ellipse at 78% 18%, rgba(220, 38, 38, 0.26) 0%, transparent 48%), radial-gradient(ellipse at 18% 82%, rgba(239, 68, 68, 0.16) 0%, transparent 46%), radial-gradient(ellipse at 54% 48%, #10269c 0%, #091868 58%, #040926 100%)',
+            'radial-gradient(ellipse at 78% 18%, rgba(250, 204, 21, 0.14) 0%, transparent 46%), radial-gradient(ellipse at 54% 48%, #10269c 0%, #091868 58%, #040926 100%)',
           opacity: bgMix,
           pointerEvents: 'none',
         }}
@@ -236,7 +236,7 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: 'radial-gradient(ellipse at 50% 45%, #ef4444 0%, #dc2626 68%, #991b1b 100%)',
+          background: 'radial-gradient(ellipse at 50% 45%, #fde047 0%, #facc15 65%, #eab308 100%)',
           padding: 'clamp(4.4rem, 6.5vh, 4.5rem) clamp(1.1rem, 4vw, 3rem) clamp(1.5rem, 4vh, 3rem)',
           pointerEvents: 'none',
           clipPath: 'circle(0px at 50% 50%)',

@@ -50,9 +50,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const PILL = { w: 320, h: 76 };
 /** Where accepting the call lands: the call window fully built (the session's resting point). */
-const CALL_READY = 0.572;
-/** The knob's slide across the pill on hover, in ms (matches .gm-join__knob's width transition). */
-const HOVER_SLIDE_MS = 700;
+const CALL_READY = 0.576;
 const easeIn = (t: number) => t * t * t;
 
 function useViewport() {
@@ -95,19 +93,14 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
   const reactionId = useRef(0);
   const vp = useViewport();
 
-  /* Slide to accept. A mouse slides the knob across by resting on the pill; a
-     finger drags it. Either way, a completed slide answers the call, and the
-     page glides into the call window instead of waiting for more scroll. */
+  /* Slide to accept: strictly driven by scroll progress (plus touch drag / explicit click). */
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
   const gesture = useRef({ x: 0, span: 1, moved: false, suppressClick: false });
-  const hoverTimer = useRef(0);
   const answer = () => {
-    window.clearTimeout(hoverTimer.current);
     setDrag(1);
     jumpToScene(CALL_READY);
   };
-  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const mobile = vp.w < 768;
 
   useEffect(() => {
@@ -121,22 +114,22 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
 
   const p = clamp01(scrollProgress);
   // The first fifth sits under the chapter card, so everything starts after it.
-  const head = revealEase(phase(p, 0.2, 0.3));
-  const ring = revealEase(phase(p, 0.22, 0.3));
-  const pillIn = revealEase(phase(p, 0.25, 0.32));
-  const accept = bezier(0.65, 0, 0.35, 1)(phase(p, 0.32, 0.38));
-  const ripple = phase(p, 0.37, 0.49);
-  const w = widen(phase(p, 0.38, 0.48));
-  const h = settle(phase(p, 0.45, 0.58));
-  const headOut = revealEase(phase(p, 0.38, 0.46));
+  const head = revealEase(phase(p, 0.18, 0.28));
+  const ring = revealEase(phase(p, 0.20, 0.29));
+  const pillIn = revealEase(phase(p, 0.23, 0.31));
+  const accept = bezier(0.65, 0, 0.35, 1)(phase(p, 0.28, 0.41));
+  const ripple = phase(p, 0.40, 0.50);
+  const w = widen(phase(p, 0.41, 0.51));
+  const h = settle(phase(p, 0.48, 0.60));
+  const headOut = revealEase(phase(p, 0.40, 0.48));
   const ui = (a: number, b: number) => revealEase(phase(p, a, b));
   // Sagnik types in chat, then shares his screen, then the camera dives into it.
   const SAGNIK_SHARE_MSG = "Wait, I'll be sharing my screen";
-  const typeP = phase(p, 0.68, 0.75);
+  const typeP = phase(p, 0.70, 0.77);
   const typedText = SAGNIK_SHARE_MSG.slice(0, Math.round(typeP * SAGNIK_SHARE_MSG.length));
-  const shareMsgSent = p >= 0.75;
-  const present = revealEase(phase(p, 0.76, 0.84));
-  const zoom = easeIn(phase(p, 0.85, 0.95));
+  const shareMsgSent = p >= 0.77;
+  const present = revealEase(phase(p, 0.78, 0.86));
+  const zoom = easeIn(phase(p, 0.87, 0.96));
 
   // Geometry, in screen pixels: the pill sits under the headline, the call
   // window fills 85% of the frame in both directions.
@@ -201,7 +194,14 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
         <h2 className="gm-intro__title">
           <KineticText by="char" progress={head} parts={[{ text: 'Join a working ' }, { text: 'session.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
         </h2>
-        <p className="gm-intro__sub" style={{ opacity: head }}>
+        <p
+          className="gm-intro__sub"
+          style={{
+            opacity: head > 0.04 ? 1 : 0,
+            transform: `translateY(${head > 0.04 ? 0 : 12}px)`,
+            transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 180ms',
+          }}
+        >
           30 minutes with the founders. Real strategy on your real problem.
         </p>
       </div>
@@ -244,12 +244,6 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
           data-accepted={knob > 0.98 || undefined}
           data-dragging={dragging || undefined}
           style={{ ['--accept' as string]: knob, top: pillTop, width: pillW, height: PILL.h, opacity: pillIn, transform: `translate(-50%, ${(1 - pillIn) * 30}px)` }}
-          onPointerEnter={(e) => {
-            if (e.pointerType !== 'mouse' || pillIn < 0.9) return;
-            window.clearTimeout(hoverTimer.current);
-            hoverTimer.current = window.setTimeout(answer, HOVER_SLIDE_MS);
-          }}
-          onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
           onPointerDown={(e) => {
             if (e.pointerType === 'mouse') return;
             const el = e.currentTarget;
@@ -309,7 +303,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
           transformOrigin: `${cx}px ${cy}px`,
         }}
       >
-        <header className="gm-top" style={{ opacity: ui(0.55, 0.62), transform: `translateY(${(1 - ui(0.55, 0.62)) * -10}px)` }}>
+        <header className="gm-top" style={{ opacity: ui(0.58, 0.65), transform: `translateY(${(1 - ui(0.58, 0.65)) * -10}px)` }}>
           <span className="gm-top__meta">
             <b>{time}</b>
             <i />
@@ -330,7 +324,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
         <div className="gm-body">
           <div className="gm-grid" ref={grid}>
             {people.map((person, i) => {
-              const t = ui(0.56 + i * 0.02, 0.64 + i * 0.02);
+              const t = ui(0.59 + i * 0.02, 0.67 + i * 0.02);
               return (
                 <div key={person.name} className="gm-tile" data-speaking={person.speaking || undefined} style={{ background: person.tile, opacity: t, transform: `scale(${0.92 + 0.08 * t})` }}>
                   <span className="gm-tile__mic" data-muted={(person.you && muted) || !person.speaking || undefined}>
@@ -379,7 +373,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
           </div>
 
           {!mobile && (
-            <aside className="gm-chat" style={{ opacity: ui(0.62, 0.7), transform: `translateX(${(1 - ui(0.62, 0.7)) * 24}px)` }}>
+            <aside className="gm-chat" style={{ opacity: ui(0.64, 0.72), transform: `translateX(${(1 - ui(0.64, 0.72)) * 24}px)` }}>
               <h3>In-call messages</h3>
               <p className="gm-chat__note">Messages can only be seen by people in the call.</p>
               <div className="gm-chat__log">
@@ -443,7 +437,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
           )}
         </div>
 
-        <footer className="gm-bar" style={{ opacity: ui(0.6, 0.68), transform: `translateY(${(1 - ui(0.6, 0.68)) * 24}px)` }}>
+        <footer className="gm-bar" style={{ opacity: ui(0.62, 0.70), transform: `translateY(${(1 - ui(0.62, 0.70)) * 24}px)` }}>
           {!mobile && <span className="gm-bar__left" />}
           <div className="gm-bar__center">
             {reactions && !mobile && (

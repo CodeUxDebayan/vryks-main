@@ -10,19 +10,25 @@ const KEYHOLE = '73.8% 60.4%';
 /** The set slides in from the right on the same curve the hero slides out on. */
 const slideEase = bezier(0.76, 0, 0.24, 1);
 
-/** Lines rising out of their own masks, quartic ease-out. */
+/** Lines rising out of their own masks on their own smooth easing once triggered by scroll. */
 function Lines({ lines, progress, lineStyle }: { lines: string[]; progress: number; lineStyle: CSSProperties }) {
+  const shown = progress > 0.04;
   return (
     <div aria-label={lines.join(' ')}>
-      {lines.map((line, i) => {
-        const t = phase(progress, i * 0.18, 1);
-        const e = 1 - (1 - t) ** 4;
-        return (
-          <div key={i} aria-hidden="true" style={{ overflow: 'hidden', padding: '0 0.36em 0.1em 0.12em', margin: '0 -0.36em -0.1em -0.12em' }}>
-            <div style={{ transform: `translate3d(0, ${(1 - e) * 108}%, 0)`, opacity: Math.min(1, t * 1.8), ...lineStyle }}>{line}</div>
+      {lines.map((line, i) => (
+        <div key={i} aria-hidden="true" style={{ overflow: 'hidden', padding: '0 0.36em 0.1em 0.12em', margin: '0 -0.36em -0.1em -0.12em' }}>
+          <div
+            style={{
+              transform: shown ? 'translate3d(0, 0%, 0)' : 'translate3d(0, 108%, 0)',
+              opacity: shown ? 1 : 0,
+              transition: `transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) ${i * 110}ms, opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1) ${i * 110}ms`,
+              ...lineStyle,
+            }}
+          >
+            {line}
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 }
@@ -78,7 +84,7 @@ export function EnterStudioScene() {
   const neon = phase(p, 0.7, 0.8);
   const whiteout = phase(p, 0.86, 0.91) * (1 - phase(p, 0.95, 1));
   const textFade = 1 - phase(p, 0.72, 0.82);
-  const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.4 * 70);
+  const doorScale = (0.94 + 0.06 * emerge) * (1 + dolly ** 2.4 * 24);
   // The door settles a little lower as you read, then recentres for the dolly.
   const settle = phase(p, 0.3, 0.72);
   const drift = (settle * settle * (3 - 2 * settle) * 7 * (1 - dolly)).toFixed(3);
@@ -95,13 +101,14 @@ export function EnterStudioScene() {
         className="studio-door"
         style={{
           opacity: Math.min(1, emerge * 1.3),
+          visibility: p >= 0.96 ? 'hidden' : 'visible',
           transform: `translate(-50%, calc(-50% + ${(1 - emerge) * 5}vh + ${drift}vh)) scale(${doorScale})`,
           transformOrigin: KEYHOLE,
           ['--amp' as string]: (1 - phase(p, 0.68, 0.8)).toFixed(3),
         }}
       >
         <img src="/door.webp" alt="A carved white door" className="studio-door__img" decoding="async" fetchPriority="high" draggable={false} style={{ opacity: doorFade }} />
-        <span className="studio-door__neon" style={{ opacity: neon, transform: `translate(-50%, -50%) scale(${(1 + dolly ** 2 * 120).toFixed(2)})` }} />
+        <span className="studio-door__neon" style={{ opacity: neon, transform: `translate(-50%, -50%) scale(${(1 + dolly ** 2 * 4).toFixed(2)})` }} />
       </div>
 
       <div className="studio-whiteout" style={{ opacity: whiteout }} />

@@ -362,18 +362,18 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 
 :focus-visible {
-  outline: 2px solid #eaff00;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
 /* ─── Custom Scrollbar ───────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 2px; }
 ::-webkit-scrollbar-track { background: #050505; }
-::-webkit-scrollbar-thumb { background: #eaff00; border-radius: 1px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.45); border-radius: 1px; }
 
 /* ─── Selection ──────────────────────────────────────────────────────── */
 ::selection {
-  background: #eaff00;
+  background: #ffffff;
   color: #050505;
 }
 
@@ -1119,9 +1119,9 @@ html.lenis, html.lenis body { height: auto; }
   background: linear-gradient(
     180deg,
     #050507 0%,
-    #0b0b0e 70%,
-    #141418 95%,
-    #52525b 100%
+    #0b0b0e 72%,
+    #0b0c12 95%,
+    #0d1e63 100%
   );
   pointer-events: none;
 }
@@ -1174,7 +1174,6 @@ html.lenis, html.lenis body { height: auto; }
   top: 50%;
   height: min(68vh, 85vw * 1.5);
   aspect-ratio: 1024 / 1535;
-  will-change: transform, opacity;
 }
 .studio-door__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: door-float 6s var(--ease-in-out-cubic) infinite alternate; }
 /* The door drifts to and fro; --amp falls to 0 as the camera dives in, so the keyhole holds still. */
@@ -1698,20 +1697,15 @@ html.lenis, html.lenis body { height: auto; }
   border-radius: 999px;
   background: linear-gradient(90deg, #5cff3d, #b8ff2a);
   color: #0b0b0b;
-  transition: width 0.7s var(--ease-in-out-quint);
 }
-.gm-join:hover .gm-join__knob { width: 100%; }
 /* Touch drags the knob: pan-y keeps vertical scrolling, the drag follows the finger with no lag. */
 .gm-join { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .gm-join[data-dragging] .gm-join__knob { transition: none; }
-.gm-join__dots { position: absolute; width: 26px; height: 26px; opacity: calc(1 - var(--accept) * 2); transition: opacity 0.4s var(--ease-out-quart); }
+.gm-join__dots { position: absolute; width: 26px; height: 26px; opacity: calc(1 - var(--accept) * 2); transition: opacity 0.2s linear; }
 .gm-join__dots circle { fill: #0b0b0b; animation: gm-dots 1.4s var(--ease-in-out-cubic) infinite; }
 @keyframes gm-dots { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
-.gm-join:hover .gm-join__dots { opacity: 0; }
-.gm-join__phone { position: absolute; opacity: calc(var(--accept) * 2 - 1); transition: opacity 0.4s var(--ease-out-quart), transform 0.6s var(--ease-spring); }
-.gm-join:hover .gm-join__phone { opacity: 1; transform: rotate(-12deg) scale(1.08); }
-.gm-join__label { position: absolute; right: 13%; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; opacity: calc(1 - var(--accept) * 1.6); transition: opacity 0.4s var(--ease-out-quart); }
-.gm-join:hover .gm-join__label { opacity: 0; }
+.gm-join__phone { position: absolute; opacity: calc(var(--accept) * 2 - 1); transition: opacity 0.2s linear; }
+.gm-join__label { position: absolute; right: 13%; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; opacity: calc(1 - var(--accept) * 1.6); transition: opacity 0.2s linear; }
 
 /* Sagnik's shared screen: black, so the zoom lands on black. */
 .gm-share { position: absolute; z-index: 4; overflow: hidden; background: #000; border: 1px solid rgba(255, 255, 255, 0.08); }
