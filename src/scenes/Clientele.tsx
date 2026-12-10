@@ -105,7 +105,6 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
   const page = p >= 0.64 ? scrollPage : (manualPage ?? scrollPage);
   // The doors are shut until ~0.24 of this scene, so the headline rises as they part.
   const sceneIn = phase(p, 0.16, 0.2);
-  const headP = phase(p, 0.22, 0.36);
   // Subtle settling scale; never jumps large before turning into the card.
   const tvScale = isMobile ? 1 : 1.04 - 0.04 * phase(p, 0.0, 0.45);
   // Show Page 1 then Page 2 via scroll, clear rows, fade to black, then fade in the playing card.
@@ -181,10 +180,10 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                 letterSpacing: '0.03em',
                 color: '#f4f4f5',
                 lineHeight: 1.1,
-                whiteSpace: 'nowrap',
+                whiteSpace: isMobile ? 'normal' : 'nowrap',
               }}
             >
-              NOW DEPARTING FOR THE TOP
+              TRUSTED BY BRANDS THAT REFUSE TO SETTLE
             </div>
             <div
               style={{
@@ -346,8 +345,9 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                   <span
                     style={{
                       display: 'inline-flex',
-                      alignItems: 'baseline',
-                      gap: s(0.8, 10),
+                      flexDirection: isMobile ? 'column' : 'row',
+                      alignItems: isMobile ? 'flex-start' : 'baseline',
+                      gap: s(0.8, 2),
                       minWidth: 0,
                     }}
                   >
@@ -359,6 +359,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
+                        maxWidth: '100%',
                       }}
                     >
                       <Flap text={f.client} delay={rIdx * 0.07 + 0.08} />
@@ -406,8 +407,7 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
                         background: statusColor,
                         flexShrink: 0,
                         opacity: pulseOn ? 1 : 0.25,
-                        boxShadow: pulseOn ? `0 0 8px ${statusColor}` : 'none',
-                        transition: 'opacity 0.25s ease, box-shadow 0.25s ease',
+                        transition: 'opacity 0.25s ease',
                       }}
                     />
                     <span style={{ opacity: pulseOn ? 1 : 0.72, transition: 'opacity 0.25s ease' }}>
@@ -534,36 +534,6 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           zIndex: 1,
         }}
       />
-
-      {/* Subtle OUR CLIENTS indicator above terminal board */}
-      <div
-        style={{
-          position: 'absolute',
-          top: isMobile ? 'clamp(78px, 12vh, 102px)' : 'clamp(74px, 11vh, 108px)',
-          left: '1rem',
-          right: '1rem',
-          zIndex: 5,
-          textAlign: 'center',
-          opacity: headP * (1 - fadeToBlack),
-          transform: `translateY(${(1 - headP) * 14}px)`,
-          pointerEvents: 'none',
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            letterSpacing: '0.28em',
-            textTransform: 'uppercase',
-            color: '#f5d344',
-          }}
-        >
-          <span>Our clients</span>
-        </div>
-      </div>
 
       {/* Stage + terminal board fade cleanly out to pure black */}
       <div

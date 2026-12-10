@@ -391,10 +391,20 @@ html.lenis, html.lenis body { height: auto; }
   background-size: 180px 180px;
 }
 
-/* ─── Hide custom cursor on touch ────────────────────────────────────── */
-@media (pointer: coarse) {
-  #custom-cursor-ring, #custom-cursor-dot { display: none !important; }
-  * { cursor: auto !important; }
+/* ─── Cursor ─────────────────────────────────────────────────────────── */
+/* A dart cut like the V: paper white at rest, the studio's lime over anything
+   that can be clicked, and a leaning I-beam in text fields. Touch screens have
+   no cursor, so none of this applies there. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 4L26 12.4L16 16L12.4 26Z' fill='%23f5f5f0' stroke='%2308080a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, default;
+    --cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 4L26 12.4L16 16L12.4 26Z' fill='%23eaff00' stroke='%2308080a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, pointer;
+    --cur-text: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M17.5 7L14.5 25M14 7H21M11 25H18' stroke='%2308080a' stroke-width='5'/%3E%3Cpath d='M17.5 7L14.5 25M14 7H21M11 25H18' stroke='%23f5f5f0' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 16 16, text;
+  }
+  *, *::before, *::after { cursor: var(--cur-arrow) !important; }
+  :is(a[href], button:not(:disabled), [role='button'], [role='slider'], summary, select, label:has(input[type='checkbox'], input[type='radio']), input[type='checkbox'], input[type='radio'], input[type='submit'], [data-cursor='hand']),
+  :is(a[href], button:not(:disabled), [role='button'], label:has(input[type='checkbox'], input[type='radio']), [data-cursor='hand']) * { cursor: var(--cur-hand) !important; }
+  :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea) { cursor: var(--cur-text) !important; }
 }
 
 /* ─── Display Typography ─────────────────────────────────────────────── */
@@ -630,7 +640,7 @@ html.lenis, html.lenis body { height: auto; }
 @media (min-width: 1024px) {
   .vryks-desktop-notch { display: flex; }
 }
-.vryks-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-start; pointer-events: auto; z-index: 100; }
+.vryks-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: max-content; display: flex; align-items: flex-start; pointer-events: auto; z-index: 100; }
 .vryks-notch > svg { flex-shrink: 0; display: block; }
 .vryks-notch__body {
   /* As wide as its links and the date pill, no wider. */
@@ -690,6 +700,24 @@ html.lenis, html.lenis body { height: auto; }
   flex-shrink: 0;
   transition: color 0.45s var(--ease-out-quart);
 }
+.vryks-cta-short { display: none; }
+@media (max-width: 1359px) {
+  .vryks-cta-long { display: none; }
+  .vryks-cta-short { display: inline; }
+}
+
+/* Small laptops: tighter, so all the links still fit between the wordmark and the button. */
+@media (max-width: 1199px) {
+  .vryks-notch__body, .vryks-notch__body[data-open='true'] { padding-left: 10px; padding-right: 10px; }
+  .vryks-notch__bar { gap: 6px; }
+  .vryks-notch__links { gap: 0; }
+  .vryks-notch-tabs { gap: 0; }
+  .vryks-notch-tab { padding: 4px 6px; gap: 4px; font-size: 11px; }
+  .vryks-notch-tab svg { display: none; }
+  .vryks-notch-link { padding: 4px; font-size: 11px; }
+  .vryks-notch-pill { display: none; }
+}
+
 /* The underline grows out from the left on the way in and drains to the
    right on the way out, on a long in-out so it never snaps. */
 .vryks-notch-link::after {
@@ -1058,7 +1086,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 .boot { display: grid; justify-items: center; gap: clamp(56px, 10vh, 104px); }
 /* Boot screen after a Mac's: the V alone, a long hairline bar under it. */
-.boot__logo { width: clamp(56px, 5vw, 84px); height: auto; opacity: 0; }
+.boot__logo { width: clamp(56px, 5vw, 84px); height: auto; }
 .boot__bar { position: relative; width: clamp(180px, 13vw, 240px); height: 4px; overflow: hidden; border-radius: 999px; background: #1f1f21; opacity: 0; }
 .boot__fill { position: absolute; inset: 0; border-radius: inherit; background: #d9d9d9; transform: scaleX(0); transform-origin: 0 50%; }
 /* The wordmark writes itself in once the boot screen lifts. */
@@ -1196,9 +1224,12 @@ html.lenis, html.lenis body { height: auto; }
 .studio-whiteout { position: absolute; inset: 0; z-index: 19; background: #eaf7ff; pointer-events: none; opacity: 0; }
 @media (max-width: 767px) {
   /* On a phone the door stands lower and smaller so the studio's lines stay clear of it. */
-  .studio-door { top: 63%; height: min(44vh, 118vw); }
+  .studio-door { top: 60%; height: min(36vh, 100vw); }
   .studio-line--1 { top: 25vh !important; }
   .studio-line--2 { display: none; }
+  .studio-line--3 { bottom: 5vh !important; }
+  /* Selected work: the readout clears the button under it. */
+  .sw-readout { bottom: calc(clamp(1rem, 3.2vh, 2.5rem) + 56px) !important; }
 }
 
 /* ─── 05 Diagnosis: a journal on a coloured desk ─────────────────────── */
@@ -1369,7 +1400,9 @@ html.lenis, html.lenis body { height: auto; }
   top: calc(26vh + clamp(70px, 8vw, 120px));
   transform: translateX(-50%);
   margin: 0;
-  white-space: nowrap;
+  width: min(92vw, 15em);
+  text-align: center;
+  line-height: 1.1;
   font-weight: 500;
   font-size: clamp(2rem, 5vw, 5rem);
   letter-spacing: 0.015em;
@@ -1428,7 +1461,7 @@ html.lenis, html.lenis body { height: auto; }
 .px__pick:hover figcaption { color: #ffffff; }
 .px__silos { margin: 0; font-weight: 500; font-size: clamp(3rem, 9vw, 9rem); letter-spacing: -0.05em; line-height: 1; }
 @media (max-width: 767px) {
-  .px__intro { font-size: 2rem; white-space: normal; text-align: center; width: 90vw; }
+  .px__intro { font-size: 2rem; width: 90vw; }
   .px__info { left: 1.25rem; right: 1.25rem; width: auto; bottom: 3rem; }
   .px__object { width: 46vw; }
 }
@@ -1444,7 +1477,6 @@ html.lenis, html.lenis body { height: auto; }
 }
 .tt__lamp { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 34% at 50% 40%, rgba(255, 190, 190, 0.14) 0%, transparent 70%); pointer-events: none; }
 .tt__head { position: absolute; z-index: 30; top: clamp(5.2rem, 12vh, 7.5rem); left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 10px; text-align: center; white-space: nowrap; }
-.tt__eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 195, 195, 0.85); }
 .tt__title { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: clamp(2.2rem, 4.6vw, 4.8rem); letter-spacing: -0.025em; line-height: 1; }
 .tt__table { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 20%; }
 .tt__surface {
@@ -1494,7 +1526,7 @@ html.lenis, html.lenis body { height: auto; }
 .tt__corner--end { top: auto; left: auto; bottom: 10px; right: 12px; transform: rotate(180deg); }
 .tt__pip { position: absolute; right: 8%; top: 18%; font-size: clamp(54px, 6vw, 86px); line-height: 1; opacity: 0.08; }
 .tt__quote { position: relative; margin: 0; align-self: center; font-family: var(--font-serif); font-style: italic; font-size: clamp(14px, 1.25vw, 19px); line-height: 1.25; color: #1d1d20; }
-.tt__face[data-pending] .tt__quote { color: rgba(21, 21, 23, 0.42); }
+.tt__face[data-pending] .tt__quote { color: rgba(21, 21, 23, 0.74); }
 .tt__by { position: relative; display: grid; gap: 2px; padding: 8px 0 20px; border-top: 1px solid rgba(21, 21, 23, 0.12); }
 .tt__name { font-weight: 500; font-size: clamp(13px, 1.05vw, 15px); letter-spacing: -0.01em; }
 .tt__role { font-size: clamp(10px, 0.8vw, 11.5px); line-height: 1.3; color: rgba(21, 21, 23, 0.6); }
@@ -1833,9 +1865,19 @@ html.lenis, html.lenis body { height: auto; }
 }
 .ft__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.6s var(--ease-in-out-quint); }
 .ft__link:hover { color: #fff; }
+.ft__cols .ft__link { text-align: left; }
 .ft__link:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
 .ft__time { font-size: 14px; color: rgba(245, 245, 240, 0.6); }
 .ft__time span { margin-left: 6px; color: #f5f5f0; font-variant-numeric: tabular-nums; }
+.ft__brand .ft__open { font-size: 14px; color: rgba(245, 245, 240, 0.6); }
+.ft__open span { color: #f5f5f0; font-variant-numeric: tabular-nums; }
+.ft__legal a { color: inherit; text-underline-offset: 3px; pointer-events: auto; }
+.ft__legal a:hover { color: #fff; }
+@media (max-width: 760px) { .ft__policy { display: block; margin-top: 6px; } }
+/* A short phone: drop what the Contact column and the header already offer. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .ft__brand > p:not(.ft__open), .ft__social, .ft__brand .ft__cta { display: none; }
+}
 .ft__legal { position: absolute; z-index: 5; left: 0; right: 0; bottom: clamp(14px, 3vh, 26px); margin: 0; text-align: center; font-size: 13px; color: rgba(245, 245, 240, 0.7); }
 
 .ft__land { position: absolute; left: 0; right: 0; bottom: 0; height: 62vh; pointer-events: none; }
@@ -1921,6 +1963,15 @@ html.lenis, html.lenis body { height: auto; }
   font-weight: 500;
   font-size: 14px;
 }
+.prop-card__cta-label { white-space: nowrap; }
+@media (max-width: 767px) {
+  /* The card is narrow on a phone: give the label the whole width. */
+  .prop-card__cta, .prop-card[data-featured] .prop-card__cta { width: 100%; padding-inline: 10px; font-size: 13px; }
+}
+@media (max-width: 767px) and (max-height: 720px) {
+  /* Short phones: scale the whole section so the heading stays below the logo. */
+  .prop-wrap { zoom: 0.82; }
+}
 
 /* ─── Journal as an annual report: gradient pages, white type, a horizon ── */
 .jn { background: #0b0b10; }
@@ -1946,6 +1997,9 @@ html.lenis, html.lenis body { height: auto; }
 .jn__margin { color: rgba(245, 245, 240, 0.72); font-style: normal; }
 .jn__cover-title { color: #fff; font-weight: 700; }
 .jn__cover-sub { color: rgba(245, 245, 240, 0.8); margin-top: 6cqh; margin-bottom: auto; }
+/* Phone pages are short: the four-line title has to leave room for the tape. */
+.jn[data-axis='y'] .jn__cover-title { margin-top: 10cqh; font-size: min(10.4cqw, 13cqh); }
+.jn[data-axis='y'] .jn__cover-sub { margin-top: 4cqh; }
 .jn__tape--note { background: rgba(235, 230, 220, 0.88); color: #14141a; }
 .jn__under { background: #1a1920; border: 1px solid rgba(255, 255, 255, 0.06); }
 .jn__under--b { background: #121118; border: 1px solid rgba(255, 255, 255, 0.05); }
@@ -2006,6 +2060,20 @@ html.lenis, html.lenis body { height: auto; }
   line-height: 1.32;
 }
 .jn__page--answer .jn__stamp { left: 7cqw; right: auto; bottom: 5cqh; }
+/* The summing-up spread carries more words, so it sets them smaller. */
+.jn__page--sum .jn__stack--problem .jn__problem, .jn__page--sum .jn__stack--answer .jn__big--answer { font-size: min(8cqw, 8.8cqh); line-height: 1.02; }
+.jn__page--sum .jn__stack .jn__note, .jn__page--sum .jn__stack .jn__detail { max-width: 88%; }
+.jn__more { margin-top: 2cqh; padding: 2cqh 5cqw; border: 0; border-radius: 999px; background: #f5f5f0; color: #08080a; font: 600 max(12px, 2.9cqw)/1.2 var(--font-sans); cursor: pointer; }
+.jn__more:hover { background: #fff; }
+.jn[data-axis='y'] .jn__page--sum .jn__stack--answer { top: 17cqh; }
+.jn[data-axis='y'] .jn__page--sum .jn__stack--problem { bottom: auto; top: 17cqh; }
+.jn[data-axis='y'] .jn__page--sum::before { display: none; }
+.jn[data-axis='y'] .jn__closing { width: max-content; max-width: calc(100% - 100px); padding: 7px 14px; font-size: 11px; line-height: 1.35; white-space: normal; text-align: center; }
+.jn__page--cover .jn__cover-sub { text-wrap: balance; }
+.jn[data-axis='y'] .jn__page--cover .jn__cover-title { margin-top: 15cqh; }
+.jn[data-axis='y'] .jn__page--cover .jn__cover-sub { margin-top: 3.5cqh; padding: 0 2cqw; }
+/* A phone has no room for the tape under the cover's paragraph. */
+.jn[data-axis='y'] .jn__page--cover .jn__tape--note { display: none; }
 /* The bookmark letter sits in the upper right, clear of the answer below the line. */
 .jn__page > .jn__sticker { top: 14cqh; right: 8cqw; width: 14cqw; font-size: 7.5cqw; }
 /* On a phone the page is too short for letter and seal; the tabs under the book carry the letter. */
@@ -2014,3 +2082,95 @@ html.lenis, html.lenis body { height: auto; }
 /* Clients: the emptied board folding into the top card of the deck. */
 .cl-card { position: absolute; z-index: 6; overflow: hidden; background: #0b0c0e; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }
 .cl-card img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ─── Book a Working Session ─────────────────────────────────────────── */
+.bk { width: min(680px, calc(100vw - 32px)); max-width: none; max-height: min(88dvh, 900px); margin: auto; padding: 0; border: 1px solid rgba(245, 245, 240, 0.12); border-radius: 22px; background: #0c0c0f; color: #f5f5f0; overflow-y: auto; overscroll-behavior: contain; font-family: var(--font-sans); }
+.bk::backdrop { background: rgba(3, 3, 5, 0.78); }
+.bk[open] { animation: bk-in 0.5s var(--ease-out); }
+@keyframes bk-in { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) { .bk[open] { animation: none; } }
+.bk__panel { position: relative; padding: clamp(22px, 4.5vw, 44px); }
+.bk__close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(245, 245, 240, 0.16); border-radius: 50%; background: transparent; color: #f5f5f0; }
+.bk__close:hover { background: rgba(245, 245, 240, 0.1); }
+.bk__form { display: flex; flex-direction: column; gap: 22px; }
+.bk__form[hidden] { display: none; }
+.bk__title { margin: 0; padding-right: 44px; font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.08; text-wrap: balance; }
+.bk__title em { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: 0; }
+.bk__lead { margin: 0; font-size: 15px; line-height: 1.55; color: rgba(245, 245, 240, 0.74); text-wrap: pretty; }
+.bk__form .bk__title + .bk__lead { margin-top: -12px; }
+.bk__lead--pick { color: #f5f5f0; }
+.bk__lead a { color: #f5f5f0; }
+.bk__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.bk__field { display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; }
+.bk__field--wide { grid-column: 1 / -1; }
+.bk__field input, .bk__field textarea { width: 100%; padding: 12px 14px; border: 1px solid rgba(245, 245, 240, 0.18); border-radius: 12px; background: rgba(245, 245, 240, 0.04); color: #f5f5f0; font: 16px/1.4 var(--font-sans); cursor: text; }
+.bk__field textarea { resize: vertical; }
+.bk__field input:focus-visible, .bk__field textarea:focus-visible { outline: 2px solid #f5f5f0; outline-offset: 1px; }
+.bk__field input[aria-invalid='true'] { border-color: #ff8a80; }
+.bk__field small { font-size: 12.5px; color: rgba(245, 245, 240, 0.55); }
+.bk__field small[data-error] { color: #ff8a80; }
+.bk__set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.bk__set legend { margin-bottom: 10px; padding: 0; font-size: 13.5px; }
+.bk__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk__chip { position: relative; }
+.bk__chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bk__chip span { display: block; padding: 9px 15px; border: 1px solid rgba(245, 245, 240, 0.18); border-radius: 999px; font-size: 13.5px; color: rgba(245, 245, 240, 0.82); transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+.bk__chip input:checked + span { background: #f5f5f0; border-color: #f5f5f0; color: #08080a; }
+.bk__chip input:focus-visible + span { outline: 2px solid #f5f5f0; outline-offset: 2px; }
+.bk__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.bk__submit { padding: 14px 28px; border: 0; border-radius: 999px; background: #f5f5f0; color: #08080a; font: 600 14px var(--font-sans); }
+.bk__submit:hover { background: #fff; }
+.bk__ghost { padding: 13px 22px; border: 1px solid rgba(245, 245, 240, 0.3); border-radius: 999px; background: transparent; color: #f5f5f0; font: 500 14px var(--font-sans); }
+.bk__mail { font-size: 13.5px; color: rgba(245, 245, 240, 0.7); }
+.bk--time { width: min(1060px, calc(100vw - 32px)); }
+.bk__time { display: flex; flex-direction: column; gap: 14px; }
+.bk__calendar { width: 100%; height: clamp(480px, calc(88dvh - 250px), 700px); border: 0; border-radius: 12px; background: #fff; }
+@media (max-width: 767px) {
+  .bk { width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .bk__fields { grid-template-columns: 1fr; }
+  .bk__calendar { height: max(480px, calc(100dvh - 230px)); }
+}
+
+/* The phone header's way to book, beside the menu. */
+.vryks-mobile-book { padding: 10px 16px; border: 0; border-radius: 999px; background: #f5f5f0; color: #08080a; font: 600 13px var(--font-sans); letter-spacing: 0; white-space: nowrap; }
+
+/* The call's own way to book. */
+.gm-book { height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #a8c7fa; color: #062e6f; font: 600 13px var(--font-sans); cursor: pointer; white-space: nowrap; }
+.gm-book:hover { background: #c2d9ff; }
+
+/* ─── 404 ────────────────────────────────────────────────────────────── */
+.p404 { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-height: 100dvh; padding: clamp(1.25rem, 3vw, 2.25rem); overflow: hidden; background: #050508; color: #f5f5f0; text-align: center; }
+.p404__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.p404__shade { position: absolute; inset: 0; background: rgba(5, 5, 8, 0.74); pointer-events: none; }
+.p404__top, .p404__body, .p404__foot { position: relative; }
+.p404__top { align-self: stretch; text-align: left; }
+.p404__logo { color: #f5f5f0; text-decoration: none; }
+.p404__body { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 760px; }
+.p404__code { margin: 0; font: 700 clamp(6rem, 22vw, 14rem)/0.85 var(--font-sans); letter-spacing: -0.07em; }
+.p404__title { margin: 0; font: 500 clamp(2rem, 5vw, 3.8rem)/1.08 var(--font-sans); letter-spacing: -0.045em; text-wrap: balance; }
+.p404__title em { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; color: #eaff00; }
+.p404__line { margin: 0; font: 16px/1.5 var(--font-sans); color: rgba(245, 245, 240, 0.78); }
+.p404__home { margin-top: 8px; padding: 14px 30px; border-radius: 999px; background: #f5f5f0; color: #08080a; font: 600 14px var(--font-sans); text-decoration: none; transition: transform 0.4s var(--ease-spring); }
+.p404__home:hover { transform: scale(1.04); }
+.p404__foot a { font: 13.5px var(--font-sans); color: rgba(245, 245, 240, 0.66); text-decoration: none; }
+
+/* Narrow phones: the longest pillar name has to fit across the screen. */
+@media (max-width: 420px) {
+  .px__word { font-size: 13.4vw; }
+}
+
+@media (max-width: 767px) {
+  /* The booking button needs the room the head count took. */
+  .gm-people { display: none; }
+  .gm-top__meta { white-space: nowrap; }
+}
+
+/* The smallest phones: no room for the corner line under the buttons, or for the clock beside the booking button. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .hero-corner { display: none; }
+}
+@media (max-width: 360px) {
+  .gm-top__meta { visibility: hidden; width: 0; overflow: hidden; }
+}
+.bk__consent { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(245, 245, 240, 0.65); }
+.bk__consent a { color: #f5f5f0; text-underline-offset: 3px; }

@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { animate, useMotionValue } from 'motion/react';
-import { setCursor } from '../components/CustomCursor';
 import { clamp01, phase } from '../lib/math';
-import { KineticText } from '../components/KineticText';
 
 /* ═══════════════════════════════════════════════════════════════════════
    09 — MANIFESTO (100VH · "OUR MANIFESTO" AT TOP · SCROLL WORD-BY-WORD)
@@ -22,15 +20,12 @@ function VictorianFlourish({ color, accentColor, flip = false }: { color: string
 }
 
 const MANIFESTO_WORDS: { text: string; italic?: boolean; accent?: boolean }[] = [
-  { text: 'We' }, { text: 'believe' }, { text: 'a' }, { text: 'brand' }, { text: 'is' }, { text: 'a' },
-  { text: 'film', italic: true, accent: true }, { text: 'people' }, { text: 'choose' }, { text: 'to' }, { text: 'keep' },
-  { text: 'watching.' }, { text: 'So' }, { text: 'we' }, { text: 'write' }, { text: 'it' }, { text: 'like' },
-  { text: 'cinema,', italic: true }, { text: 'design' }, { text: 'it' }, { text: 'like' },
-  { text: 'architecture,', italic: true }, { text: 'build' }, { text: 'it' }, { text: 'like' },
-  { text: 'software', italic: true }, { text: 'and' }, { text: 'measure' }, { text: 'it' }, { text: 'like' },
-  { text: 'a' }, { text: 'funnel.', italic: true, accent: true }, { text: 'Everything' }, { text: 'else' }, { text: 'is' },
-  { text: 'decoration,' }, { text: 'and' }, { text: "we're" }, { text: 'very' }, { text: 'good' },
-  { text: 'at' }, { text: 'decoration', italic: true }, { text: 'too.' },
+  { text: 'Foundations,', italic: true, accent: true }, { text: 'not' }, { text: 'campaigns.' },
+  { text: 'A' }, { text: 'campaign' }, { text: 'ends.' }, { text: 'A' }, { text: 'position,', italic: true },
+  { text: 'a' }, { text: 'look,', italic: true }, { text: 'a' }, { text: 'voice', italic: true }, { text: 'and' }, { text: 'a' },
+  { text: 'working' }, { text: 'system', italic: true }, { text: 'keep' }, { text: 'paying.', italic: true, accent: true },
+  { text: 'We' }, { text: 'build' }, { text: 'those' }, { text: 'first,' }, { text: 'so' }, { text: 'every' },
+  { text: 'campaign' }, { text: 'has' }, { text: 'something' }, { text: 'to' }, { text: 'stand' }, { text: 'on.' },
 ];
 
 export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
@@ -76,12 +71,10 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
   const enterText = (e: React.MouseEvent<HTMLElement>) => {
     syncSpotCoords(e.clientX, e.clientY);
     setTextHovered(true);
-    setCursor('hover');
   };
 
   const leaveText = () => {
     setTextHovered(false);
-    setCursor('explore');
   };
 
   const p = clamp01(scrollProgress);
@@ -125,9 +118,10 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
               margin: 0,
               letterSpacing: '-0.02em',
               cursor: 'default',
+              opacity: titleP,
             }}
           >
-            <KineticText by="char" mode="scrub" progress={titleP} parts={[{ text: 'Our ' }, { text: 'manifesto', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal' } }]} />
+            Our <em>manifesto</em>
           </h2>
           <VictorianFlourish color={muted} accentColor={accentYellow} />
         </div>
@@ -171,10 +165,8 @@ export function ManifestoScene({ scrollProgress = 1 }: { scrollProgress?: number
                   display: 'inline-block',
                   marginRight: '0.26em',
                   opacity: isInverted ? wp : 0.14 + wp * 0.86,
-                  transform: wp < 1 ? `translateY(${(1 - wp) * 10}px)` : undefined,
-                  filter: wp < 0.98 ? `blur(${((1 - wp) * 3).toFixed(2)}px)` : undefined,
                   fontFamily: w.italic ? 'var(--font-serif)' : undefined,
-                  fontStyle: 'normal',
+                  fontStyle: w.italic ? 'italic' : 'normal',
                   fontWeight: w.italic ? 400 : 700,
                   color: w.accent ? (isInverted ? '#050505' : '#fde047') : undefined,
                 }}

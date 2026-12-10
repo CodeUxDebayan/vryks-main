@@ -12,20 +12,23 @@ import { MONO_FONT } from '../lib/fonts';
 const FAQ_COMMANDS: Record<string, string[]> = {
   help: ['Available commands: services, timeline, pricing, process, global, stack, contact, clear'],
   services: [
-    'Branding → positioning, identity, performance creative, social',
-    'Technology → web, WebGL, funnels, automation',
-    'Design → UI/UX, art direction, motion, 3D',
-    'Production → films, shoots, reels, scripts',
+    'Strategy → know what to say before you spend a rupee saying it',
+    'Creative → look like nobody else in your category',
+    'Content → show up every week without the quality slipping',
+    'Technology → websites and systems that work as hard as you do',
+    'Production → films and photographs people stop for',
+    'Growth → turn attention into enquiries, and enquiries into sales',
   ],
-  timeline: ['Sprints ship in 4 to 8 weeks. Retainers start producing in week 2. Every enquiry gets a reply within 24 hours.'],
-  pricing: ['Scoped per project after a working session. Sprints are fixed-fee. Retainers are monthly. No surprise invoices. Ever.'],
+  timeline: ['It depends on the job. Your written scope shows the dates before we start.'],
+  pricing: ['There\u2019s no price list, because no two jobs are the same. After the Working Session, you get a written scope and price before anything starts.'],
   process: [
-    '01 Diagnose → positioning & funnel audit',
-    '02 Direct → story, identity, art direction',
-    '03 Build → film, site, content engine',
-    '04 Compound → measure, iterate, scale',
+    '01 The Working Session → 45 minutes with a VRYKS director',
+    '02 The brief → we build it with you',
+    '03 Make → every discipline in parallel, on one plan',
+    '04 Review → a conversation, not a correction exercise',
+    '05 Launch and compound → we read the numbers and make the next piece better',
   ],
-  global: ['Based in Kolkata, India. We work with clients remotely, in your time zone, not ours.'],
+  global: ['Est. India. Operating globally. From Kolkata, we work with brands across India, the Middle East, the UK and Europe, the Americas and Asia-Pacific.'],
   stack: [
     'Next.js, React, TypeScript, Supabase, PostgreSQL',
     'GSAP, Three.js, Figma, Vercel',
@@ -33,6 +36,22 @@ const FAQ_COMMANDS: Record<string, string[]> = {
   ],
   contact: ['__CONTACT__'],
 };
+
+/** The questions founders ask in so many words, each with its own button. */
+const QUESTIONS = [
+  {
+    chip: 'just one thing?',
+    ask: 'Can I hire you for just one thing?',
+    match: /\b(just|only) (one|a single)\b|\bone (thing|service)\b/i,
+    answer: 'Yes. Start with one website, one film, one identity or one campaign. It gets the same strategy and the same senior team as a bigger job, with a written scope and price before anything starts. When you need more, that team carries on, with no new brief to explain.',
+  },
+  {
+    chip: 'who will I work with?',
+    ask: 'Who will I actually work with?',
+    match: /\bwho\b.*\bwork(ing)? with\b|\bwho (will|would|do) (i|we)\b/i,
+    answer: 'A VRYKS director takes your first call: Sagnik, Debayan or Ishan. After that you work directly with the senior people making your work, so there is no account manager passing messages in between and nothing gets lost on the way.',
+  },
+];
 
 function resolveAiPrompt(
   raw: string,
@@ -48,13 +67,27 @@ function resolveAiPrompt(
     return { out: FAQ_COMMANDS[lower].map((line, i) => (i === 0 && prefix ? prefix + line : line)) };
   }
 
+  const known = QUESTIONS.find((item) => item.match.test(q));
+  if (known) return { out: [known.answer] };
+  if (/\bagency\b/i.test(q)) {
+    return { out: ['No. VRYKS is a creative and media studio. Strategy, design, film and technology sit under one roof, so the people who plan your brand also make the work.'] };
+  }
+  if (/\bguarantee/i.test(q)) {
+    return { out: ['No, and be wary of anyone who does. We guarantee what we control: a clear plan, the work delivered as agreed, honest numbers and fast changes when something isn\u2019t working.'] };
+  }
+  if (/\b(own|owns|ownership|ip|rights)\b/i.test(q)) {
+    return { out: ['You do. Full IP transfer on completion. Your accounts, data and files stay in your name.'] };
+  }
+  if (/\baudit\b/i.test(q)) {
+    return { out: ['The free Brand Audit is a written read of your brand and everywhere it shows up online: where you\u2019re losing people, and what to fix first. No obligation. We analyse it in depth and send it within 24 hours: vryks.com/brand-audit'] };
+  }
   if (/\b(help|commands?|menu|what can you|options)\b/i.test(q)) {
     return { out: ['Try asking naturally about our services, pricing, timeline, process, tech stack, global studios, or contact.'] };
   }
   if (/\b(service|services|offer|deliver|build|design|film|video|brand|branding|marketing|shoot|production|web|website|funnel|ui|ux|3d)\b/i.test(q)) {
     return {
       out: [
-        `[${model}, ${mode}] One studio across four pillars:`,
+        `[${model}, ${mode}] One studio across six pillars:`,
         ...FAQ_COMMANDS.services,
       ],
     };
@@ -63,7 +96,8 @@ function resolveAiPrompt(
     return {
       out: [
         `[${model}, ${mode}] Pricing breakdown:`,
-        'Fixed-fee Sprints (4 to 8 wks), monthly Engine retainers, or embedded Partner quarters. Scoped after a free 30-minute working session.',
+        ...FAQ_COMMANDS.pricing,
+        'Three ways to work: Creative Breakthrough, Studio Membership or Creative Residency.',
       ],
     };
   }
@@ -93,7 +127,7 @@ function resolveAiPrompt(
   if (/\b(hi|hello|hey|yo|who|vryks|about|team|founder)\b/i.test(q)) {
     return {
       out: [
-        `[${model}] We are VRYKS: art, philosophy and science. One founder-led studio building brands like cinema and funnels like engineering.`,
+        `[${model}] VRYKS is a creative and media studio. Strategy, creative, content, technology, production and growth sit under one roof, so one senior team can plan, design, film, build and grow your brand.`,
       ],
     };
   }
@@ -104,8 +138,8 @@ function resolveAiPrompt(
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+';
 
 function ScrambleFaqTitle({ trigger }: { trigger: boolean; progress: number }) {
-  const prefix = 'Ask the machine ';
-  const suffix = 'FAQs.';
+  const prefix = 'Questions founders ';
+  const suffix = 'ask us.';
   const full = prefix + suffix;
   const [display, setDisplay] = useState(full);
   const [replayTick, setReplayTick] = useState(0);
@@ -154,6 +188,7 @@ function ScrambleFaqTitle({ trigger }: { trigger: boolean; progress: number }) {
       <span
         style={{
           color: 'rgba(245, 245, 240, 0.42)',
+          fontStyle: 'italic',
           display: 'inline-block',
         }}
       >
@@ -178,13 +213,13 @@ const SPEC: [string, string][] = [
   ['Host', 'Kolkata, India'],
   ['Kernel', 'Art, philosophy, science'],
   ['Uptime', 'Since 2026'],
-  ['Packages', '4 pillars (marketing, technology, design, production)'],
+  ['Packages', '6 pillars (strategy, creative, content, technology, production, growth)'],
   ['Shell', 'Strategy first'],
   ['DE', 'Production'],
   ['WM', 'Technology'],
   ['WM Theme', 'Design (Dark)'],
   ['Terminal', 'vryks.com'],
-  ['CPU', '3 founders: Sagnik, Debayan, Ishan'],
+  ['CPU', '3 directors: Sagnik, Debayan, Ishan'],
   ['GPU', 'Brand films and motion'],
   ['Shipped', '5 client projects'],
   ['Reply time', '24 hours'],
@@ -446,6 +481,11 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
             <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {/* The commands, as small buttons right above the input. */}
               <div className="nf-cmds" style={{ opacity: cmdsP, marginBottom: 0 }}>
+                {QUESTIONS.map((item) => (
+                  <button key={item.chip} type="button" onClick={() => runCmd(item.ask)}>
+                    {item.chip}
+                  </button>
+                ))}
                 {[...Object.keys(FAQ_COMMANDS), 'clear'].map((cmd) => (
                   <button key={cmd} type="button" onClick={() => runCmd(cmd)} data-clear={cmd === 'clear' || undefined}>
                     {cmd}
@@ -506,7 +546,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
                           if (typingTimeoutRef.current) window.clearTimeout(typingTimeoutRef.current);
                           typingTimeoutRef.current = window.setTimeout(() => setIsTyping(false), 1100);
                         }}
-                        placeholder={isMobile ? 'Ask about pricing, services...' : 'Ask anything... (e.g. pricing, services, how long does a sprint take?)'}
+                        placeholder={isMobile ? 'Ask about pricing, services...' : 'Ask anything... (e.g. pricing, services, how long does a website take?)'}
                         aria-label="Ask the machine prompt"
                         style={{
                           flex: 1,

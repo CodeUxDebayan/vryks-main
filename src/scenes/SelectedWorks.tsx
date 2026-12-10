@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { clamp01, phase } from '../lib/math';
 import { jumpToScene } from '../experience/stage';
+import { openBooking } from '../lib/booking';
 import { IN_HOUSE, PROJECTS } from '../data/studio';
 import { KineticText } from '../components/KineticText';
 
@@ -592,6 +593,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       {/* Fullscreen WebGL Three.js Curved Wireframe Exhibition Tunnel */}
       <div
         ref={mountRef}
+        data-cursor={hoveredWorkIdx !== null ? 'hand' : undefined}
         style={{
           position: 'absolute',
           inset: 0,
@@ -616,22 +618,6 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
           width: 'min(92vw, 680px)',
         }}
       >
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10.5px',
-            fontWeight: 600,
-            letterSpacing: '0.24em',
-            textTransform: 'uppercase',
-            color: 'rgba(245, 245, 240, 0.65)',
-            marginBottom: '0.3rem',
-          }}
-        >
-          <span>Our Works</span>
-        </div>
         <h2
           style={{
             fontFamily: 'var(--font-sans)',
@@ -646,8 +632,8 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             by="char"
             progress={headerP}
             parts={[
-              { text: 'Proof, ', style: { fontFamily: 'var(--font-sans)', fontWeight: 600, letterSpacing: '-0.03em' } },
-              { text: 'curated.', style: { fontFamily: 'var(--font-code)', fontStyle: 'normal', fontWeight: 400, letterSpacing: '-0.02em' } },
+              { text: 'The work speaks. We just make sure it ', style: { fontFamily: 'var(--font-sans)', fontWeight: 600, letterSpacing: '-0.03em' } },
+              { text: 'sells.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, letterSpacing: '0em' } },
             ]}
           />
         </h2>
@@ -724,6 +710,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
 
       {/* Bottom-left readout: title and project bio. */}
       <div
+        className="sw-readout"
         style={{
           position: 'absolute',
           bottom: 'clamp(2rem, 6vh, 4rem)',
@@ -784,7 +771,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
       >
         <button
           type="button"
-          onClick={() => jumpToScene(0.56)}
+          onClick={() => openBooking()}
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: '11px',
@@ -800,7 +787,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
             boxShadow: '0 10px 28px rgba(0, 0, 0, 0.65)',
           }}
         >
-          Start the story →
+          Book a Working Session →
         </button>
       </div>
 
@@ -967,7 +954,7 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 700, color: 'rgba(255,255,255,0.88)' }}>
                       0{selectedWorkIdx + 1}
                     </span>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: inspectedWork.accent, boxShadow: `0 0 6px ${inspectedWork.accent}` }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: inspectedWork.accent }} />
                   </div>
                 </div>
 
@@ -1064,29 +1051,27 @@ export function SelectedWorksScene({ scrollProgress = 0.5 }: { scrollProgress?: 
                   </div>
                 </div>
 
-                {/* Luminous Blue Central Pill CTA + Subtle Next Trigger */}
+                {/* Booking button and the next project */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '12px', marginTop: '4px' }}>
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedWorkIdx(null);
-                      jumpToScene(0.56);
+                      openBooking();
                     }}
                     style={{
                       padding: '12px 24px',
                       borderRadius: '999px',
-                      background: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #1d4ed8 100%)',
-                      border: '1px solid rgba(186, 230, 253, 0.45)',
-                      color: '#ffffff',
+                      background: '#f5f5f0',
+                      border: 'none',
+                      color: '#050505',
                       fontFamily: 'var(--font-sans)',
                       fontSize: '12.5px',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      boxShadow: '0 8px 26px rgba(14, 165, 233, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
-                      transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease',
                     }}
                   >
-                    Start similar project →
+                    Book a Working Session →
                   </button>
                   <button
                     type="button"

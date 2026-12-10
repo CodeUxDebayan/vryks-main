@@ -14,33 +14,33 @@ import { clamp01, phase } from '../lib/math';
 const PILLARS = [
   {
     key: 'V',
-    title: 'Branding',
+    title: 'Strategy',
     // The knight: a brand's strategic move.
     object: '/pillar-production.webp',
-    description: 'Positioning, identity and performance creative that turn attention into pipeline.',
-    tags: 'Positioning, identity, performance creative, social, growth reporting',
+    description: 'Know what to say before you spend a rupee saying it.',
+    tags: 'Brand audits, market research, positioning, messaging, go-to-market planning',
   },
   {
     key: 'R',
     title: 'Technology',
     object: '/pillar-technology.webp',
-    description: 'Websites, apps and funnels engineered to convert. Fast, animated, measurable.',
-    tags: 'Web and WebGL, e-commerce, funnels, automation, analytics',
+    description: 'Websites and systems that work as hard as you do.',
+    tags: 'Websites, e-commerce, web and mobile apps, CRM, dashboards, automation',
   },
   {
     key: 'Y',
-    title: 'Design',
+    title: 'Creative',
     object: '/pillar-design.webp',
-    description: 'Interfaces, systems and art direction with a point of view you can feel.',
-    tags: 'UI and UX, art direction, motion, 3D, design systems',
+    description: 'Look like nobody else in your category.',
+    tags: 'Brand identity, packaging, ad creatives, UI and UX design, art direction',
   },
   {
     key: 'K',
     title: 'Production',
     // The spade: the hands-on dig of shoots and post.
     object: '/pillar-marketing.webp',
-    description: 'Films, shoots, reels and scripts that look expensive and move people.',
-    tags: 'Brand films, photography, reels, scriptwriting, post and VFX',
+    description: 'Films and photographs people stop for.',
+    tags: 'Ad and brand films, product photography, motion, 3D, VFX, colour and sound',
   },
 ];
 const KEYS = ['V', 'R', 'Y', 'K', 'S'];
@@ -127,7 +127,7 @@ export function FourPillarsScene({ scrollProgress = 0 }: { scrollProgress?: numb
       </div>
 
       <h2 className="px__intro" style={{ opacity: headline }}>
-        <KineticText by="char" slow progress={intro >= 0.15 ? 1 : 0} parts={[{ text: 'Four pillars. ' }, { text: 'One studio.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
+        <KineticText by="char" slow progress={intro >= 0.15 ? 1 : 0} parts={[{ text: 'Everything your brand needs. ' }, { text: 'Nothing it doesn\u2019t.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
       </h2>
 
       {PILLARS.map((pillar, i) => {

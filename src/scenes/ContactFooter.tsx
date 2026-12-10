@@ -4,6 +4,7 @@ import { clamp01, phase, revealEase } from '../lib/math';
 import { STUDIO } from '../data/studio';
 import { jumpToScene } from '../experience/stage';
 import { sceneById } from '../experience/scenes';
+import { openBooking } from '../lib/booking';
 
 /**
  * 13 · Contact. A quiet footer on black: the studio line and its links up
@@ -33,14 +34,15 @@ const COLUMNS: { title: string; links: { label: string; go?: () => void; href?: 
     links: [
       { label: 'Selected work', go: () => jumpToScene(sceneById('works').jump) },
       { label: 'Clients', go: () => jumpToScene(sceneById('clients').jump) },
-      { label: 'Reviews', go: () => jumpToScene(sceneById('testimonials').jump) },
+      { label: 'Recent work', go: () => jumpToScene(sceneById('testimonials').jump) },
       { label: 'FAQs', go: () => jumpToScene(sceneById('faq').jump) },
     ],
   },
   {
     title: 'Contact',
     links: [
-      { label: 'Book a call', go: () => jumpToScene(sceneById('session').jump) },
+      { label: 'Book a Working Session', go: () => openBooking() },
+      { label: 'Free Brand Audit', href: '/brand-audit' },
       { label: STUDIO.email, href: `mailto:${STUDIO.email}` },
       { label: 'LinkedIn', href: STUDIO.linkedin },
     ],
@@ -62,6 +64,7 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
   const top = revealEase(phase(p, 0.05, 0.35));
   const mark = phase(p, 0.2, 0.75);
   const meadow = revealEase(phase(p, 0.1, 0.5));
+  const clock = (timeZone: string) => now.toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hour12: false });
 
   // One <text> per layer, with identical glyph runs: the back layer draws
   // every letter but the y, the front layer only the y, so they stay in
@@ -81,7 +84,10 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
       <div className="ft__top" style={{ opacity: top, transform: `translateY(${(1 - top) * 20}px)` }}>
         <div className="ft__brand">
           <span className="ft__logo">VRYKS</span>
-          <p>An independent digital and cinema studio for brands that move.</p>
+          <p>VRYKS is a creative and media studio. Strategy · Creative · Content · Technology · Production · Growth. One studio.</p>
+          <p className="ft__open">
+            Kolkata · <span>{clock('Asia/Kolkata')}</span> IST · Studio open
+          </p>
           <span className="ft__social">
             <a href={STUDIO.linkedin} target="_blank" rel="noopener noreferrer" aria-label="VRYKS on LinkedIn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -92,8 +98,8 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
               <Mail size={18} />
             </a>
           </span>
-          <button type="button" className="ft__cta" onClick={() => jumpToScene(sceneById('session').jump)}>
-            Start a project
+          <button type="button" className="ft__cta" onClick={() => openBooking()}>
+            Book a Working Session
           </button>
         </div>
 
@@ -123,7 +129,7 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
             <ul>
               {CITIES.map((c) => (
                 <li key={c.name} className="ft__time">
-                  {c.name} <span>{now.toLocaleTimeString('en-GB', { timeZone: c.tz, hour: '2-digit', minute: '2-digit', hour12: false })}</span>
+                  {c.name} <span>{clock(c.tz)}</span>
                 </li>
               ))}
             </ul>
@@ -149,7 +155,10 @@ export function ContactFooterScene({ scrollProgress = 1 }: { scrollProgress?: nu
         </svg>
       </div>
       <p className="ft__legal">
-        © {STUDIO.founded} {STUDIO.legal}. {STUDIO.city}, {STUDIO.country}.
+        Where ambition comes to life. © {STUDIO.founded} {STUDIO.legal}.{' '}
+        <span className="ft__policy">
+          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+        </span>
       </p>
       <span className="sr-only">vryks</span>
     </footer>

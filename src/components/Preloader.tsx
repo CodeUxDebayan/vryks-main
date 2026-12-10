@@ -59,7 +59,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     };
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(q('.boot__logo'), { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' });
       gsap.fromTo(q('.boot__bar'), { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.5, ease: 'power2.out' });
       gsap.ticker.add(crawl);
       preload((p) => (loaded = p)).then(() => {

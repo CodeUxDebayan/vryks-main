@@ -5,8 +5,9 @@ import { PROJECTS, QUOTES } from '../data/studio';
 /**
  * 11 · Client testimonials, dealt as a hand of cards under one lamp: each
  * card leaves the deck face down, lifts, turns over in the air and lands
- * square in a row across the centre, where it floats, carrying a client's words. Quotes come from QUOTES in
- * data/studio.ts; a card whose client has not signed off yet says so plainly.
+ * square in a row across the centre, where it floats. Until a client signs off
+ * a quote (QUOTES in data/studio.ts), their card shows the project instead,
+ * and the heading reads "Recent work" rather than testimonials.
  */
 const SUITS = [
   { rank: 'A', suit: '♠', red: false },
@@ -21,8 +22,11 @@ const HAND = SUITS.map((s, i) => {
   const quote = QUOTES[i];
   return quote
     ? { ...s, quote: `“${quote.quote}”`, name: quote.name, role: quote.role, pending: false }
-    : { ...s, quote: 'Testimonial to come.', name: project.client, role: project.scope, pending: true };
+    : { ...s, quote: project.scope, name: project.client, role: project.sector, pending: true };
 });
+
+const ACCENT = { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } as const;
+const TITLE = QUOTES.length ? [{ text: 'Client ' }, { text: 'testimonials.', style: ACCENT }] : [{ text: 'Recent ' }, { text: 'work.', style: ACCENT }];
 
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -35,11 +39,8 @@ export function TestimonialsScene({ scrollProgress = 1 }: { scrollProgress?: num
       <div className="tt__lamp" aria-hidden="true" />
 
       <header className="tt__head">
-        <span className="tt__eyebrow" style={{ opacity: head }}>
-          Word on the street
-        </span>
         <h2 className="tt__title">
-          <KineticText by="char" progress={head} parts={[{ text: 'Client ' }, { text: 'testimonials.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
+          <KineticText by="char" progress={head} parts={TITLE} />
         </h2>
       </header>
 

@@ -13,6 +13,7 @@ export const STUDIO = {
   email: 'contact@vryks.com',
   linkedin: 'https://www.linkedin.com/company/vryks/',
   replyWithin: '24 hours',
+  calendly: 'https://calendly.com/vryks/new-meeting',
 } as const;
 
 export const FOUNDERS = [
@@ -22,22 +23,22 @@ export const FOUNDERS = [
 ] as const;
 
 export const DISCIPLINES = [
-  { name: 'Brand systems', short: 'Positioning, messaging, voice' },
-  { name: 'Design & identity', short: 'Logotype, type, motion language' },
-  { name: 'Digital products', short: 'Web apps, SaaS, portals, commerce' },
-  { name: 'AI systems', short: 'Agents, automation, LLM integration' },
-  { name: 'Content & production', short: 'Photography, scripts, campaigns' },
-  { name: 'Growth', short: 'Paid, SEO, email, creators' },
+  { name: 'Strategy', short: 'Positioning, messaging, go-to-market' },
+  { name: 'Creative', short: 'Identity, packaging, campaigns' },
+  { name: 'Content', short: 'Social, scripts, copy' },
+  { name: 'Technology', short: 'Websites, apps, systems' },
+  { name: 'Production', short: 'Films, photography, motion' },
+  { name: 'Growth', short: 'Ads, SEO, PR, leads' },
 ] as const;
 
-/** What the studio sells, as the nav's services drawer lists it; `pillar` is the pillar chapter it opens (0 Branding, 1 Technology, 2 Design, 3 Production). */
+/** The six pillars as the nav's services drawer lists them; `pillar` is the pillar chapter it opens (0 Strategy, 1 Technology, 2 Creative, 3 Production). */
 export const SERVICES = [
-  { name: 'Website', short: 'Sites, apps and funnels built to convert', pillar: 1 },
-  { name: 'Marketing', short: 'Performance creative, social and growth', pillar: 0 },
-  { name: 'Scripting', short: 'Scripts for films, reels and campaigns', pillar: 3 },
-  { name: 'Design', short: 'Interfaces, systems and motion', pillar: 2 },
-  { name: 'Production', short: 'Films, shoots and reels', pillar: 3 },
-  { name: 'Art direction', short: 'Identity and campaigns with a point of view', pillar: 2 },
+  { name: 'Strategy', short: 'Know what to say before you spend a rupee', pillar: 0 },
+  { name: 'Creative', short: 'Look like nobody else in your category', pillar: 2 },
+  { name: 'Content', short: 'Show up every week, quality intact', pillar: 2 },
+  { name: 'Technology', short: 'Websites and systems that work as hard as you', pillar: 1 },
+  { name: 'Production', short: 'Films and photographs people stop for', pillar: 3 },
+  { name: 'Growth', short: 'Attention into enquiries, enquiries into sales', pillar: 0 },
 ] as const;
 
 export interface Project {

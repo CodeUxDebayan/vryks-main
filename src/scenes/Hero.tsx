@@ -1,27 +1,23 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { motion, useTransform, cubicBezier, type MotionValue } from 'motion/react';
-import { setCursor } from '../components/CustomCursor';
 import Text3DFlip, { HeaderHoverContext } from '../components/ui/text-3d-flip';
 import { jumpToScene, playhead } from '../experience/stage';
 import { sceneById } from '../experience/scenes';
+import { openBooking } from '../lib/booking';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { StatueReveal } from './HeroStatue';
 
 const expoOut = cubicBezier(0.16, 1, 0.3, 1);
 
-const HEADLINE: { word: string; tone?: 'muted' | 'lime'; face: 'sans' | 'serif' }[] = [
-  { word: 'Positioning', face: 'sans' },
-  { word: 'brands', face: 'sans' },
-  { word: 'to', face: 'sans' },
-  { word: 'look', face: 'sans' },
+const HEADLINE: { word: string; tone?: 'muted' | 'lime'; face: 'sans' | 'serif'; fx?: 'focus' | 'flip'; breakAfter?: boolean }[] = [
+  { word: 'Look', face: 'sans' },
   { word: 'like', face: 'sans', tone: 'muted' },
   { word: 'a', face: 'sans', tone: 'muted' },
-  { word: 'FILM', face: 'serif', tone: 'lime' },
-  { word: 'and', face: 'sans', tone: 'muted' },
-  { word: 'sell', face: 'sans' },
-  { word: 'like', face: 'sans' },
+  { word: 'film.', face: 'serif', tone: 'lime', fx: 'focus', breakAfter: true },
+  { word: 'Sell', face: 'sans' },
+  { word: 'like', face: 'sans', tone: 'muted' },
   { word: 'a', face: 'sans', tone: 'muted' },
-  { word: 'Funnel', face: 'sans' },
+  { word: 'funnel.', face: 'sans', fx: 'flip' },
 ];
 
 const FACES = {
@@ -44,9 +40,9 @@ function HeadlineWord({
   const start = 0.06 + i * 0.0105;
   const y = useTransform(progress, [start, start + 0.05], ['108%', '0%'], { ease: expoOut });
   const rotate = useTransform(progress, [start, start + 0.05], [6, 0], { ease: expoOut });
-  const isFilm = item.word === 'FILM';
-  const isFunnel = item.word === 'Funnel';
-  // The lens finds focus on FILM a beat after the rest of the line lands.
+  const isFilm = item.fx === 'focus';
+  const isFunnel = item.fx === 'flip';
+  // The lens finds focus on "film" a beat after the rest of the line lands.
   const blur = useTransform(progress, [0.06, 0.12, 0.18], ['blur(12px)', 'blur(8px)', 'blur(0px)']);
 
   return (
@@ -162,6 +158,8 @@ export function HeroScene() {
             background: 'linear-gradient(to bottom, transparent 62%, rgba(5,5,5,0.5) 100%)',
           }}
         />
+        {/* On a phone the copy covers the statue, so it dims as the text arrives. */}
+        {isMobile && <motion.div style={{ position: 'absolute', inset: 0, background: 'rgba(5,6,12,0.55)', opacity: subOpacity }} />}
       </motion.div>
 
       {/* Copy */}
@@ -196,7 +194,7 @@ export function HeroScene() {
               }}
             >
               <h2
-                aria-label="Positioning brands to look like a film and sell like a funnel"
+                aria-label="Look like a film. Sell like a funnel."
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
                 style={{
@@ -213,7 +211,11 @@ export function HeroScene() {
               >
                 <HeaderHoverContext.Provider value={hovered}>
                   {HEADLINE.map((item, i) => (
-                    <HeadlineWord key={i} item={item} i={i} progress={progress} hovered={hovered} />
+                    <Fragment key={i}>
+                      <HeadlineWord item={item} i={i} progress={progress} hovered={hovered} />
+                      {/* The two sentences each get their own line. */}
+                      {item.breakAfter && <span aria-hidden="true" style={{ flexBasis: '100%', height: 0 }} />}
+                    </Fragment>
                   ))}
                 </HeaderHoverContext.Provider>
               </h2>
@@ -225,18 +227,19 @@ export function HeroScene() {
                     opacity: subOpacity,
                     y: subY,
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 'clamp(16px, 1.45vw, 20px)',
-                    letterSpacing: '0.03em',
-                    color: subColor,
+                    fontSize: isMobile ? '15px' : 'clamp(16px, 1.45vw, 20px)',
+                    letterSpacing: isMobile ? '0.01em' : '0.03em',
+                    color: isMobile ? 'rgba(245, 245, 240, 0.92)' : subColor,
                     lineHeight: 1.47,
                     margin: 0,
                   }}
                 >
-                  VRYKS builds brands that look like cinema, communicate like strategy, and sell like engineered systems.
-                  <motion.span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '12px', marginTop: '16px', color: subSpanColor, fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontSize: '1em', letterSpacing: '0.01em' }}>
-                    <span>One studio.</span>
-                    <span>Every discipline.</span>
-                    <span>Own your results.</span>
+                  Most brands have to choose: the studio that makes them beautiful, or the team that makes them sell. VRYKS does both, under one roof. Strategy, creative, content, technology, production and growth, run by one senior team.
+                  <motion.span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '12px', rowGap: '2px', marginTop: '16px', color: isMobile ? 'rgba(245, 245, 240, 0.7)' : subSpanColor,fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontSize: '1em', letterSpacing: '0.01em' }}>
+                    <span>Films people finish.</span>
+                    <span>Websites that close.</span>
+                    <span>Content people save.</span>
+                    <span>Ads that earn their budget.</span>
                   </motion.span>
                 </motion.p>
 
@@ -244,15 +247,13 @@ export function HeroScene() {
                   <motion.button
                     type="button"
                     className="vryks-hero-primary"
-                    onClick={() => jumpToScene(sceneById('session').jump)}
-                    onMouseEnter={() => setCursor('enter')}
-                    onMouseLeave={() => setCursor('explore')}
+                    onClick={() => openBooking()}
                     whileHover={{ scale: 1.05, y: -4, rotateX: 10, rotateY: -8, rotateZ: 1.2 }}
                     whileTap={{ scale: 0.96, y: 0, rotateX: 0, rotateY: 0 }}
                     transition={{ type: 'spring', stiffness: 450, damping: 20 }}
                   >
                     <span className="vryks-hero-primary__sheen" aria-hidden="true" />
-                    <span style={{ position: 'relative', zIndex: 2 }}>BOOK A CALL</span>
+                    <span style={{ position: 'relative', zIndex: 2 }}>BOOK A WORKING SESSION</span>
                     <span className="vryks-hero-primary__arrow" aria-hidden="true">↗</span>
                   </motion.button>
 
@@ -260,8 +261,6 @@ export function HeroScene() {
                     type="button"
                     className="vryks-hero-secondary"
                     onClick={() => jumpToScene(sceneById('works').jump)}
-                    onMouseEnter={() => setCursor('hover')}
-                    onMouseLeave={() => setCursor('explore')}
                     whileHover={{ scale: 1.03, y: -2 }}
                     whileTap={{ scale: 0.98, y: 0 }}
                     transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
@@ -272,11 +271,11 @@ export function HeroScene() {
               </div>
             </motion.div>
 
-            <motion.div style={{ position: 'absolute', bottom: '4vh', right: 0, opacity: extraOpacity, textAlign: 'right' }}>
+            <motion.div className="hero-corner" style={{ position: 'absolute', bottom: '4vh', right: 0, opacity: extraOpacity, textAlign: 'right' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.2em', color: 'rgba(245,245,240,0.22)', lineHeight: 2.2 }}>
-                <div>VRYKS MEDIA LLP</div>
-                <div>KOLKATA, IN</div>
-                <div style={{ color: 'rgba(234, 255, 0, 0.32)', marginTop: '4px' }}>EST. 2026</div>
+                <div>A CREATIVE AND MEDIA STUDIO</div>
+                <div>EST. INDIA.</div>
+                <div style={{ color: 'rgba(234, 255, 0, 0.32)', marginTop: '4px' }}>OPERATING GLOBALLY.</div>
               </div>
             </motion.div>
           </div>

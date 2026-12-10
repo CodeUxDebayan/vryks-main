@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useTransform, useMotionValueEvent } from 'motion/react';
 import { CalendarDays, Clock, Layers, LayoutGrid, Music2, Pause, Play, RotateCcw, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
-import { setCursor } from './CustomCursor';
+import { openBooking } from '../lib/booking';
 import { jumpToScene, playhead } from '../experience/stage';
-import { NAV_SCENES, sceneAt, sceneById } from '../experience/scenes';
+import { NAV_SCENES, sceneAt } from '../experience/scenes';
 import { ambient, formatTime, useAmbient } from '../experience/audio';
 import { SERVICES } from '../data/studio';
 
@@ -94,7 +94,10 @@ export function NotchNav() {
     setOpen(false);
     jumpToScene(progress);
   };
-  const bookCall = () => go(sceneById('session').jump);
+  const bookCall = () => {
+    setOpen(false);
+    openBooking();
+  };
   const pct = audio.duration ? Math.min(100, (audio.current / audio.duration) * 100) : 0;
 
   return (
@@ -146,8 +149,6 @@ export function NotchNav() {
                   className="vryks-notch-link"
                   aria-current={active === s.id ? 'true' : undefined}
                   onClick={() => go(s.jump)}
-                  onMouseEnter={() => setCursor('hover')}
-                  onMouseLeave={() => setCursor('explore')}
                 >
                   {s.nav}
                 </button>
@@ -238,7 +239,7 @@ export function NotchNav() {
                   <CalendarStrip />
                   <button type="button" className="vryks-notch-row" onClick={bookCall}>
                     <span className="nudge-row__label">
-                      <Clock size={12} color="#b9d4ff" /> 30-minute working session
+                      <Clock size={12} color="#b9d4ff" /> 45-minute Working Session
                     </span>
                     <ArrowUpRight size={12} className="nudge-arrow" />
                   </button>
@@ -248,7 +249,7 @@ export function NotchNav() {
                   <span className="vryks-notch-pod__icon">
                     <ArrowUpRight size={16} className="nudge-arrow" />
                   </span>
-                  <span className="nudge-pod__title">Book a call</span>
+                  <span className="nudge-pod__title">Book a session</span>
                   <span className="nudge-pod__sub">Reply within 24h</span>
                 </button>
               </div>
@@ -281,13 +282,15 @@ export function NotchNav() {
       <div style={{ display: 'flex', alignItems: 'center', pointerEvents: 'auto' }}>
         <button
           type="button"
-          onClick={() => go(sceneById('contact').jump)}
-          onMouseEnter={() => setCursor('enter')}
-          onMouseLeave={() => setCursor('explore')}
+          onClick={bookCall}
           className="vryks-obsidian-lime-btn vryks-obsidian-lime-btn--white"
         >
           <span className="vryks-obsidian-lime-btn__core" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, letterSpacing: '0.01em', padding: '6px 16px' }}>
-            <span className="vryks-obsidian-lime-btn__text">Start a project ↗</span>
+            <span className="vryks-obsidian-lime-btn__text">
+              {/* The full label needs a wide screen; the notch sits beside it. */}
+              <span className="vryks-cta-long">Book a Working Session ↗</span>
+              <span className="vryks-cta-short">Book a session ↗</span>
+            </span>
           </span>
         </button>
       </div>

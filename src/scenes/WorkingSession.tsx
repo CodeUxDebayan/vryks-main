@@ -12,7 +12,6 @@ import {
   MicOff,
   MonitorUp,
   MoreVertical,
-  Pencil,
   Phone,
   PhoneCall,
   Smile,
@@ -22,6 +21,7 @@ import {
 import { bezier, clamp01, phase, revealEase } from '../lib/math';
 import { jumpToScene } from '../experience/stage';
 import { KineticText } from '../components/KineticText';
+import { openBooking } from '../lib/booking';
 
 /**
  * 07 · A working session. The founders ring in: an incoming-call card drops
@@ -35,10 +35,18 @@ import { KineticText } from '../components/KineticText';
 type ChatOption = 'Brand' | 'Website' | 'Content' | 'Everything';
 
 const OPTION_REPLIES: Record<ChatOption, string> = {
-  Brand: "Love it. In 30 minutes we'll pressure-test your positioning and sketch an identity direction, live.",
+  Brand: "Love it. In 45 minutes we'll pressure-test your positioning and sketch an identity direction, live.",
   Website: "Perfect. We'll map your funnel and find the three pages doing 80% of the work.",
   Content: "Great. We'll design a story system: pillars, formats and a 30-day calendar.",
   Everything: "Our favourite answer. We'll build a one-page brand and growth roadmap together.",
+};
+
+/** The booking form's matching option for each chat reply. */
+const OPTION_NEEDS: Record<ChatOption, string | undefined> = {
+  Brand: 'Identity and design',
+  Website: 'Website or app',
+  Content: 'Copy and content',
+  Everything: undefined,
 };
 
 const REACTIONS = ['💖', '👍', '🎉', '👏', '😂', '😮', '😢', '🤔', '👎'];
@@ -192,7 +200,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
       {/* Headline and the pill that becomes the call. */}
       <div className="gm-intro" style={{ opacity: 1 - headOut, transform: `translateY(${-headOut * 40}px)` }}>
         <h2 className="gm-intro__title">
-          <KineticText by="char" progress={head} parts={[{ text: 'Join a working ' }, { text: 'session.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
+          <KineticText by="char" progress={head} parts={[{ text: 'Book a Working ' }, { text: 'Session.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
         </h2>
         <p
           className="gm-intro__sub"
@@ -202,7 +210,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
             transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 180ms',
           }}
         >
-          30 minutes with the founders. Real strategy on your real problem.
+          45 minutes with a VRYKS director. No deck. No sales pitch.
         </p>
       </div>
 
@@ -315,8 +323,8 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
               <span className="gm-people__av">S</span>
               4
             </span>
-            <button type="button" className="gm-round" aria-label="Book this session" title="Book this session" onClick={() => jumpToScene(0.97)}>
-              <Pencil size={16} />
+            <button type="button" className="gm-book" onClick={() => openBooking({ need: selectedOption ? OPTION_NEEDS[selectedOption] : undefined })}>
+              Book this session
             </button>
           </span>
         </header>
@@ -396,7 +404,7 @@ export function WorkingSessionScene({ scrollProgress = 1 }: { scrollProgress?: n
                     </motion.div>
                     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
                       <b>Debayan</b>
-                      Grab a slot below. The call is on us.
+                      Grab a slot with the button up top. The call is on us.
                     </motion.div>
                   </>
                 )}

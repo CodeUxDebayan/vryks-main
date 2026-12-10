@@ -4,6 +4,7 @@ import { jumpToScene } from '../experience/stage';
 import { NAV_SCENES, sceneById } from '../experience/scenes';
 import { ambient, useAmbient } from '../experience/audio';
 import { DISCIPLINES, STUDIO } from '../data/studio';
+import { openBooking } from '../lib/booking';
 
 const SERVICE_FACES = [
   { font: 'var(--font-sans)', style: 'normal', weight: 500 },
@@ -32,10 +33,17 @@ export function MobileNav() {
     jumpToScene(progress);
   };
 
+  const book = () => {
+    setOpen(false);
+    openBooking();
+  };
+
   return (
     <>
       <div className="vryks-mobile-nav-trigger">
-        <span aria-hidden="true">NAV</span>
+        <button type="button" className="vryks-mobile-book" onClick={book}>
+          Book a session
+        </button>
         <motion.button
           type="button"
           onClick={() => setOpen(!open)}
@@ -129,12 +137,12 @@ export function MobileNav() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.66, duration: 0.4 }}
-              onClick={() => go(sceneById('contact').jump)}
+              onClick={book}
               className="vryks-obsidian-lime-btn vryks-obsidian-lime-btn--white"
               style={{ width: '100%' }}
             >
               <span className="vryks-obsidian-lime-btn__core" style={{ fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, padding: '12px 24px' }}>
-                <span className="vryks-obsidian-lime-btn__text">Start a project ↗</span>
+                <span className="vryks-obsidian-lime-btn__text">Book a Working Session ↗</span>
               </span>
             </motion.button>
 

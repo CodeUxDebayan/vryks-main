@@ -16,38 +16,38 @@ const BG_ASPECT = 16 / 9;
 const HEADER_TOP = 'calc(11% + 30px)';
 const HEADER_NUDGE_X = '0%';
 
-const HEADLINE_SIZE = 'clamp(2rem, 5.7vw, 7rem)';
+const HEADLINE_SIZE = 'clamp(1.7rem, 5.2vw, 6.4rem)';
 
-const HEADLINE_LINE_1 = 'Why the discerning';
+const HEADLINE_LINE_1 = 'Why founders pick a studio';
 
 const REASONS = [
   {
     id: '01',
-    title: 'Aggressive by design',
+    title: 'A director on every first call',
     tone: 'linear-gradient(170deg, #ef4444 0%, #b91c1c 44%, #691016 78%, #1c0608 100%)',
     lightText: true,
-    body: 'We build positioning that takes lanes, not seats.',
+    body: 'The people who shape your strategy hear your problem first-hand.',
   },
   {
     id: '02',
-    title: 'Film-grade craft',
+    title: 'Strategy before the first pixel',
     tone: 'linear-gradient(170deg, #ffffff 0%, #e4e4e7 44%, #52525b 78%, #18181b 100%)',
     lightText: false,
-    body: 'Every frame art-directed. Every pixel accountable.',
+    body: 'Every design, film, page and post traces back to one written brief.',
   },
   {
     id: '03',
-    title: 'Funnel-first',
+    title: 'One look, everywhere',
     tone: 'linear-gradient(170deg, #27272a 0%, #141418 46%, #09090c 78%, #030305 100%)',
     lightText: true,
-    body: 'Beautiful is the baseline. Revenue is the brief.',
+    body: 'Identity, ads, packaging, website and feed come from the same rulebook.',
   },
   {
     id: '04',
-    title: 'Founder-led crew',
+    title: 'Yours to keep',
     tone: JOURNAL_PAPER,
     lightText: true,
-    body: 'Three founders across strategy, creative and code. On every project.',
+    body: 'Your accounts, your data and your files stay in your name.',
   },
 ];
 
@@ -292,7 +292,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
           }}
         >
           <div style={HEADLINE_LINE}>{HEADLINE_LINE_1}</div>
-          <div style={HEADLINE_LINE}>Choose us?</div>
+          <div style={HEADLINE_LINE}>over the usual setup.</div>
 
           <div
             style={{
@@ -304,7 +304,7 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
               whiteSpace: 'nowrap',
             }}
           >
-            And why they never settle for less after.
+            Foundations, not campaigns.
           </div>
         </motion.div>
 
@@ -401,26 +401,6 @@ export function WhyChooseUsScene({ scrollProgress }: WhyChooseUsSceneProps = {})
         </motion.div>
       )}
 
-      {/* Speedometer in crisp white font on the bottom-left */}
-      <div
-        style={{
-          position: 'absolute',
-          top: isMobile ? 'auto' : 'clamp(84px, 12vh, 112px)',
-          bottom: isMobile ? '1rem' : 'auto',
-          right: isMobile ? 'auto' : '2.5rem',
-          left: isMobile ? '1rem' : 'auto',
-          zIndex: 6,
-          fontFamily: SANS,
-          fontSize: isMobile ? '11px' : '13px',
-          letterSpacing: '0.01em',
-          color: '#ffffff',
-          opacity: phase(p, 0.12, 0.3) * setLeave,
-          pointerEvents: 'none',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {Math.round(p * 284)} km/h. Scroll faster.
-      </div>
     </div>
   );
 }

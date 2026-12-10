@@ -40,7 +40,7 @@ export const TRANSITIONS: TransitionDef[] = [
   { from: 'diagnosis', to: 'proposition', kind: 'fade', window: [0.444, 0.46] },
   { from: 'proposition', to: 'session', kind: 'shutter', shutter: 'letterbox', title: true, window: [0.522, 0.541] },
   { from: 'session', to: 'works', kind: 'journey', window: [0.586, 0.61] },
-  { from: 'works', to: 'manifesto', kind: 'elastic', window: [0.742, 0.768] },
+  { from: 'works', to: 'manifesto', kind: 'fade', window: [0.742, 0.768] },
   { from: 'manifesto', to: 'clients', kind: 'shutter', shutter: 'doors', title: true, window: [0.782, 0.81] },
   { from: 'clients', to: 'testimonials', kind: 'fade', window: [0.838, 0.862] },
   { from: 'testimonials', to: 'faq', kind: 'fade', window: [0.892, 0.918] },

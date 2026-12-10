@@ -101,6 +101,8 @@ function cameraScale(scene: SceneDef, g: number, into?: TransitionDef, out?: Tra
       const s = 0.9 + 0.1 * expoOut(phase(g, w0 + (w1 - w0) * 0.35, w1));
       return [s, s];
     }
+    // The manifesto only fades in: no movement of any kind.
+    if (into.kind === 'fade' && scene.id === 'manifesto') return [1, 1];
     if (into.kind === 'fade') {
       // A breath of scale as it settles, nothing more.
       const s = 1.03 - 0.03 * easeOut(phase(g, w0, w1));

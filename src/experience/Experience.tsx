@@ -9,6 +9,7 @@ import { MobileNav } from '../components/MobileNav';
 import { ScrollCounter } from '../components/ScrollCounter';
 import { Preloader } from '../components/Preloader';
 import { ChapterMark } from '../components/ChapterMark';
+import { useBooking } from '../lib/booking';
 import { HeroScene } from '../scenes/Hero';
 import { EnterStudioScene } from '../scenes/EnterStudio';
 type SceneComponent = ComponentType<{ scrollProgress?: number }>;
@@ -35,8 +36,20 @@ const SCENE_COMPONENTS = Object.fromEntries(Object.entries(LOADERS).map(([id, lo
   Record<SceneId, React.LazyExoticComponent<SceneComponent>>
 >;
 
+const loadBooking = () => import('../components/BookingDialog');
+const BookingDialog = lazy(loadBooking);
+
+function BookingHost() {
+  const request = useBooking();
+  return request ? (
+    <Suspense fallback={null}>
+      <BookingDialog {...request} />
+    </Suspense>
+  ) : null;
+}
+
 function warmScenes() {
-  const queue = Object.values(LOADERS);
+  const queue: (() => Promise<unknown>)[] = [...Object.values(LOADERS), loadBooking];
   const next = () => {
     const load = queue.shift();
     if (!load) return;
@@ -111,6 +124,7 @@ export function Experience() {
       <ScrollCounter />
       <ChapterMark />
       <div id="grain-overlay" aria-hidden="true" />
+      <BookingHost />
       <Preloader onDone={() => setReady(true)} />
     </main>
   );

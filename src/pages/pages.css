@@ -1,0 +1,54 @@
+/* The plain pages: Brand Audit, Privacy and Terms. Every class starts vpg. */
+.vpg { min-height: 100dvh; display: flex; flex-direction: column; background: #050508; color: #f5f5f0; font-family: var(--font-sans); }
+.vpg a { color: inherit; }
+
+.vpg__top { display: flex; justify-content: space-between; align-items: center; padding: clamp(1.25rem, 3vw, 2.25rem); }
+.vpg__top a { text-decoration: none; }
+.vpg__back { font-size: 14px; color: rgba(245, 245, 240, 0.75); }
+.vpg__back:hover { color: #fff; }
+
+.vpg__main { width: min(760px, 100% - 40px); margin: 0 auto; padding: clamp(2rem, 7vh, 5rem) 0 5rem; font-size: 16px; line-height: 1.65; }
+.vpg__main p, .vpg__main li, .vpg__main dd { color: rgba(245, 245, 240, 0.76); }
+.vpg__main p { margin: 0 0 16px; }
+.vpg__main ul { margin: 0 0 16px; padding-left: 20px; list-style: disc; }
+.vpg__main li { margin-bottom: 8px; }
+.vpg__main strong { font-weight: 600; color: #f5f5f0; }
+.vpg__main p a, .vpg__main li a { color: #f5f5f0; text-decoration: underline; text-underline-offset: 3px; }
+.vpg__main h2 { margin: 56px 0 18px; font-size: clamp(1.35rem, 2.6vw, 1.8rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; scroll-margin-top: 24px; }
+
+.vpg__title { margin: 0 0 24px; font-size: clamp(2.6rem, 8vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
+.vpg__title em, .vpg__quote em { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0; }
+.vpg__main .vpg__lead { font-size: clamp(1.05rem, 2vw, 1.22rem); line-height: 1.55; color: rgba(245, 245, 240, 0.88); }
+.vpg__main .vpg__date { font-size: 13.5px; color: rgba(245, 245, 240, 0.55); }
+.vpg__main .vpg__quote { margin: 72px 0 0; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.035em; line-height: 1.2; color: #f5f5f0; }
+
+.vpg__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+.vpg__grid > div { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.vpg__grid dt { margin-bottom: 4px; font-weight: 600; }
+.vpg__grid dd { margin: 0; }
+
+.vpg__button { display: inline-block; padding: 14px 30px; border: 0; border-radius: 999px; background: #f5f5f0; color: #08080a; font: 600 14px var(--font-sans); text-decoration: none; cursor: pointer; transition: transform 0.4s var(--ease-spring); }
+.vpg a.vpg__button { color: #08080a; }
+.vpg__button:hover { transform: scale(1.04); }
+.vpg__text { padding: 0; border: 0; background: none; color: rgba(245, 245, 240, 0.75); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+
+.vpg__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.vpg__form[hidden] { display: none; }
+.vpg__wide { grid-column: 1 / -1; }
+.vpg__form label { display: grid; align-content: start; gap: 8px; font-size: 14px; }
+.vpg__form input, .vpg__form textarea { width: 100%; padding: 13px 14px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; background: rgba(255, 255, 255, 0.04); color: #f5f5f0; font: 16px var(--font-sans); resize: vertical; }
+.vpg__form input[aria-invalid='true'] { border-color: #ff8f87; }
+.vpg__form small { font-size: 13px; color: #ff8f87; }
+.vpg__main .vpg__consent { margin: 0; font-size: 13.5px; }
+
+.vpg__sent { padding: 24px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; }
+.vpg__sent pre { margin: 0 0 18px; padding: 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font: 13px/1.6 var(--font-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vpg__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 14px; }
+
+.vpg__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin-top: auto; padding: 28px 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 13.5px; color: rgba(245, 245, 240, 0.62); }
+.vpg__foot a { text-decoration: none; }
+.vpg__foot a:hover { color: #fff; text-decoration: underline; }
+
+@media (max-width: 620px) {
+  .vpg__grid, .vpg__form { grid-template-columns: minmax(0, 1fr); }
+}

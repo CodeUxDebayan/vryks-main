@@ -1,8 +1,7 @@
 import { Check } from 'lucide-react';
 import { motion, useMotionValue, useSpring } from 'motion/react';
-import { setCursor } from '../components/CustomCursor';
-import { jumpToScene } from '../experience/stage';
 import { KineticText } from '../components/KineticText';
+import { openBooking } from '../lib/booking';
 
 interface PropositionPageProps {
   scrollProgress?: number;
@@ -26,55 +25,52 @@ interface TierItem {
 const TIERS: TierItem[] = [
   {
     step: '01',
-    category: 'Sprint',
-    headline: '01 Sprint',
-    tagline: '(Project)',
-    description:
-      'Fixed scope, hard deadline. A launch-ready brand, site, film or campaign.',
+    category: 'Project',
+    headline: 'Creative Breakthrough',
+    tagline: 'One brief. One team. One outcome.',
+    description: 'A launch, a website, a rebrand, a campaign or a shoot, on a fixed scope.',
     bullets: [
-      'Brand identity or refresh',
-      'Website or landing funnel',
-      'Launch film + cutdowns',
-      'Handover system',
+      'Fixed scope and agreed timeline',
+      'Milestone-based delivery',
+      'Direct access to your creative lead',
+      'Full IP transfer on completion',
     ],
-    bestFor: '4 to 8 weeks',
-    cta: 'Start a sprint',
+    bestFor: 'Launches and rebrands',
+    cta: 'Book a Working Session',
     isFeatured: false,
     tone: '#cbd5e1',
   },
   {
     step: '02',
-    category: 'Engine',
-    headline: '02 Engine',
-    tagline: '(Retainer)',
-    description:
-      'Always-on content, social and performance. Monthly output, weekly numbers.',
+    category: 'Monthly',
+    headline: 'Studio Membership',
+    tagline: 'Your studio, every month.',
+    description: 'A team that already knows your brand, on a monthly scope that flexes with your plan.',
     bullets: [
-      'Content & social calendar',
-      'Scripting & production',
-      'Performance creative',
-      'Monthly growth report',
+      'A dedicated creative team',
+      'Strategic oversight included',
+      'Priority turnaround',
+      'Quarterly strategy review',
     ],
-    bestFor: 'Monthly, 3-month minimum',
-    cta: 'Start the engine',
+    bestFor: 'Ongoing brand building',
+    cta: 'Book a Working Session',
     isFeatured: true,
     tone: '#7dd3fc',
   },
   {
     step: '03',
-    category: 'Partner',
-    headline: '03 Partner',
-    tagline: '(Embedded)',
-    description:
-      'A founder-led crew inside your team: fractional CMO, creative director and tech lead.',
+    category: 'Embedded',
+    headline: 'Creative Residency',
+    tagline: 'VRYKS inside your company.',
+    description: 'Dedicated people for strategy, creative, content and technology, working to your annual plan.',
     bullets: [
-      'Fractional CMO + CD',
-      'Quarterly brand roadmap',
-      'Priority production slots',
-      'Board-ready reporting',
+      'Executive-level involvement',
+      'A team embedded in yours',
+      'An annual roadmap',
+      'A custom reporting cadence',
     ],
-    bestFor: 'Quarterly',
-    cta: 'Talk partnership',
+    bestFor: 'Long-term partnerships',
+    cta: 'Book a Working Session',
     isFeatured: false,
     tone: '#a5b4fc',
   },
@@ -185,6 +181,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
 
       {/* LAYER 4: CONTENT WRAPPER */}
       <div
+        className="prop-wrap"
         style={{
           position: 'relative',
           zIndex: 2,
@@ -211,7 +208,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                 margin: 0,
               }}
             >
-              <KineticText by="char" progress={headlineShown ? 1 : 0} parts={[{ text: 'Three ways to ' }, { text: 'work with us.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400 } }]} />
+              <KineticText by="char" progress={headlineShown ? 1 : 0} parts={[{ text: 'Three ways to ' }, { text: 'work with us.', style: { fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 } }]} />
             </h2>
           </div>
 
@@ -229,7 +226,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
               transition: 'opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 180ms',
             }}
           >
-            Pick a gear. Switch anytime. Every model gets the founder, the full studio and the same obsession.
+            A logo refresh and a launch across three markets are different jobs. After the Working Session, you get a written scope and price before anything starts.
           </p>
         </div>
 
@@ -286,11 +283,11 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                     style={{ ['--tone' as string]: tier.tone }}
                     role="button"
                     tabIndex={0}
-                    onClick={() => jumpToScene(0.56)}
+                    onClick={() => openBooking({ interest: tier.headline })}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        jumpToScene(0.56);
+                        openBooking({ interest: tier.headline });
                       }
                     }}
                     onPointerMove={(e) => {
@@ -298,8 +295,6 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                       e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
                       e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
                     }}
-                    onMouseEnter={() => setCursor('hover')}
-                    onMouseLeave={() => setCursor('explore')}
                   >
                     <div className="prop-card__wash" aria-hidden="true" />
 
@@ -327,11 +322,11 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
                     </ul>
 
                     <div className="prop-card__cadence">
-                      <span className="prop-card__cadence-k">Cadence</span>
+                      <span className="prop-card__cadence-k">Best for</span>
                       <span className="prop-card__cadence-v">{tier.bestFor}</span>
                     </div>
 
-                    <Cta label={tier.cta} onClick={() => jumpToScene(0.56)} />
+                    <Cta label={tier.cta} onClick={() => openBooking({ interest: tier.headline })} />
                   </div>
                 </div>
               );
@@ -356,7 +351,7 @@ export function PropositionScene({ scrollProgress = 0 }: PropositionPageProps) {
             gap: '12px',
           }}
         >
-          All engagements begin with a free 30-minute brand audit
+          We don’t do price wars. We compete on outcome.
         </div>
       </div>
     </div>

@@ -43,11 +43,12 @@ export function BrandMark({ ready }: { ready: boolean }) {
               tabIndex={docked ? 0 : -1}
               onClick={() => docked && jumpToScene(0)}
             >
-              {/* Each glyph rises out of its own mask, the V first. */}
+              {/* Each glyph rises out of its own mask, the V first. It waits far
+                  enough below that no tip of it shows through the mask. */}
               {['V', 'R', 'Y', 'K', 'S'].map((ch, i) => (
                 <span key={ch} className="wm-ch" aria-hidden="true">
                   <motion.span
-                    initial={{ y: '115%', rotate: 10 }}
+                    initial={{ y: '160%', rotate: 10 }}
                     animate={ready ? { y: '0%', rotate: 0 } : undefined}
                     transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.15 + i * 0.09 }}
                     style={{ transformOrigin: '0% 100%' }}

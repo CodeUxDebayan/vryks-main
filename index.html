@@ -3,21 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>VRYKS · Creative technology studio</title>
-    <meta name="description" content="VRYKS is a creative technology studio in Kolkata. Strategy, design, software, AI, content and growth, built into one system for modern brands." />
+    <title>VRYKS | Creative and Media Studio for Founders and Brands</title>
+    <meta name="description" content="VRYKS is a creative and media studio. Strategy, design, content, films, websites and growth under one roof, so your brand looks like a film and sells." />
     <meta name="theme-color" content="#050505" />
-    <meta property="og:title" content="VRYKS · Creative technology studio" />
-    <meta property="og:description" content="Brands, digital products and intelligent systems. One studio, every discipline." />
-    <meta property="og:image" content="/hero-bg.webp" />
+    <meta property="og:title" content="VRYKS | Creative and Media Studio for Founders and Brands" />
+    <meta property="og:description" content="Look like a film. Sell like a funnel." />
+    <meta property="og:image" content="https://vryks.com/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VRYKS. Look like a film. Sell like a funnel." />
+    <meta property="og:url" content="https://vryks.com/" />
+    <meta property="og:site_name" content="VRYKS" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://vryks.com/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "VRYKS",
+        "legalName": "VRYKS Media LLP",
+        "url": "https://vryks.com/",
+        "logo": "https://vryks.com/v-icon.png",
+        "image": "https://vryks.com/og.jpg",
+        "email": "contact@vryks.com",
+        "description": "Creative and media studio: strategy, creative, content, technology, production and growth.",
+        "foundingDate": "2026",
+        "address": { "@type": "PostalAddress", "addressLocality": "Kolkata", "addressCountry": "IN" },
+        "areaServed": "Worldwide",
+        "sameAs": ["https://www.linkedin.com/company/vryks/"]
+      }
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/v-icon.png" />
 
     <!-- First frame: the statue, the wordmark faces and the V. -->
     <link rel="preload" as="image" href="/hero-bg.webp" fetchpriority="high" />
     <link rel="preload" as="image" href="/v-icon.png" />
-    <link rel="preload" as="image" href="/door.webp" />
     <link rel="preload" as="font" type="font/woff2" href="/type/gazpacho-black.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/type/helveticaneuemedium.woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,9 +55,18 @@
   </head>
   <body>
     <noscript>
-      <p style="color:#f5f5f0;font-family:sans-serif;padding:2rem">VRYKS is a creative technology studio in Kolkata. Write to contact@vryks.com.</p>
+      <style>#root { display: none; }</style>
+      <p style="color:#f5f5f0;font-family:sans-serif;padding:2rem">VRYKS is a creative and media studio. Look like a film. Sell like a funnel. Write to contact@vryks.com.</p>
     </noscript>
-    <div id="root"></div>
+    <!-- The boot screen's first frame, painted before any script runs. React replaces it with <Preloader>. -->
+    <div id="root">
+      <div class="vryks-preloader">
+        <div class="boot">
+          <img class="boot__logo" src="/v-icon.png" alt="" />
+          <span class="boot__bar" aria-hidden="true"><span class="boot__fill"></span></span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

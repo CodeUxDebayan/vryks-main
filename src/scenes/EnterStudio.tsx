@@ -35,25 +35,25 @@ function Lines({ lines, progress, lineStyle }: { lines: string[]; progress: numb
 
 const STATEMENTS: { lines: string[]; at: [number, number]; place: CSSProperties; style: CSSProperties }[] = [
   {
-    lines: ['You are not', 'hiring another agency.'],
+    lines: ['A studio builds worlds.', 'An agency executes briefs.'],
     at: [0.4, 0.5],
     place: { top: 'clamp(5.5rem, 15vh, 17vh)', left: 'clamp(1.5rem, 5.5vw, 5.5rem)' },
     style: { fontFamily: 'var(--font-serif)', fontStyle: 'normal', fontWeight: 400, fontSize: 'clamp(28px, 3vw, 44px)', letterSpacing: '-0.02em', lineHeight: 1.08, color: '#fff' },
   },
   {
-    lines: ['You are entering a studio', 'where creativity meets strategy.'],
+    lines: ['VRYKS is a creative and media studio,', 'born in India and working', 'with brands across the world.'],
     at: [0.48, 0.58],
     place: { top: 'clamp(12.5rem, 33vh, 36vh)', left: 'clamp(1.5rem, 5.5vw, 5.5rem)' },
     style: { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 400, fontSize: 'clamp(18px, 1.65vw, 24px)', letterSpacing: '-0.02em', lineHeight: 1.38, color: 'rgba(245,245,240,0.84)' },
   },
   {
-    lines: ['We design brand experiences that', 'leave a cinematic impression.'],
+    lines: ['We exist to make brands people remember,', 'and to make sure that memory turns into sales.'],
     at: [0.56, 0.66],
     place: { top: 'clamp(18.5rem, 48vh, 52vh)', left: 'clamp(1.5rem, 5.5vw, 5.5rem)' },
     style: { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 300, fontSize: 'clamp(15px, 1.3vw, 19px)', letterSpacing: '-0.01em', lineHeight: 1.45, color: 'rgba(245,245,240,0.66)' },
   },
   {
-    lines: ['Every system is engineered', 'for high-impact results.'],
+    lines: ['The people who plan your brand', 'also make the work.'],
     at: [0.62, 0.72],
     place: { bottom: 'clamp(3.6rem, 11vh, 14vh)', right: 'clamp(1.5rem, 5.5vw, 5.5rem)', textAlign: 'right' },
     style: { fontFamily: 'var(--font-sans)', fontStyle: 'normal', fontWeight: 500, fontSize: 'clamp(22px, 2.3vw, 34px)', letterSpacing: '-0.03em', lineHeight: 1.2, color: '#fff' },
