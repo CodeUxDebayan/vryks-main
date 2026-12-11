@@ -97,19 +97,15 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
     return () => clearInterval(id);
   }, []);
 
-  const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
-  const cardW = Math.min(140, Math.max(96, vw * 0.1));
-  const card = { w: cardW, h: cardW / 0.721 };
   const p = clamp01(scrollProgress);
   const scrollPage = p >= 0.45 ? Math.min(1, TOTAL_FLIGHT_PAGES - 1) : 0;
   const page = p >= 0.64 ? scrollPage : (manualPage ?? scrollPage);
   // The doors are shut until ~0.24 of this scene, so the headline rises as they part.
   const sceneIn = phase(p, 0.16, 0.2);
-  // Subtle settling scale; never jumps large before turning into the card.
+  // Subtle settling scale.
   const tvScale = isMobile ? 1 : 1.04 - 0.04 * phase(p, 0.0, 0.45);
-  // Show Page 1 then Page 2 via scroll, clear rows, fade to black, then fade in the playing card.
+  // Show Page 1 then Page 2 via scroll, clear rows, then fade to black.
   const fadeToBlack = bezier(0.4, 0, 0.2, 1)(phase(p, 0.72, 0.82));
-  const cardFadeIn = bezier(0.33, 0, 0.67, 1)(phase(p, 0.82, 0.93));
   const visibleFlights = FLIGHTS.slice(page * FLIGHTS_PER_PAGE, page * FLIGHTS_PER_PAGE + FLIGHTS_PER_PAGE);
   const pulseOn = now.getSeconds() % 2 === 0;
   const localClock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -592,30 +588,6 @@ export function ClienteleScene({ scrollProgress = 1 }: { scrollProgress?: number
           </div>
         )}
       </div>
-
-      {/* Playing card fades in on the black screen before Testimonials changes the bg and deals */}
-      {cardFadeIn > 0 && (
-        <img
-          src="/cards/Back.webp"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: '55%',
-            width: card.w,
-            height: card.h,
-            transform: 'translate(-50%, -50%)',
-            objectFit: 'cover',
-            borderRadius: '10px',
-            opacity: cardFadeIn,
-            zIndex: 6,
-            pointerEvents: 'none',
-            boxShadow: '0 18px 40px rgba(0, 0, 0, 0.7)',
-          }}
-        />
-      )}
     </section>
   );
 }

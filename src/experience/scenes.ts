@@ -57,7 +57,7 @@ export const SCENES = [
   { id: 'works', index: '08', nav: 'Work', title: 'Selected work', label: 'WORKS', glyph: 'frame', enter: [0.595, 0.735], localMax: 1.12, exit: [0.752, 0.762], span: [0.598, 0.72], jump: 0.66 },
   { id: 'manifesto', index: '09', nav: 'Manifesto', title: 'What we believe', label: 'MANIFESTO', glyph: 'ink', enter: [0.744, 0.795], exit: [0.792, 0.806], span: [0.72, 0.79], jump: 0.76 },
   { id: 'clients', index: '10', nav: 'Clients', title: 'Departures', label: 'CLIENTS', glyph: 'plane', enter: [0.785, 0.84], exit: [0.84, 0.86], span: [0.79, 0.845], jump: 0.825 },
-  { id: 'testimonials', index: '11', nav: 'Projects', title: 'Recent work', label: 'RECENT WORK', glyph: 'diamond', enter: [0.84, 0.895], exit: [0.895, 0.915], span: [0.845, 0.898], jump: 0.875 },
+  { id: 'testimonials', index: '11', nav: 'Reviews', title: 'Client Notes', label: 'CLIENT NOTES', glyph: 'diamond', enter: [0.84, 0.895], exit: [0.895, 0.915], span: [0.845, 0.898], jump: 0.875 },
   { id: 'faq', index: '12', nav: 'FAQs', title: 'Before you book', label: 'FAQS', glyph: 'prompt', enter: [0.895, 0.942], exit: [0.948, 0.962], span: [0.898, 0.95], jump: 0.925 },
   { id: 'contact', index: '13', nav: 'Contact', title: 'Where ambition comes to life', label: 'CONTACT', glyph: 'mark', enter: [0.954, 0.986], span: [0.95, 1], jump: 0.99 },
 ] as const satisfies readonly SceneDef[];

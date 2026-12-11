@@ -187,7 +187,7 @@ function ScrambleFaqTitle({ trigger }: { trigger: boolean; progress: number }) {
       <span>{display.slice(0, prefix.length)}</span>
       <span
         style={{
-          color: 'rgba(245, 245, 240, 0.42)',
+          color: 'rgba(245, 245, 240, 0.8)',
           fontStyle: 'italic',
           display: 'inline-block',
         }}
@@ -313,6 +313,7 @@ export function FaqScene({ scrollProgress = 1 }: { scrollProgress?: number }) {
         opacity: sceneIn,
       }}
     >
+      <div className="faq-bg" aria-hidden="true" />
       <div
         style={{
           position: 'relative',

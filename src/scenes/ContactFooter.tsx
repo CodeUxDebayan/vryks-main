@@ -34,7 +34,7 @@ const COLUMNS: { title: string; links: { label: string; go?: () => void; href?: 
     links: [
       { label: 'Selected work', go: () => jumpToScene(sceneById('works').jump) },
       { label: 'Clients', go: () => jumpToScene(sceneById('clients').jump) },
-      { label: 'Recent work', go: () => jumpToScene(sceneById('testimonials').jump) },
+      { label: 'Client notes', go: () => jumpToScene(sceneById('testimonials').jump) },
       { label: 'FAQs', go: () => jumpToScene(sceneById('faq').jump) },
     ],
   },
